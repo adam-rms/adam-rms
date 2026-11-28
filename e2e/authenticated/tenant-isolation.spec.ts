@@ -123,6 +123,19 @@ const pageCases: PageCase[] = [
   { file: "instances/projectTypes.php", url: () => `/instances/projectTypes.php`, shows: (t) => `${t.marker} project type` },
   { file: "instances/signupCodes.php", url: () => `/instances/signupCodes.php`, shows: (t) => `${t.marker} signup code` },
   { file: "search.php", url: () => `/search.php?term=E2E_TENANT`, shows: (t) => `${t.marker} project` },
+  // The search box finds the business's records, and a search with a quote in it stays a search rather than ending
+  // the LIKE '...' and adding an OR that drops the business filter
+  ...([
+    ["project/list.php", "project"], ["location/index.php", "location"], ["clients.php", "client"],
+    ["instances/signupCodes.php", "signup code"], ["instances/projectTypes.php", "project type"],
+  ] as const).flatMap(([file, record]) => [
+    { file, label: "search", url: () => `/${file.replace(/index\.php$/, "")}?q=E2E_TENANT`, shows: (t: Tenant) => `${t.marker} ${record}` },
+    {
+      file, label: "search with a quote",
+      url: () => `/${file.replace(/index\.php$/, "")}?q=${encodeURIComponent("zzz%') OR 1=1 OR ('")}`,
+      shows: (t: Tenant) => `${t.marker} Ltd`,
+    },
+  ]),
 ];
 
 const writeCases: WriteCase[] = [
