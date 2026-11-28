@@ -109,6 +109,10 @@ class bID
         $DBLIB->orderBy("positions_displayName", "ASC");
         $DBLIB->join("positions", "userPositions.positions_id=positions.positions_id", "LEFT");
         $DBLIB->where("users_userid", $this->data['users_userid']);
+        // Only positions that are current: a NULL start or end date means open-ended
+        $now = date('Y-m-d H:i:s');
+        $DBLIB->where("(userPositions_start IS NULL OR userPositions_start <= ?)", [$now]);
+        $DBLIB->where("(userPositions_end IS NULL OR userPositions_end >= ?)", [$now]);
         $positions = $DBLIB->get("userPositions");
         $this->data['positions'] = [];
         $permissionCodes = [];
