@@ -5,6 +5,7 @@ if (!$AUTH->instancePermissionCheck("BUSINESS:USERS:CREATE:ADD_USER_BY_EMAIL") o
 //Duplicated for adding crew
 $DBLIB->where("users.users_deleted", 0);
 $DBLIB->where("users.users_suspended", 0);
+if ($CONFIGCLASS->get('EMAILS_ENABLED') === "Enabled") $DBLIB->where("users.users_emailVerified", 1); //Only the email's proven owner can be added by it
 $DBLIB->where("(
     SELECT COUNT(*) FROM userInstances
     LEFT JOIN instancePositions ON userInstances.instancePositions_id=instancePositions.instancePositions_id

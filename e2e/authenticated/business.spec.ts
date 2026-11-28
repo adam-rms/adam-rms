@@ -23,6 +23,32 @@ test("api/instances/searchUser.php finds a user to add only by their exact email
   expect((await asA.api("/api/instances/searchUser.php", { term: b.users.deleted.email })).json.response).toEqual([]);
 });
 
+test("api/instances/searchUser.php and addUser.php won't add an account that hasn't verified its email", async ({ asA, tenants: { a } }) => {
+  // Anyone can sign up with someone else's email, so with verification in force only the email's proven owner can be added
+  const email = `e2e-unverified-${Date.now()}@example.com`;
+  dbQuery(`INSERT INTO users (users_username, users_name1, users_name2, users_email, users_created, users_salty1, users_password, users_salty2, users_hash, users_emailVerified, users_deleted, users_suspended)
+    VALUES (?, 'E2E', 'Unverified', ?, NOW(), 'e2e', 'e2e', 'e2e', 'sha256', 0, 0, 0)`, [`e2eunverified${Date.now()}`, email]);
+  const [{ users_userid: id }] = dbQuery<{ users_userid: number }>("SELECT users_userid FROM users WHERE users_email = ?", [email]);
+  const memberships = () => dbQuery("SELECT userInstances_id FROM userInstances WHERE users_userid = ? AND userInstances_deleted = 0", [id]).length;
+  const add = () => asA.api("/api/instances/addUser.php", { rolegroup: a.positions.limited, rolename: "e2e", users: [id] });
+  dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('EMAILS_ENABLED', 'Enabled')");
+  try {
+    expect((await asA.api("/api/instances/searchUser.php", { term: email })).json.response).toEqual([]);
+    expect(succeeded(await add())).toBe(false);
+    expect(memberships()).toBe(0);
+
+    // control: once they've verified it they can be found and added
+    dbQuery("UPDATE users SET users_emailVerified = 1 WHERE users_userid = ?", [id]);
+    expect((await asA.api("/api/instances/searchUser.php", { term: email })).json.response).toEqual([expect.objectContaining({ users_userid: id })]);
+    expect(succeeded(await add())).toBe(true);
+    expect(memberships()).toBe(1);
+  } finally {
+    dbQuery("DELETE FROM config WHERE config_key = 'EMAILS_ENABLED'");
+    dbQuery("DELETE FROM userInstances WHERE users_userid = ?", [id]);
+    dbQuery("DELETE FROM users WHERE users_userid = ?", [id]);
+  }
+});
+
 test("api/instances/signupCodes/taken.php says whether a code is in use anywhere", async ({ asA }) => {
   // Codes are global, so it has to look at every business's
   expect((await asA.api("/api/instances/signupCodes/taken.php", { signupCode: "e2e-tenant-b-signup" }, "GET")).json.response).toEqual({ taken: true });
