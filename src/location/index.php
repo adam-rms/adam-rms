@@ -24,10 +24,10 @@ $DBLIB->orderBy("locations.locations_name", "ASC");
 if (strlen($PAGEDATA['search']) > 0) {
     //Search
     $DBLIB->where("(
-		locations.locations_name LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' OR
-		locations.locations_address LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' OR
-        locations.locations_notes LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%'
-    )");
+		locations.locations_name LIKE ? OR
+		locations.locations_address LIKE ? OR
+        locations.locations_notes LIKE ?
+    )", array_fill(0, 3, '%' . $PAGEDATA['search'] . '%'));
 } elseif (isset($_GET['archive'])) {
     //We need all locations if it's archived
     $DBLIB->where("locations.locations_archived", 1);

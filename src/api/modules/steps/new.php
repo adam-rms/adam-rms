@@ -10,6 +10,7 @@ foreach ($_POST['formData'] as $item) {
 }
 if (strlen($array['modulesSteps_name']) <1) finish(false, ["code" => "PARAM-ERROR", "message"=> "No data for action"]);
 $array['modulesSteps_show'] = 0;
+if (isset($array['modulesSteps_content'])) $array['modulesSteps_content'] = $bCMS->cleanString($array['modulesSteps_content']);
 
 $DBLIB->where("modules.modules_deleted", 0);
 $DBLIB->where("modules.modules_id", $array['modules_id']);
