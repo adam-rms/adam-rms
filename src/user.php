@@ -64,15 +64,9 @@ $DBLIB->where("projects.projects_parent_project_id IS NULL");
 $PAGEDATA['user']['projectManagement'] = $DBLIB->get("projects", null, ["projects.projects_dates_use_start", "projects.projects_dates_use_end", "projects.projects_name", "clients.clients_name", "projects.projects_id", "projectsStatuses.projectsStatuses_name", "projectsStatuses.projectsStatuses_foregroundColour","projectsStatuses.projectsStatuses_backgroundColour"]);
 
 $DBLIB->where("users_userid", $PAGEDATA['user']['users_userid']);
-$DBLIB->orderBy("userPositions_start", "ASC");
-$DBLIB->orderBy("userPositions_end", "ASC");
+$DBLIB->orderBy("userPositions_id", "ASC");
 $DBLIB->join("positions", "positions.positions_id=userPositions.positions_id", "LEFT");
 $PAGEDATA['user']['POSITIONS'] = $DBLIB->get("userPositions");
-
-$DBLIB->where("users_userid", $PAGEDATA['user']['users_userid']);
-$DBLIB->where("userPositions_end >= '" . date('Y-m-d H:i:s') . "'");
-$DBLIB->where("userPositions_start <= '" . date('Y-m-d H:i:s') . "'");
-$PAGEDATA['user']['currentPositions'] = $DBLIB->getvalue("userPositions","COUNT(*)"); //To see if they can login
 
 $DBLIB->orderBy("positions_rank", "ASC");
 $DBLIB->orderBy("positions_displayName", "ASC");

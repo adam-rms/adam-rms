@@ -79,10 +79,10 @@ function user(string $email, string $name1, string $name2, ?int $rememberedId = 
     ] + $credentials, $rememberedId);
     // Too many recent failed logins (e.g. from a manual attempt) would block the tests from logging in
     $db->prepare("DELETE FROM loginAttempts WHERE loginAttempts_textEntered = ?")->execute([$email]);
-    // Auth adds up every server position a user has (it ignores userPositions_end), so remove any others
+    // Auth adds up every server position a user has, so remove any others
     $db->prepare("DELETE FROM userPositions WHERE users_userid = ? AND (positions_id IS NULL OR positions_id != ?)")->execute([$id, $devPosition]);
     upsert("userPositions", "userPositions_id", ["users_userid" => $id, "positions_id" => $devPosition], [
-        "userPositions_start" => "2024-01-01 00:00:00", "userPositions_end" => null, "userPositions_show" => 1, "userPositions_extraPermissions" => null,
+        "userPositions_show" => 1, "userPositions_extraPermissions" => null,
     ]);
     return $id;
 }
