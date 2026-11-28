@@ -24,6 +24,17 @@ if (isset($array['assets_tag']) and $array['assets_tag'] != null) {
     if ($duplicateAssetTag > 0) finish(false, ["code" => "INSERT-FAIL", "message" => "Sorry that tag you chose was a duplicate - please choose another one"]);
 } else $array['assets_tag'] = generateNewTag();
 
+// Only keep the IDs of groups the user can see in this business
+$groupIds = isset($array['assets_assetGroups']) ? array_values(array_filter(explode(",", (string) $array['assets_assetGroups']), 'ctype_digit')) : [];
+if (count($groupIds) > 0) {
+    $DBLIB->where("(users_userid IS NULL OR users_userid = '" . $AUTH->data['users_userid'] . "')");
+    $DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
+    $DBLIB->where("assetGroups_deleted", 0);
+    $DBLIB->where("assetGroups_id", $groupIds, "IN");
+    $groupIds = array_column($DBLIB->get("assetGroups", null, ["assetGroups_id"]), "assetGroups_id");
+}
+$array['assets_assetGroups'] = count($groupIds) > 0 ? implode(",", $groupIds) : null;
+
 $result = $DBLIB->insert("assets", array_intersect_key($array, array_flip(['assets_tag', 'assetTypes_id', 'assets_notes', 'instances_id', 'asset_definableFields_1', 'asset_definableFields_2', 'asset_definableFields_3', 'asset_definableFields_4', 'asset_definableFields_5', 'asset_definableFields_6', 'asset_definableFields_7', 'asset_definableFields_8', 'asset_definableFields_9', 'asset_definableFields_10', 'assets_assetGroups'])));
 
 if (!$result) finish(false, ["code" => "INSERT-FAIL", "message" => "Could not insert asset"]);
