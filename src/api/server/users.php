@@ -73,7 +73,7 @@ if (count($userIds) > 0) {
     // Fetch current positions for all users on this page
     $DBLIB->where("users_userid", $userIds, "IN");
     $now = date('Y-m-d H:i:s');
-    $DBLIB->where("userPositions_end >= '" . $now . "'");
+    $DBLIB->where("(userPositions_end IS NULL OR userPositions_end >= '" . $now . "')");
     $DBLIB->where("userPositions_start <= '" . $now . "'");
     $DBLIB->orderBy("positions_rank", "ASC");
     $DBLIB->orderBy("positions_displayName", "ASC");

@@ -60,6 +60,24 @@ test("a server position outside its start and end dates gives no server permissi
   expect(mentions(await admin.api("/api/server/users.php", { search: { value: a.users.full.email } }), a.users.full.email)).toBe(true);
 });
 
+test("a server position with no end date stays open-ended when an admin edits it", async ({ asLimitedA, tenants: { a } }) => {
+  const target = a.users.limited.id;
+  try {
+    dbQuery("INSERT INTO userPositions (users_userid, userPositions_start, userPositions_end, positions_id, userPositions_show) VALUES (?, '2024-01-01 00:00:00', NULL, 1, 1)", [target]);
+    const [{ userPositions_id: id }] = dbQuery<{ userPositions_id: number }>("SELECT userPositions_id FROM userPositions WHERE users_userid = ? AND positions_id = 1", [target]);
+    // The end date box is empty, rather than showing the time the page was loaded
+    const page = await admin.page(`/user.php?id=${target}`);
+    expect(page.body).toMatch(new RegExp(`value=""\\s+class="form-control positionEnd" id="position${id}End"`));
+    // Saving it with the end date left empty keeps it open-ended, so it still gives its permissions
+    const saved = await admin.api("/api/account/permissions.php", { action: "EDIT", users_userid: target, userPositions_id: id, positions_id: 1, userPositions_start: "2024-01-01T00:00", userPositions_end: "", userPositions_show: 0 });
+    expect(succeeded(saved), saved.body.slice(0, 300)).toBe(true);
+    expect(dbQuery("SELECT userPositions_end FROM userPositions WHERE userPositions_id = ?", [id])[0].userPositions_end).toBeNull();
+    expect((await asLimitedA.api("/api/server/users.php", { search: { value: a.users.full.email } })).status).not.toBe(403);
+  } finally {
+    dbQuery("DELETE FROM userPositions WHERE users_userid = ? AND positions_id = 1", [target]);
+  }
+});
+
 test("account endpoints that need a server permission refuse a business admin", async ({ asA, tenants: { a, b } }) => {
   const target = b.users.limited.id;
   const user = () => dbQuery("SELECT users_suspended, users_deleted, users_thumbnail, users_notificationSettings FROM users WHERE users_userid = ?", [target])[0];
