@@ -15,6 +15,9 @@ if (!isset($code) or $code['passwordResetCodes_valid'] != '1') {
 	exit;
 }
 
+$DBLIB->where('users_userid', $code['users_userid']);
+if ($DBLIB->getValue('users', 'users_suspended') != '0') die("Sorry - this user account is suspended, so its password can't be reset - please contact the support team");
+
 if (strtotime($code['passwordResetCodes_timestamp']) < (time() - (60 * 60 * 48))) { //48 hours
 	//Code has expired - send another
 	if ($AUTH->forgotPassword($code['users_userid'])) die("Sorry - Your code has expired - we've sent you another one instead");

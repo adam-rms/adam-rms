@@ -85,6 +85,7 @@ class bID
             //Download the user
             $DBLIB->where("users_userid", $this->token["users_userid"]);
             $DBLIB->where("users_deleted", 0);
+            if ($this->token["authTokens_adminId"] == null) $DBLIB->where("users_suspended", 0); // A suspended user can't use any token, but an admin can still view the site as them
             $this->data = $DBLIB->getOne("users");
             if (!$this->data) throw new AuthFail('User not found');
 
@@ -208,6 +209,28 @@ class bID
         if (!$this->login) return false; //Not logged in
         if (in_array($permissionKey, $this->serverPermissions)) return true;
         else return false;
+    }
+
+    // Whether this user has every server permission that $userid has, so changing that account (e.g. the email a password reset goes to) can't gain them any
+    public function hasServerPermissionsOf($userid) {
+        global $DBLIB, $serverActions;
+        if (!$this->login) return false; //Not logged in
+        // The same positions the constructor counts (it ignores userPositions_start and _end)
+        $DBLIB->join("positions", "userPositions.positions_id=positions.positions_id", "LEFT");
+        $DBLIB->where("users_userid", $userid);
+        $positions = $DBLIB->get("userPositions", null, ["positions.positions_positionsGroups", "userPositions.userPositions_extraPermissions"]);
+        foreach ($positions as $position) {
+            $permissionCodes = explode(",", (string) $position['userPositions_extraPermissions']);
+            foreach (explode(",", (string) $position['positions_positionsGroups']) as $positiongroup) {
+                $DBLIB->where("positionsGroups_id", $positiongroup);
+                $positiongroup = $DBLIB->getone("positionsGroups", ["positionsGroups_actions"]);
+                if ($positiongroup) $permissionCodes = array_merge($permissionCodes, explode(",", (string) $positiongroup['positionsGroups_actions']));
+            }
+            foreach ($permissionCodes as $permission) {
+                if (in_array($permission, array_keys($serverActions)) and !in_array($permission, $this->serverPermissions)) return false;
+            }
+        }
+        return true;
     }
 
     public function instancePermissionCheck($permissionKey) {
@@ -408,6 +431,7 @@ class bID
         $DBLIB->where("users_email", $email);
         $DBLIB->where("users_emailVerified", 1);
         $DBLIB->where("users_email IS NOT NULL");
+        $DBLIB->where("users_suspended", 0);
         $userID = $DBLIB->getValue("users", "users_userid");
         if (!$userID) return false;
 

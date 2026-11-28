@@ -23,6 +23,32 @@ test("api/instances/searchUser.php finds a user to add only by their exact email
   expect((await asA.api("/api/instances/searchUser.php", { term: b.users.deleted.email })).json.response).toEqual([]);
 });
 
+test("api/instances/searchUser.php and addUser.php won't add an account that hasn't verified its email", async ({ asA, tenants: { a } }) => {
+  // Anyone can sign up with someone else's email, so with verification in force only the email's proven owner can be added
+  const email = `e2e-unverified-${Date.now()}@example.com`;
+  dbQuery(`INSERT INTO users (users_username, users_name1, users_name2, users_email, users_created, users_salty1, users_password, users_salty2, users_hash, users_emailVerified, users_deleted, users_suspended)
+    VALUES (?, 'E2E', 'Unverified', ?, NOW(), 'e2e', 'e2e', 'e2e', 'sha256', 0, 0, 0)`, [`e2eunverified${Date.now()}`, email]);
+  const [{ users_userid: id }] = dbQuery<{ users_userid: number }>("SELECT users_userid FROM users WHERE users_email = ?", [email]);
+  const memberships = () => dbQuery("SELECT userInstances_id FROM userInstances WHERE users_userid = ? AND userInstances_deleted = 0", [id]).length;
+  const add = () => asA.api("/api/instances/addUser.php", { rolegroup: a.positions.limited, rolename: "e2e", users: [id] });
+  dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('EMAILS_ENABLED', 'Enabled')");
+  try {
+    expect((await asA.api("/api/instances/searchUser.php", { term: email })).json.response).toEqual([]);
+    expect(succeeded(await add())).toBe(false);
+    expect(memberships()).toBe(0);
+
+    // control: once they've verified it they can be found and added
+    dbQuery("UPDATE users SET users_emailVerified = 1 WHERE users_userid = ?", [id]);
+    expect((await asA.api("/api/instances/searchUser.php", { term: email })).json.response).toEqual([expect.objectContaining({ users_userid: id })]);
+    expect(succeeded(await add())).toBe(true);
+    expect(memberships()).toBe(1);
+  } finally {
+    dbQuery("DELETE FROM config WHERE config_key = 'EMAILS_ENABLED'");
+    dbQuery("DELETE FROM userInstances WHERE users_userid = ?", [id]);
+    dbQuery("DELETE FROM users WHERE users_userid = ?", [id]);
+  }
+});
+
 test("api/instances/signupCodes/taken.php says whether a code is in use anywhere", async ({ asA }) => {
   // Codes are global, so it has to look at every business's
   expect((await asA.api("/api/instances/signupCodes/taken.php", { signupCode: "e2e-tenant-b-signup" }, "GET")).json.response).toEqual({ taken: true });
@@ -45,6 +71,27 @@ test.describe("billing", () => {
     for (const endpoint of ["/api/instances/billing/billingPortal.php", "/api/instances/billing/subscribe.php"]) {
       const response = await asA.api(endpoint, { price_id: "price_e2e", currency: "gbp" });
       expect(response.body, endpoint).toContain("Sorry, you are not the billing contact for this business");
+    }
+  });
+
+  test("a suspended business can only use the API to resolve its suspension", async ({ asA, tenants: { a } }) => {
+    // Stands in for the Stripe webhook suspending a business whose payment failed
+    dbQuery("UPDATE instances SET instances_suspended = 1, instances_suspendedReasonType = 'billing', instances_suspendedReason = 'as payment is required' WHERE instances_id = ?", [a.instanceId]);
+    try {
+      expect((await asA.page("/index.php")).body, "control: the pages are already blocked").toContain("is suspended");
+      const list = await asA.api("/api/projects/list.php");
+      expect(list.json).toMatchObject({ result: false, error: { code: "INSTANCE-SUSPENDED" } });
+      expect(mentions(list, a.marker)).toBe(false);
+      const name = `E2E suspended client ${Date.now()}`;
+      expect((await asA.api("/api/clients/new.php", { clients_name: name })).json).toMatchObject({ result: false, error: { code: "INSTANCE-SUSPENDED" } });
+      expect(dbQuery("SELECT clients_id FROM clients WHERE clients_name = ?", [name])).toEqual([]);
+      // What the suspension page offers still works: billing, switching business and the user's own account
+      expect((await asA.api("/api/instances/billing/billingPortal.php")).body).toContain("Sorry, you are not the billing contact for this business");
+      expect(succeeded(await asA.api("/api/instances/list.php"))).toBe(true);
+      expect(succeeded(await asA.api("/api/instances/switch.php", { instances_id: a.instanceId }))).toBe(true);
+      expect(succeeded(await asA.api("/api/account/theme.php"))).toBe(true);
+    } finally {
+      dbQuery("UPDATE instances SET instances_suspended = 0, instances_suspendedReasonType = NULL, instances_suspendedReason = NULL WHERE instances_id = ?", [a.instanceId]);
     }
   });
 

@@ -7,6 +7,11 @@ if (count($_POST['users']) < 1) finish(true);
 if (!$bCMS->instanceHasUserCapacity($AUTH->data['instance']['instances_id'])) finish(false, ["code" => "AUTH-ERROR", "message" => "Could not add user to Business, business is full"]);
 
 foreach ($_POST['users'] as $user) {
+    if ($CONFIGCLASS->get('EMAILS_ENABLED') === "Enabled") {
+        $DBLIB->where("users_userid", $user);
+        $DBLIB->where("users_emailVerified", 1);
+        if (!$DBLIB->getOne("users", ["users_userid"])) finish(false, ["code" => "ADD-USER-TO-INSTANCE-FAIL-UNVERIFIED", "message"=> "Could not add user to Business, they have not verified their email address"]);
+    }
     $DBLIB->where("instancePositions_id", $_POST['rolegroup']);
     $DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
     $position = $DBLIB->getone("instancePositions", ["instancePositions_id"]);
