@@ -41,6 +41,43 @@ test("api/server/users.php lists users for server admins only", async ({ asA, te
   expect(mentions(listed, a.users.full.email)).toBe(true);
 });
 
+test("a server position outside its start and end dates gives no server permissions", async ({ asLimitedA, tenants: { a } }) => {
+  // Position 1 is the seeded super admin position. The column is a TIMESTAMP, so dates must be before 2038.
+  const windows = [["2020-01-01 00:00:00", "2021-01-01 00:00:00"], ["2036-01-01 00:00:00", "2037-01-01 00:00:00"]];
+  try {
+    for (const [start, end] of windows) {
+      dbQuery("INSERT INTO userPositions (users_userid, userPositions_start, userPositions_end, positions_id, userPositions_show) VALUES (?, ?, ?, 1, 1)", [a.users.limited.id, start, end]);
+      const refused = await asLimitedA.api("/api/server/users.php", { search: { value: a.users.full.email } });
+      expect(refused.status, `position from ${start} to ${end}`).toBe(403);
+      expect(mentions(refused, a.users.full.email)).toBe(false);
+      expect(mentions(await asLimitedA.page("/server/config.php"), NOT_FOUND)).toBe(true);
+      dbQuery("DELETE FROM userPositions WHERE users_userid = ? AND positions_id = 1", [a.users.limited.id]);
+    }
+  } finally {
+    dbQuery("DELETE FROM userPositions WHERE users_userid = ? AND positions_id = 1", [a.users.limited.id]);
+  }
+  // The seeded super admin's position has no end date, and still counts
+  expect(mentions(await admin.api("/api/server/users.php", { search: { value: a.users.full.email } }), a.users.full.email)).toBe(true);
+});
+
+test("a server position with no end date stays open-ended when an admin edits it", async ({ asLimitedA, tenants: { a } }) => {
+  const target = a.users.limited.id;
+  try {
+    dbQuery("INSERT INTO userPositions (users_userid, userPositions_start, userPositions_end, positions_id, userPositions_show) VALUES (?, '2024-01-01 00:00:00', NULL, 1, 1)", [target]);
+    const [{ userPositions_id: id }] = dbQuery<{ userPositions_id: number }>("SELECT userPositions_id FROM userPositions WHERE users_userid = ? AND positions_id = 1", [target]);
+    // The end date box is empty, rather than showing the time the page was loaded
+    const page = await admin.page(`/user.php?id=${target}`);
+    expect(page.body).toMatch(new RegExp(`value=""\\s+class="form-control positionEnd" id="position${id}End"`));
+    // Saving it with the end date left empty keeps it open-ended, so it still gives its permissions
+    const saved = await admin.api("/api/account/permissions.php", { action: "EDIT", users_userid: target, userPositions_id: id, positions_id: 1, userPositions_start: "2024-01-01T00:00", userPositions_end: "", userPositions_show: 0 });
+    expect(succeeded(saved), saved.body.slice(0, 300)).toBe(true);
+    expect(dbQuery("SELECT userPositions_end FROM userPositions WHERE userPositions_id = ?", [id])[0].userPositions_end).toBeNull();
+    expect((await asLimitedA.api("/api/server/users.php", { search: { value: a.users.full.email } })).status).not.toBe(403);
+  } finally {
+    dbQuery("DELETE FROM userPositions WHERE users_userid = ? AND positions_id = 1", [target]);
+  }
+});
+
 test("account endpoints that need a server permission refuse a business admin", async ({ asA, tenants: { a, b } }) => {
   const target = b.users.limited.id;
   const user = () => dbQuery("SELECT users_suspended, users_deleted, users_thumbnail, users_notificationSettings FROM users WHERE users_userid = ?", [target])[0];
