@@ -70,7 +70,7 @@ $DBLIB->join("positions", "positions.positions_id=userPositions.positions_id", "
 $PAGEDATA['user']['POSITIONS'] = $DBLIB->get("userPositions");
 
 $DBLIB->where("users_userid", $PAGEDATA['user']['users_userid']);
-$DBLIB->where("(userPositions_end IS NULL OR userPositions_end >= '" . date('Y-m-d H:i:s') . "')");
+$DBLIB->where("userPositions_end >= '" . date('Y-m-d H:i:s') . "'");
 $DBLIB->where("userPositions_start <= '" . date('Y-m-d H:i:s') . "'");
 $PAGEDATA['user']['currentPositions'] = $DBLIB->getvalue("userPositions","COUNT(*)"); //To see if they can login
 

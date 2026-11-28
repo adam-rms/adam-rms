@@ -12,13 +12,12 @@ if ($_POST['action'] == "DELETE") {
         finish(true);
     } else finish(false, ["code" => null, "message"=> "Delete error"]);
 } elseif ($_POST['action'] == "EDIT") {
-    if (strlen($_POST["userPositions_start"]) < 1 or strlen($_POST["userPositions_show"]) < 1) finish(false, ["code" => null, "message"=> "Attribute data error"]);
+    if (strlen($_POST["userPositions_start"]) < 1 or strlen($_POST["userPositions_end"]) < 1 or strlen($_POST["userPositions_show"]) < 1) finish(false, ["code" => null, "message"=> "Attribute data error"]);
     $data = [
         "users_userid"=>$bCMS->sanitizeString($_POST["users_userid"]),
         "positions_id"=>$bCMS->sanitizeString($_POST["positions_id"]),
         "userPositions_start"=>date("Y-m-d H:i:s", strtotime($bCMS->sanitizeString($_POST["userPositions_start"]))),
-        // An empty end date means the position doesn't end
-        "userPositions_end"=>(strlen($_POST["userPositions_end"] ?? "") > 0 ? date("Y-m-d H:i:s", strtotime($bCMS->sanitizeString($_POST["userPositions_end"]))) : null),
+        "userPositions_end"=>date("Y-m-d H:i:s", strtotime($bCMS->sanitizeString($_POST["userPositions_end"]))),
         "userPositions_show"=>$bCMS->sanitizeString($_POST["userPositions_show"])
     ];
     if ($_POST['userPositions_id'] == 'new') {

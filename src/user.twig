@@ -322,7 +322,7 @@
                                 <tr>
                                     <th>Title</th>
                                     <th>From</th>
-                                    <th>To <small class="text-muted">(leave blank for no end)</small></th>
+                                    <th>To</th>
                                     {% if user.users_userid != USERDATA.users_userid and "PERMISSIONS:EDIT:USER_POSITION"|serverPermissions %}
                                         <th></th>
                                     {% endif %}
@@ -350,7 +350,7 @@
                                             </td>
                                             <td>
                                                 <div class="form-group">
-                                                    <input type='datetime-local' value="{{ position.userPositions_end ? position.userPositions_end|date("Y-m-d\\TH:i") : "" }}" class="form-control positionEnd" id="position{{ position.userPositions_id }}End" />
+                                                    <input type='datetime-local' value="{{ position.userPositions_end|date("Y-m-d\\TH:i") }}" class="form-control positionEnd" id="position{{ position.userPositions_id }}End" />
                                                 </div>
                                             </td>
                                             {# <td>
