@@ -211,7 +211,7 @@ class bID
     public function hasServerPermissionsOf($userid) {
         global $DBLIB, $serverActions;
         if (!$this->login) return false; //Not logged in
-        // The same positions the constructor counts (it ignores userPositions_start and _end)
+        // The same positions the constructor counts
         $DBLIB->join("positions", "userPositions.positions_id=positions.positions_id", "LEFT");
         $DBLIB->where("users_userid", $userid);
         $positions = $DBLIB->get("userPositions", null, ["positions.positions_positionsGroups", "userPositions.userPositions_extraPermissions"]);

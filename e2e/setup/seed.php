@@ -40,10 +40,10 @@ $db->prepare("UPDATE users SET users_changepass = 0, users_suspended = 0, users_
     ->execute([$userId]);
 
 // Position 1 is the super administrator position created by PositionsSeeder
-$statement = $db->prepare("SELECT COUNT(*) FROM userPositions WHERE users_userid = ? AND positions_id = 1 AND userPositions_start <= NOW() AND (userPositions_end IS NULL OR userPositions_end > NOW())");
+$statement = $db->prepare("SELECT COUNT(*) FROM userPositions WHERE users_userid = ? AND positions_id = 1");
 $statement->execute([$userId]);
 if ($statement->fetchColumn() == 0) {
-    $db->prepare("INSERT INTO userPositions (users_userid, userPositions_start, positions_id, userPositions_show) VALUES (?, NOW(), 1, 1)")
+    $db->prepare("INSERT INTO userPositions (users_userid, positions_id, userPositions_show) VALUES (?, 1, 1)")
         ->execute([$userId]);
 }
 

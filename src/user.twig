@@ -321,8 +321,6 @@
                                 <thead>
                                 <tr>
                                     <th>Title</th>
-                                    <th>From</th>
-                                    <th>To</th>
                                     {% if user.users_userid != USERDATA.users_userid and "PERMISSIONS:EDIT:USER_POSITION"|serverPermissions %}
                                         <th></th>
                                     {% endif %}
@@ -343,16 +341,6 @@
                                                 </div>
 
                                             </td>
-                                            <td>
-                                                <div class="form-group">
-                                                    <input type='datetime-local' value="{{ position.userPositions_start|date("Y-m-d\\TH:i") }}" class="form-control positionStart" id="position{{ position.userPositions_id }}Start" />
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="form-group">
-                                                    <input type='datetime-local' value="{{ position.userPositions_end|date("Y-m-d\\TH:i") }}" class="form-control positionEnd" id="position{{ position.userPositions_id }}End" />
-                                                </div>
-                                            </td>
                                             {# <td>
                                                 <div class="checkbox">
                                                     <label><input type="checkbox" class="positionPublic" {{ (position.userPositions_show == 1 ? 'checked' : '') }} ></label>
@@ -372,9 +360,6 @@
                                                     {{ position.positions_displayName }}
                                                 {% endif %}
                                             </td>
-                                            <td>
-                                                {{ position.userPositions_start }}</td>
-                                            <td>{{ position.userPositions_end }}</td>
                                             {# <td>{{ (position.userPositions_show == 1 ? '<i class="fa fa-check"></i>' : '<i class="fa fa-times"></i>') }}</td> #}
                                         {% endif %}
                                     </tr>
@@ -391,16 +376,6 @@
                                                 </select>
                                             </div>
 
-                                        </td>
-                                        <td>
-                                            <div class="form-group">
-                                                <input type='datetime-local' class="form-control positionStart" id="newPositionStart" />
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="form-group">
-                                                <input type='datetime-local' class="form-control positionEnd" id="newPositionEnd" />
-                                            </div>
                                         </td>
                                         {# <td>
                                             <div class="checkbox">
@@ -420,8 +395,6 @@
                                                 "users_userid":"{{ user.users_userid }}",
                                                 "userPositions_id":$(this).data("positionid"),
                                                 "positions_id":$(this).closest('tr').find('.positionID').val(),
-                                                "userPositions_start":$(this).closest('tr').find('.positionStart').val(),
-                                                "userPositions_end":$(this).closest('tr').find('.positionEnd').val(),
                                                 "userPositions_show":0, //($(this).closest('tr').find('.positionPublic').is(':checked') ? 1 : 0),
                                                 "action":"EDIT"
                                             }, function (data) {
@@ -432,7 +405,7 @@
                                         $('.deletePermissionEdit').on('click', function() {
                                             thispositonid = $(this).data("positionid");
                                             bootbox.confirm({
-                                                message: "Are you sure you wish to delete this position record? <br/> Positions should be normally kept as an important matter of record - if this user has now left the position please instead set the end date as appropriate",
+                                                message: "Are you sure you wish to remove this position? The user will lose the server permissions it gives them.",
                                                 buttons: {
                                                     confirm: {
                                                         label: 'Yes',

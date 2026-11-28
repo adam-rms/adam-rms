@@ -41,6 +41,26 @@ test("api/server/users.php lists users for server admins only", async ({ asA, te
   expect(mentions(listed, a.users.full.email)).toBe(true);
 });
 
+test("a server position has no dates: it's listed and gives its permissions from when it's added until it's removed", async ({ asLimitedA, tenants: { a } }) => {
+  const target = a.users.limited.id;
+  const position = () => dbQuery<{ userPositions_id: number }>("SELECT userPositions_id FROM userPositions WHERE users_userid = ? AND positions_id = 1", [target])[0];
+  try {
+    const added = await admin.api("/api/account/permissions.php", { action: "EDIT", users_userid: target, userPositions_id: "new", positions_id: 1, userPositions_show: 0 });
+    expect(succeeded(added), added.body.slice(0, 300)).toBe(true);
+    expect((await asLimitedA.api("/api/server/users.php", { search: { value: a.users.full.email } })).status).not.toBe(403);
+    // The server users list shows it among the user's positions
+    const listed = await admin.api("/api/server/users.php", { search: { value: a.users.limited.email } });
+    expect(listed.body).toContain("Super-admin");
+    // The user page has no date boxes for it
+    expect((await admin.page(`/user.php?id=${target}`)).body).not.toContain("positionEnd");
+
+    expect(succeeded(await admin.api("/api/account/permissions.php", { action: "DELETE", users_userid: target, userPositions_id: position().userPositions_id }))).toBe(true);
+    expect((await asLimitedA.api("/api/server/users.php", { search: { value: a.users.full.email } })).status).toBe(403);
+  } finally {
+    dbQuery("DELETE FROM userPositions WHERE users_userid = ? AND positions_id = 1", [target]);
+  }
+});
+
 test("account endpoints that need a server permission refuse a business admin", async ({ asA, tenants: { a, b } }) => {
   const target = b.users.limited.id;
   const user = () => dbQuery("SELECT users_suspended, users_deleted, users_thumbnail, users_notificationSettings FROM users WHERE users_userid = ?", [target])[0];
@@ -51,7 +71,7 @@ test("account endpoints that need a server permission refuse a business admin", 
   await asA.api("/api/account/suspend.php", { userid: target, suspendval: 1 });
   await asA.api("/api/account/softDelete.php", { users_userid: target });
   await asA.api("/api/account/destroyTokens.php", { userid: target });
-  await asA.api("/api/account/permissions.php", { action: "EDIT", users_userid: target, userPositions_id: "new", positions_id: 1, userPositions_start: "2024-01-01", userPositions_end: "2034-01-01", userPositions_show: 1 });
+  await asA.api("/api/account/permissions.php", { action: "EDIT", users_userid: target, userPositions_id: "new", positions_id: 1, userPositions_show: 1 });
   // These two change the caller's own account instead when they may not change another's
   await asA.api("/api/account/thumbnail.php", { users_userid: target, thumbnail: 123456 });
   await asA.api("/api/account/notifications.php", { users_userid: target, settings: { e2e: true } });
@@ -75,7 +95,7 @@ test("a server admin can suspend, delete and change another user's settings", as
   expect(succeeded(await admin.api("/api/account/softDelete.php", { users_userid: target }))).toBe(true);
   expect(user()).toMatchObject({ users_deleted: 1, users_thumbnail: 123456, users_notificationSettings: JSON.stringify({ e2e: "1" }) });
 
-  const added = await admin.api("/api/account/permissions.php", { action: "EDIT", users_userid: target, userPositions_id: "new", positions_id: 1, userPositions_start: "2024-01-01", userPositions_end: "2034-01-01", userPositions_show: 1 });
+  const added = await admin.api("/api/account/permissions.php", { action: "EDIT", users_userid: target, userPositions_id: "new", positions_id: 1, userPositions_show: 1 });
   expect(succeeded(added), added.body.slice(0, 300)).toBe(true);
   const [position] = dbQuery<{ userPositions_id: number }>("SELECT userPositions_id FROM userPositions WHERE users_userid = ? AND positions_id = 1", [target]);
   expect(succeeded(await admin.api("/api/account/permissions.php", { action: "DELETE", users_userid: target, userPositions_id: position.userPositions_id }))).toBe(true);
