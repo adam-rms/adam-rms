@@ -325,6 +325,21 @@ class bID
         else return false;
     }
 
+    /**
+     * A free username for an account created by signing in with Google or Microsoft. Built from the person's name,
+     * or the start of their email address if the provider gave no usable name, so it is never empty.
+     */
+    public function generateUsername($firstName, $lastName, $email)
+    {
+        $username = preg_replace("/[^a-zA-Z0-9]+/", "", $firstName . $lastName);
+        if (strlen($username) < 1) $username = preg_replace("/[^a-zA-Z0-9]+/", "", explode("@", (string) $email)[0]);
+        if (strlen($username) < 1) $username = "user";
+        while ($this->usernameTaken($username)) {
+            $username .= "1";
+        }
+        return $username;
+    }
+
     function verifyEmail($userid = null)
     { //Verify a user's E-Mail address
         global $DBLIB, $CONFIG;
