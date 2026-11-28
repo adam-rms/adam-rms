@@ -165,3 +165,36 @@ test("a business can only be made with a real currency", async () => {
   dbQuery("UPDATE userInstances SET userInstances_deleted = 1 WHERE instancePositions_id IN (SELECT instancePositions_id FROM instancePositions WHERE instances_id = ?)", [instances_id]);
   dbQuery("UPDATE instances SET instances_deleted = 1 WHERE instances_id = ?", [instances_id]);
 });
+
+test("USERS:EDIT can't change the details of a user with server permissions the editor lacks", async ({ asA, tenants: { a, b } }) => {
+  // A's full-access user gets USERS:EDIT on top of USE-DEV (seedTenants puts this back afterwards)
+  dbQuery("UPDATE userPositions SET userPositions_extraPermissions = 'USERS:EDIT' WHERE users_userid = ?", [a.users.full.id]);
+  const details = (id: number) => dbQuery<Record<string, any>>("SELECT users_email, users_username, users_name1 FROM users WHERE users_userid = ?", [id])[0];
+  const [superAdmin] = dbQuery<{ users_userid: number }>("SELECT users_userid FROM users WHERE users_email = ?", [TEST_USER.email]);
+  const before = details(superAdmin.users_userid);
+  try {
+    // Changing the super admin's email would let the editor reset their password and log in as them
+    const refused = await asA.api("/api/account/basicDetails.php", {
+      formData: formData({ users_userid: superAdmin.users_userid, users_email: "e2e-takeover@example.com", users_username: before.users_username, users_name1: "E2E takeover" }),
+    });
+    expect(refused.json).toMatchObject({ result: false });
+    expect(details(superAdmin.users_userid)).toEqual(before);
+  } finally {
+    dbQuery("UPDATE users SET users_email = ?, users_name1 = ? WHERE users_userid = ?", [before.users_email, before.users_name1, superAdmin.users_userid]);
+  }
+
+  // A user with no server permissions the editor lacks (B's limited user only has USE-DEV) can still be edited
+  const target = details(b.users.limited.id);
+  const edited = await asA.api("/api/account/basicDetails.php", {
+    formData: formData({ users_userid: b.users.limited.id, users_email: target.users_email, users_username: target.users_username, users_name1: "E2E edited" }),
+  });
+  expect(succeeded(edited), edited.body.slice(0, 300)).toBe(true);
+  expect(details(b.users.limited.id).users_name1).toBe("E2E edited");
+
+  // And the super admin can still edit them
+  const byAdmin = await admin.api("/api/account/basicDetails.php", {
+    formData: formData({ users_userid: a.users.full.id, users_email: a.users.full.email, users_username: details(a.users.full.id).users_username, users_name1: "E2E by admin" }),
+  });
+  expect(succeeded(byAdmin), byAdmin.body.slice(0, 300)).toBe(true);
+  expect(details(a.users.full.id).users_name1).toBe("E2E by admin");
+});

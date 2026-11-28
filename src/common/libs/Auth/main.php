@@ -206,6 +206,28 @@ class bID
         else return false;
     }
 
+    // Whether this user has every server permission that $userid has, so changing that account (e.g. the email a password reset goes to) can't gain them any
+    public function hasServerPermissionsOf($userid) {
+        global $DBLIB, $serverActions;
+        if (!$this->login) return false; //Not logged in
+        // The same positions the constructor counts (it ignores userPositions_start and _end)
+        $DBLIB->join("positions", "userPositions.positions_id=positions.positions_id", "LEFT");
+        $DBLIB->where("users_userid", $userid);
+        $positions = $DBLIB->get("userPositions", null, ["positions.positions_positionsGroups", "userPositions.userPositions_extraPermissions"]);
+        foreach ($positions as $position) {
+            $permissionCodes = explode(",", (string) $position['userPositions_extraPermissions']);
+            foreach (explode(",", (string) $position['positions_positionsGroups']) as $positiongroup) {
+                $DBLIB->where("positionsGroups_id", $positiongroup);
+                $positiongroup = $DBLIB->getone("positionsGroups", ["positionsGroups_actions"]);
+                if ($positiongroup) $permissionCodes = array_merge($permissionCodes, explode(",", (string) $positiongroup['positionsGroups_actions']));
+            }
+            foreach ($permissionCodes as $permission) {
+                if (in_array($permission, array_keys($serverActions)) and !in_array($permission, $this->serverPermissions)) return false;
+            }
+        }
+        return true;
+    }
+
     public function instancePermissionCheck($permissionKey) {
         if (!$this->login) return false; //Not logged in
         if (!$this->data['instance'] or $this->data['instance']['permissions'] == null) return false;
