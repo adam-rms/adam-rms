@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { dbQuery, oauthUsername, seedTenants, type Tenants } from "../tenants";
+import { dbQuery, newSession, oauthUsername, seedTenants, type Tenants } from "../tenants";
 
 /** Signing up, logging in and account recovery, without a session. Uses business A's limited user. */
 
@@ -91,6 +91,39 @@ test.describe("password reset", () => {
     expect(unknown.status()).toBe(302);
     expect(user(a.users.limited.id).users_changepass).toBe(0);
   });
+
+  test("api/account/passwordReset.php won't log a suspended user back in", async ({ request }) => {
+    const { a } = tenants;
+    const code = newCode(a.users.limited.id);
+    dbQuery("UPDATE users SET users_suspended = 1 WHERE users_userid = ?", [a.users.limited.id]);
+    const tokens = () => dbQuery("SELECT authTokens_id FROM authTokens WHERE users_userid = ?", [a.users.limited.id]).length;
+    const before = tokens();
+
+    const reset = await request.post("/api/account/passwordReset.php", { form: { code }, maxRedirects: 0 });
+    expect(await reset.text()).toContain("account is suspended");
+    expect(tokens()).toBe(before);
+    expect(user(a.users.limited.id).users_changepass).toBe(0);
+    expect((await (await request.post("/api/instances/list.php")).json()).result).toBe(false);
+  });
+});
+
+test("a session stops working once its user is suspended", async ({ request }) => {
+  const { a, password } = tenants;
+  const session = await newSession(request, a.users.limited.email, password);
+  expect((await session.api("/api/instances/list.php")).json.result).toBe(true);
+  // Suspending through the API also destroys the user's tokens, so set the flag directly to check the token check itself
+  dbQuery("UPDATE users SET users_suspended = 1 WHERE users_userid = ?", [a.users.limited.id]);
+  expect((await session.api("/api/instances/list.php")).json.result).toBe(false);
+});
+
+test("api/login/magicLogin.php won't send a suspended user a login link", async ({ request }) => {
+  const { a } = tenants;
+  dbQuery("UPDATE users SET users_suspended = 1 WHERE users_userid = ?", [a.users.limited.id]);
+  const tokens = () => dbQuery("SELECT authTokens_id FROM authTokens WHERE users_userid = ? AND authTokens_type = 'app-v2-magic-email'", [a.users.limited.id]).length;
+  const before = tokens();
+  const response = await (await request.post("/api/login/magicLogin.php", { form: { formInput: a.users.limited.email, redirect: "" } })).json();
+  expect(response.result).toBe(false);
+  expect(tokens()).toBe(before);
 });
 
 test("api/account/verifyEmail.php verifies the email the code was sent for", async ({ request }) => {
