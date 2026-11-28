@@ -12,6 +12,14 @@ if (!$CONFIG['DEV']) {
     });
 } elseif (!$AUTH->serverPermissionCheck("USE-DEV") and !$GLOBALS['AUTH']->data['viewSiteAs']) finish(false,["message"=>"Can't use dev site"]);
 
+// As headSecure.php does for pages, refuse a suspended business everything except what the suspension page and the server admin pages need
+if ($AUTH->data['instance'] and $AUTH->data['instance']['instances_suspended'] == 1) {
+    $apiPath = substr(realpath($_SERVER['SCRIPT_FILENAME']), strlen(__DIR__) + 1);
+    if (!preg_match('#^(instances/billing/|account/|server/|instances/(list|switch|addUserFromCode|addUserFromTrustedDomain|editInstanceServerAdmin|delete|unDelete|permanentlyDelete)\.php$|permissions/permissionsEditor\.php$|file/avatarGen\.php$)#', $apiPath)) {
+        finish(false, ["code" => "INSTANCE-SUSPENDED", "message" => "This business is suspended"]);
+    }
+}
+
 $PAGEDATA['AUTH'] = $GLOBALS['AUTH'];
 $PAGEDATA['USERDATA'] = $GLOBALS['AUTH']->data;
 $PAGEDATA['USERDATA']['users_email_md5'] = md5($PAGEDATA['USERDATA']['users_email']);
