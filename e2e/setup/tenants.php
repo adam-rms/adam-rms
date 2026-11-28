@@ -68,13 +68,15 @@ $credentials = [
 $devGroup = upsert("positionsGroups", "positionsGroups_id", ["positionsGroups_name" => "E2E dev site access"], ["positionsGroups_actions" => "USE-DEV"]);
 $devPosition = upsert("positions", "positions_id", ["positions_displayName" => "E2E tenant user"], ["positions_positionsGroups" => (string) $devGroup, "positions_rank" => 99]);
 
-function user(string $email, string $name1, string $name2): int {
+// $rememberedId is the user's ID from the last call, so a user whose email a test changed (the SQL injection sweep
+// sends every field, including users_email, as A's full user) gets it back, rather than a new user being made
+function user(string $email, string $name1, string $name2, ?int $rememberedId = null): int {
     global $db, $credentials, $devPosition;
     $id = upsert("users", "users_userid", ["users_email" => $email], [
         "users_username" => strstr($email, "@", true), "users_name1" => $name1, "users_name2" => $name2,
         "users_created" => "2024-01-01 00:00:00", "users_selectedInstanceIDLast" => null, "users_assetGroupsWatching" => null,
         "users_thumbnail" => null, "users_notificationSettings" => null, "users_oauth_googleid" => null, "users_oauth_microsoftid" => null, "users_dark_mode" => 0, "users_widgets" => null, "users_calendarHash" => null, "users_termsAccepted" => null,
-    ] + $credentials);
+    ] + $credentials, $rememberedId);
     // Too many recent failed logins (e.g. from a manual attempt) would block the tests from logging in
     $db->prepare("DELETE FROM loginAttempts WHERE loginAttempts_textEntered = ?")->execute([$email]);
     // Auth adds up every server position a user has (it ignores userPositions_end), so remove any others
@@ -116,7 +118,7 @@ function tenant(string $letter): array {
     // "deleted" is a soft-deleted account, which (like src/api/account/softDelete.php leaves it) still has its membership
     foreach (["full" => $fullPosition, "limited" => $limitedPosition, "deleted" => $limitedPosition] as $kind => $position) {
         $email = "e2e_tenant_{$lower}_{$kind}@example.com";
-        $userId = user($email, ucfirst($kind), "$marker user");
+        $userId = user($email, ucfirst($kind), "$marker user", $remembered['users'][$kind]['id'] ?? null);
         // Remove any other membership (another business, or another position in this one), then add the intended one
         $db->prepare("UPDATE userInstances SET userInstances_deleted = 1 WHERE users_userid = ? AND instancePositions_id != ?")
             ->execute([$userId, $position]);
@@ -301,7 +303,7 @@ $tenants = ["password" => "password!", "a" => tenant("A"), "b" => tenant("B")];
 // A user with full access to both businesses, for what happens between them, e.g. that an asset can't be
 // booked in A and B at once. Its name and labels have no marker, so it doesn't look like a leak when A sees it.
 $sharedEmail = "e2e_tenants_shared@example.com";
-$sharedId = user($sharedEmail, "Shared", "E2E user");
+$sharedId = user($sharedEmail, "Shared", "E2E user", $previous['sharedUser']['id'] ?? null);
 $sharedPositions = [$tenants['a']['positions']['full'], $tenants['b']['positions']['full']];
 $db->prepare("UPDATE userInstances SET userInstances_deleted = 1 WHERE users_userid = ? AND instancePositions_id NOT IN (?, ?)")
     ->execute([$sharedId, ...$sharedPositions]);
