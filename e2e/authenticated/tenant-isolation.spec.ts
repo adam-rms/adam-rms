@@ -425,6 +425,26 @@ test.describe("a member whose role has been deleted", () => {
   });
 });
 
+// The project-asset endpoints check the permission in the selected business, so the project must be in that business too
+test.describe("a user with full access to A and a limited role in B", () => {
+  test("can't use A's permissions to change the assets on B's projects", async ({ asA, tenants: { a, b } }) => {
+    dbQuery("INSERT INTO userInstances (users_userid, instancePositions_id, userInstances_deleted, userInstances_label) VALUES (?, ?, 0, ?)", [a.users.full.id, b.positions.limited, "e2e limited in B"]);
+    const self = { instances_id: a.instanceId };
+    const before = snapshot(b.instanceId);
+    await asA.api("/api/projects/assets/setPrice.php", { ...self, assetsAssignments: [b.assignmentId], assetsAssignments_customPrice: "0.01" });
+    await asA.api("/api/projects/assets/setDiscount.php", { ...self, assetsAssignments: [b.assignmentId], assetsAssignments_discount: 99 });
+    await asA.api("/api/projects/assets/assign.php", { ...self, projects_id: b.projectId, assets_id: b.spareAssetId });
+    await asA.api("/api/projects/assets/unassign.php", { ...self, assetsAssignments: [b.assignmentId] });
+    const after = snapshot(b.instanceId);
+
+    // Control: assigning B's asset to A's own project, which members of both businesses can do (cross-business sub-hire)
+    const control = await asA.api("/api/projects/assets/assign.php", { ...self, projects_id: a.projectId, assets_id: b.spareAssetId });
+    seedTenants();
+    expect(after.data).toEqual(before.data);
+    expect(succeeded(control), `control: B's asset can still go on A's project\n${control.body.slice(0, 500)}`).toBe(true);
+  });
+});
+
 test.describe("watching asset groups", () => {
   test("drops groups outside the user's businesses the next time they change what they watch", async ({ asA, tenants: { a, b } }) => {
     // As it could be left by the time before watch.php checked the group

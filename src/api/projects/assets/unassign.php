@@ -32,7 +32,7 @@ $assignmentsRemove = new assetAssignmentSelector($_POST['assetsAssignments']);
 $assignmentsRemove = $assignmentsRemove->getData();
 if (!$assignmentsRemove['projectid']) finish(false, ["message" => "Cannot find projectid"]);
 $DBLIB->where("projects.projects_id", $assignmentsRemove["projectid"]);
-$DBLIB->where("projects.instances_id", $AUTH->data['instance_ids'], 'IN');
+$DBLIB->where("projects.instances_id", $AUTH->data['instance']['instances_id']);
 $DBLIB->where("projects.projects_deleted", 0);
 $project = $DBLIB->getone("projects", ["projects_id", "projects_name"]);
 if (!$project) finish(false, ["message" => "Cannot find project"]);
