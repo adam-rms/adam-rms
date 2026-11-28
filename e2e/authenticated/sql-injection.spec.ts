@@ -104,11 +104,7 @@ async function brokenPage(session: Session, url: string) {
 }
 
 /** Pages known to paste a parameter into SQL, which mark their test test.fixme until they're fixed */
-const PAGE_FIXME: Record<string, string> = {
-  // ?project= is looked up with MySQL's loose number comparison, so a value that starts with one of the business's
-  // project IDs finds it, and then the raw value is pasted into projects.projects_id = '...' (src/assets.php)
-  "/assets.php": "?project= is pasted into the assignments query",
-};
+const PAGE_FIXME: Record<string, string> = {};
 
 /** Each page's first URL in e2e/pages.ts: the others open the same file, which reads the same parameters */
 const firstOfEachPage = <T>(cases: T[], url: (c: T) => string) =>
@@ -155,6 +151,17 @@ test.describe("logged in as business A's full user", () => {
       expect(broken).toEqual([]);
     });
   }
+});
+
+test("assets.php doesn't paste ?project= into SQL", async ({ playwright, seeded, tenants: { a } }) => {
+  // The project is looked up with MySQL's loose number comparison, so a value that starts with one of the
+  // business's project IDs finds it; that value was then pasted into the asset availability query
+  const context = await playwright.request.newContext({ baseURL: BASE_URL });
+  const session = await newSession(context, seeded.a.users.full.email, seeded.password);
+  const response = await session.page(`/assets.php?project=${encodeURIComponent(`${a.projectId}${PAYLOAD.slice(1)}`)}`);
+  await context.dispose();
+  expect(response.body).not.toMatch(SQL_ERROR);
+  expect(response.body).toContain(`${a.marker} asset type`);
 });
 
 test.describe("pages", () => {
