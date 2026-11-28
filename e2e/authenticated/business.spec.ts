@@ -48,6 +48,27 @@ test.describe("billing", () => {
     }
   });
 
+  test("a suspended business can only use the API to resolve its suspension", async ({ asA, tenants: { a } }) => {
+    // Stands in for the Stripe webhook suspending a business whose payment failed
+    dbQuery("UPDATE instances SET instances_suspended = 1, instances_suspendedReasonType = 'billing', instances_suspendedReason = 'as payment is required' WHERE instances_id = ?", [a.instanceId]);
+    try {
+      expect((await asA.page("/index.php")).body, "control: the pages are already blocked").toContain("is suspended");
+      const list = await asA.api("/api/projects/list.php");
+      expect(list.json).toMatchObject({ result: false, error: { code: "INSTANCE-SUSPENDED" } });
+      expect(mentions(list, a.marker)).toBe(false);
+      const name = `E2E suspended client ${Date.now()}`;
+      expect((await asA.api("/api/clients/new.php", { clients_name: name })).json).toMatchObject({ result: false, error: { code: "INSTANCE-SUSPENDED" } });
+      expect(dbQuery("SELECT clients_id FROM clients WHERE clients_name = ?", [name])).toEqual([]);
+      // What the suspension page offers still works: billing, switching business and the user's own account
+      expect((await asA.api("/api/instances/billing/billingPortal.php")).body).toContain("Sorry, you are not the billing contact for this business");
+      expect(succeeded(await asA.api("/api/instances/list.php"))).toBe(true);
+      expect(succeeded(await asA.api("/api/instances/switch.php", { instances_id: a.instanceId }))).toBe(true);
+      expect(succeeded(await asA.api("/api/account/theme.php"))).toBe(true);
+    } finally {
+      dbQuery("UPDATE instances SET instances_suspended = 0, instances_suspendedReasonType = NULL, instances_suspendedReason = NULL WHERE instances_id = ?", [a.instanceId]);
+    }
+  });
+
   test("postSubscribeDelay.php sends the user back to the app", async ({ asA }) => {
     expect((await asA.api("/api/instances/billing/postSubscribeDelay.php")).body).toContain("Please wait a moment whilst we process your subscription");
   });
