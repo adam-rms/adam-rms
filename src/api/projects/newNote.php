@@ -8,6 +8,7 @@ $DBLIB->where("projects.projects_deleted", 0);
 $DBLIB->where("projects.projects_id", $_POST['projects_id']);
 $project = $DBLIB->getone("projects", ["projects_id"]);
 if (!$project) finish(false);
+if (mb_strlen($_POST['projectsNotes_title'] ?? '') > 200) finish(false, ["code" => "PARAM-ERROR", "message" => "Note title must be 200 characters or fewer - put the rest in the note itself"]);
 
 $insert = $DBLIB->insert("projectsNotes", ["projects_id" => $project['projects_id'], "projectsNotes_userid" => $AUTH->data['users_userid'], "projectsNotes_title" => $_POST['projectsNotes_title']]);
 if (!$insert) finish(false);

@@ -13,6 +13,9 @@ foreach ($_POST['formData'] as $item) {
     $array[$item['name']] = $item['value'];
 }
 if (strlen($array['assetTypes_id']) <1) finish(false, ["code" => "PARAM-ERROR", "message"=> "No data for action"]);
+if (mb_strlen($array['assetTypes_name'] ?? '') > 500) finish(false, ["code" => "PARAM-ERROR", "message"=> "Name must be 500 characters or fewer"]);
+if (mb_strlen($array['assetTypes_description'] ?? '') > 1000) finish(false, ["code" => "PARAM-ERROR", "message"=> "Description must be 1000 characters or fewer"]);
+if (mb_strlen($array['assetTypes_productLink'] ?? '') > 500) finish(false, ["code" => "PARAM-ERROR", "message"=> "Product link must be 500 characters or fewer"]);
 $currencies = new ISOCurrencies();
 $moneyParser = new DecimalMoneyParser($currencies);
 $array['assetTypes_value'] = $moneyParser->parse(($array['assetTypes_value'] ?? "0.00"), $AUTH->data['instance']['instances_config_currency'])->getAmount();
