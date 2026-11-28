@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { dbQuery, seedTenants, type Tenants } from "../tenants";
+import { dbQuery, oauthUsername, seedTenants, type Tenants } from "../tenants";
 
 /** Signing up, logging in and account recovery, without a session. Uses business A's limited user. */
 
@@ -29,6 +29,16 @@ test("signing in with Google or Microsoft does nothing while they aren't configu
     if (response.status() === 302) expect(response.headers()["location"]).toContain("/login");
     else expect(body).toContain('id="emailInput"');
   }
+});
+
+test("signing up with Google or Microsoft never gives a new account an empty username", () => {
+  // Sentry ADAMRMS-BB: a Microsoft account with no first or last name got the username "", and the second one
+  // crashed on the unique index because usernameTaken("") is always false
+  dbQuery("UPDATE users SET users_username = ? WHERE users_userid = ?", ["", tenants.a.users.limited.id]);
+  dbQuery("UPDATE users SET users_username = ? WHERE users_userid = ?", ["devaccount", tenants.b.users.limited.id]);
+  expect(oauthUsername("", "", "devaccount@example.onmicrosoft.com")).toBe("devaccount1");
+  expect(oauthUsername("", "", "")).toMatch(/^user1*$/);
+  expect(oauthUsername("Ada", "Lovelace", "ada@example.com")).toBe("AdaLovelace");
 });
 
 test("api/account/isDefaultAccountEnabled.php says whether the default admin password is still set", async ({ request }) => {

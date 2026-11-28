@@ -89,6 +89,11 @@ export function dbQuery<T = Record<string, unknown>>(sql: string, params: unknow
   return JSON.parse(php("db.php", ["query", sql, JSON.stringify(params)]));
 }
 
+/** The username the Google and Microsoft sign-in pages would give a new account with these details */
+export function oauthUsername(firstName: string, lastName: string, email: string): string {
+  return JSON.parse(php("username.php", [firstName, lastName, email]));
+}
+
 type Scalar = string | number | boolean | null;
 export type Params = { [key: string]: Scalar | Params | Scalar[] | Params[] };
 
