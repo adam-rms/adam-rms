@@ -18,7 +18,7 @@ $PAGEDATA['locations'] = [];
 $DBLIB->where("locations.instances_id", $AUTH->data['instance']['instances_id']);
 if (isset($_GET['client'])) $DBLIB->where("locations.clients_id", $_GET['client']);
 $DBLIB->where("locations.locations_deleted", 0);
-$DBLIB->join("clients", "locations.clients_id=clients.clients_id", "LEFT");
+$DBLIB->join("clients", "locations.clients_id=clients.clients_id AND clients.instances_id=locations.instances_id", "LEFT");
 $DBLIB->orderBy("locations_subOf", "ASC");
 $DBLIB->orderBy("locations.locations_name", "ASC");
 if (strlen($PAGEDATA['search']) > 0) {
@@ -48,7 +48,7 @@ function linkedLocations($locationId, $tier, $locationKey)
     $DBLIB->orderBy("locations.locations_name", "ASC");
     $DBLIB->where("locations.locations_deleted", 0);
     $DBLIB->where("locations.locations_archived", 0);
-    $DBLIB->join("clients", "locations.clients_id=clients.clients_id", "LEFT");
+    $DBLIB->join("clients", "locations.clients_id=clients.clients_id AND clients.instances_id=locations.instances_id", "LEFT");
     $locations = $DBLIB->get("locations", null, ["locations.*", "clients.clients_name"]);
     $tier += 1;
     foreach ($locations as $location) {
