@@ -15,7 +15,16 @@ $data = [
     "users_userid" => $AUTH->data['users_userid']
 ];
 if (isset($_POST['maintenanceJobsMessages_text'])) $data["maintenanceJobsMessages_text"] = $_POST['maintenanceJobsMessages_text'];
-else $data["maintenanceJobsMessages_file"] = $_POST['maintenanceJobsMessages_file'];
+else {
+    if (!$AUTH->instancePermissionCheck("MAINTENANCE_JOBS:MAINTENANCE_JOBS_FILE_ATTACHMENTS:CREATE")) finish(false, ["code" => "AUTH-ERROR", "message" => "No auth for action"]);
+    if (!isset($_POST['maintenanceJobsMessages_file'])) finish(false, ["code" => "PARAM-ERROR", "message" => "No data for action"]);
+    $DBLIB->where("s3files_id", $_POST['maintenanceJobsMessages_file']);
+    $DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
+    $DBLIB->where("(s3files_meta_deleteOn IS NULL)");
+    $file = $DBLIB->getOne("s3files", ["s3files_id"]);
+    if (!$file) finish(false, ["code" => "PARAM-ERROR", "message" => "File not found"]);
+    $data["maintenanceJobsMessages_file"] = $file['s3files_id'];
+}
 
 $message = $DBLIB->insert("maintenanceJobsMessages", $data);
 if (!$message) finish(false);
@@ -48,7 +57,7 @@ finish(true);
  *     path="/maintenance/job/sendMessage.php", 
  *     summary="Send Message", 
  *     description="Send a message to a maintenance job  
-Requires Instance Permission MAINTENANCE_JOBS:EDIT:ADD_MESSAGE_TO_JOB
+Requires Instance Permission MAINTENANCE_JOBS:EDIT:ADD_MESSAGE_TO_JOB, and MAINTENANCE_JOBS:MAINTENANCE_JOBS_FILE_ATTACHMENTS:CREATE to attach a file
 ", 
  *     operationId="sendMessage", 
  *     tags={"maintenanceJobs"}, 

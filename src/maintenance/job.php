@@ -91,7 +91,7 @@ if (count($PAGEDATA['job']['maintenanceJobs_assets']) > 0) {
 $DBLIB->where("maintenanceJobsMessages.maintenanceJobsMessages_deleted", 0);
 $DBLIB->where("maintenanceJobsMessages.maintenanceJobs_id", $PAGEDATA['job']['maintenanceJobs_id']);
 $DBLIB->join("users", "maintenanceJobsMessages.users_userid=users.users_userid", "LEFT");
-$DBLIB->join("s3files", "s3files.s3files_id=maintenanceJobsMessages.maintenanceJobsMessages_file", "LEFT");
+$DBLIB->join("s3files", "s3files.s3files_id=maintenanceJobsMessages.maintenanceJobsMessages_file AND s3files.instances_id=" . intval($AUTH->data['instance']['instances_id']), "LEFT");
 $DBLIB->orderBy("maintenanceJobsMessages.maintenanceJobsMessages_timestamp", "ASC");
 $DBLIB->orderBy("maintenanceJobsMessages.maintenanceJobsMessages_id", "ASC");
 $PAGEDATA['job']['messages'] = $DBLIB->get("maintenanceJobsMessages",null, ["s3files.s3files_extension", "s3files.s3files_name", "maintenanceJobsMessages.maintenanceJobsMessages_text", "maintenanceJobsMessages.maintenanceJobsMessages_file", "maintenanceJobsMessages.maintenanceJobsMessages_timestamp","users.users_name1", "users.users_name2", "users.users_email", "users.users_userid","users.users_thumbnail"]);
