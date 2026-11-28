@@ -23,7 +23,7 @@ $insertStep = $DBLIB->insert("modulesSteps", [
     "modulesSteps_name" => "Introduction",
     "modulesSteps_order" => 0,
     "modulesSteps_internalNotes" => "Use this step to introduce the learning objectives and the module, but don't use it to cover any content",
-    "modulesSteps_content" => "Welcome to this module. The learning objectives are:<br/><br/>" . str_replace("\n","<br/>",$array['modules_learningObjectives']),
+    "modulesSteps_content" => $bCMS->cleanString("Welcome to this module. The learning objectives are:<br/><br/>" . str_replace("\n","<br/>",htmlspecialchars((string)$array['modules_learningObjectives']))),
     "modulesSteps_type" => 1,
     "modulesSteps_locked" => 1
 ]);

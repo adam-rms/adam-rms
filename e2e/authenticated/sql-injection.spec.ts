@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { BASE_URL } from "../env";
+import { BASE_URL, TEST_USER } from "../env";
+import { businessPages, placeholders, serverPages } from "../pages";
 import { dbQuery, expect, newSession, type Params, seedTenants, Session, test, type Tenant } from "../tenants";
 
 /**
@@ -17,6 +18,9 @@ import { dbQuery, expect, newSession, type Params, seedTenants, Session, test, t
  *
  * Some endpoints save whatever fields they're sent, using the field names as column names, which $DBLIB wraps in
  * backticks but doesn't escape. So each endpoint is also sent an extra field whose name contains a backtick.
+ *
+ * Pages get the same check: each page in e2e/pages.ts is opened with the payload in every $_GET['x'] its file
+ * reads (such as the ?q= search box on the list pages), one at a time.
  */
 
 const PAYLOAD = `1'"\`) OR (1=1`;
@@ -76,6 +80,36 @@ function request(params: string[], injected: string, a: Tenant): Params {
 
 const all = endpoints();
 
+const srcDir = path.join(__dirname, "..", "..", "src");
+
+/** The $_GET parameters the file behind a page's URL reads */
+function pageParams(url: string) {
+  const pathname = new URL(url, BASE_URL).pathname;
+  const code = fs.readFileSync(path.join(srcDir, pathname.endsWith("/") ? `${pathname}index.php` : pathname), "utf8");
+  const params = new Set<string>();
+  for (const match of code.matchAll(/\$_GET\[['"](\w+)['"]\]/g)) params.add(match[1]);
+  return [...params].sort();
+}
+
+/** Opens `url` with each parameter set to the payload in turn, and returns the ones that broke a query */
+async function brokenPage(session: Session, url: string) {
+  const broken: string[] = [];
+  for (const param of pageParams(url)) {
+    const probe = new URL(url, BASE_URL);
+    probe.searchParams.set(param, PAYLOAD);
+    const response = await session.page(probe.pathname + probe.search);
+    if (SQL_ERROR.test(response.body)) broken.push(`${param}: ${response.body.match(/[^\n]*(SQL syntax|Unknown column)[^\n]*/)?.[0]}`);
+  }
+  return broken;
+}
+
+/** Pages known to paste a parameter into SQL, which mark their test test.fixme until they're fixed */
+const PAGE_FIXME: Record<string, string> = {};
+
+/** Each page's first URL in e2e/pages.ts: the others open the same file, which reads the same parameters */
+const firstOfEachPage = <T>(cases: T[], url: (c: T) => string) =>
+  cases.filter((c, i) => cases.findIndex((other) => new URL(url(other), BASE_URL).pathname === new URL(url(c), BASE_URL).pathname) === i);
+
 // The probes make records (businesses, clients, modules...) that would push the seeded ones off the first page of
 // lists other specs check, so everything they add to a table with a soft-delete flag is deleted afterwards
 let tables: { t: string; id: string; deleted: string; max: number }[] = [];
@@ -128,6 +162,31 @@ test("assets.php doesn't paste ?project= into SQL", async ({ playwright, seeded,
   await context.dispose();
   expect(response.body).not.toMatch(SQL_ERROR);
   expect(response.body).toContain(`${a.marker} asset type`);
+});
+
+test.describe("pages", () => {
+  test.afterEach(() => {
+    seedTenants();
+  });
+  for (const c of firstOfEachPage(businessPages, (c) => c.url(placeholders))) {
+    const fixme = PAGE_FIXME[new URL(c.url(placeholders), BASE_URL).pathname];
+    (fixme ? test.fixme : test)(`${c.url(placeholders)} doesn't paste its parameters into SQL`, async ({ playwright, seeded, tenants: { a } }) => {
+      const context = await playwright.request.newContext({ baseURL: BASE_URL });
+      const session = await newSession(context, seeded.a.users.full.email, seeded.password);
+      const broken = await brokenPage(session, c.url(a));
+      await context.dispose();
+      expect(broken).toEqual([]);
+    });
+  }
+  for (const url of serverPages) {
+    test(`${url} doesn't paste its parameters into SQL`, async ({ playwright }) => {
+      const context = await playwright.request.newContext({ baseURL: BASE_URL });
+      const session = await newSession(context, TEST_USER.email, TEST_USER.password);
+      const broken = await brokenPage(session, url);
+      await context.dispose();
+      expect(broken).toEqual([]);
+    });
+  }
 });
 
 test.describe("logged out", () => {

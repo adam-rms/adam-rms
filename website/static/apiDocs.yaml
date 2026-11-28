@@ -4527,7 +4527,7 @@ paths:
       tags:
         - maintenanceJobs
       summary: 'Send Message'
-      description: "Send a message to a maintenance job  \nRequires Instance Permission MAINTENANCE_JOBS:EDIT:ADD_MESSAGE_TO_JOB\n"
+      description: "Send a message to a maintenance job  \nRequires Instance Permission MAINTENANCE_JOBS:EDIT:ADD_MESSAGE_TO_JOB, and MAINTENANCE_JOBS:MAINTENANCE_JOBS_FILE_ATTACHMENTS:CREATE to attach a file\n"
       operationId: sendMessage
       parameters:
         -

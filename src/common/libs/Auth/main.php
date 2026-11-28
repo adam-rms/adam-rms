@@ -85,6 +85,7 @@ class bID
             //Download the user
             $DBLIB->where("users_userid", $this->token["users_userid"]);
             $DBLIB->where("users_deleted", 0);
+            if ($this->token["authTokens_adminId"] == null) $DBLIB->where("users_suspended", 0); // A suspended user can't use any token, but an admin can still view the site as them
             $this->data = $DBLIB->getOne("users");
             if (!$this->data) throw new AuthFail('User not found');
 
@@ -426,6 +427,7 @@ class bID
         $DBLIB->where("users_email", $email);
         $DBLIB->where("users_emailVerified", 1);
         $DBLIB->where("users_email IS NOT NULL");
+        $DBLIB->where("users_suspended", 0);
         $userID = $DBLIB->getValue("users", "users_userid");
         if (!$userID) return false;
 
