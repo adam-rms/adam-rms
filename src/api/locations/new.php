@@ -10,6 +10,16 @@ foreach ($_POST['formData'] as $item) {
 }
 if (strlen($array['locations_name']) <1) finish(false, ["code" => "PARAM-ERROR", "message"=> "No data for action"]);
 $array['instances_id'] = $AUTH->data['instance']['instances_id'];
+if (isset($array['clients_id'])) {
+    $DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
+    $DBLIB->where("clients_id", $array['clients_id']);
+    if (!$DBLIB->getOne("clients", ["clients_id"])) finish(false, ["code" => "PARAM-ERROR", "message" => "Client not found"]);
+}
+if (isset($array['locations_subOf'])) {
+    $DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
+    $DBLIB->where("locations_id", $array['locations_subOf']);
+    if (!$DBLIB->getOne("locations", ["locations_id"])) finish(false, ["code" => "PARAM-ERROR", "message" => "Parent location not found"]);
+}
 
 $location = $DBLIB->insert("locations", $array);
 if (!$location) finish(false);
