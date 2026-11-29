@@ -2336,6 +2336,51 @@ paths:
                 properties:
                   result: { description: 'Whether the request was successful', type: boolean }
                 type: object
+  /file/local.php:
+    get:
+      tags:
+        - file_uploads
+      summary: 'Download a locally stored file'
+      description: "Serves a file kept by the Local storage driver. Links are signed and expire, and come from /file/index.php rather than being built by clients.\n"
+      operationId: getLocalFile
+      parameters:
+        -
+          name: f
+          in: query
+          description: 'The file id'
+          required: 'true'
+          schema:
+            type: integer
+        -
+          name: expires
+          in: query
+          description: 'Unix time the link expires'
+          required: 'true'
+          schema:
+            type: integer
+        -
+          name: d
+          in: query
+          description: '1 to download the file, 0 to show it in the browser'
+          required: 'true'
+          schema:
+            type: integer
+        -
+          name: signature
+          in: query
+          description: "The link's signature"
+          required: 'true'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 'The file'
+        '206':
+          description: 'Part of the file, when a Range header was sent'
+        '403':
+          description: 'The link has expired or its signature is wrong'
+        '404':
+          description: 'The file does not exist, has been deleted, or is not stored locally'
   /file/removeShare.php:
     post:
       tags:
@@ -6816,7 +6861,7 @@ paths:
       tags:
         - s3files
       summary: 'App Uploader'
-      description: "Upload a file to S3\n"
+      description: "Upload a file through the server, which stores it with the configured storage driver (S3 or Local). Browsers use this for uploads when the Local driver is in use.\n"
       operationId: appUploader
       parameters:
         -
