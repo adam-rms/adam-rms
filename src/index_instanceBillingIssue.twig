@@ -6,7 +6,9 @@
         <div class="card">
             <div class="card-header">
                 <h3 class="card-title">
-                    {% if USERDATA.instance.instances_suspendedReasonType == "noplan" %}
+                    {% if USERDATA.instance.instances_suspendedReasonType == "migrated" %}
+                    {{ USERDATA.instance.instances_name }} has moved to the new version of AdamRMS
+                    {% elseif USERDATA.instance.instances_suspendedReasonType == "noplan" %}
                     Choose a plan for {{ USERDATA.instance.instances_name }} to start a trial
                     {% else %}
                     {{ USERDATA.instance.instances_name }} is suspended
@@ -14,7 +16,13 @@
                 </h3>
             </div>
             <div class="card-body">
-                {% if USERDATA.instance.instances_suspendedReasonType != "noplan" %}
+                {% if USERDATA.instance.instances_suspendedReasonType == "migrated" %}
+                    <p>{{ USERDATA.instance.instances_name }} now uses the new version of AdamRMS. Everything here was copied across, and you carry on there. Nothing more is changed here.</p>
+                    <p>Sign in there with the same email address. If you signed in here with Google or Microsoft, use that again. Otherwise choose "Forgot password" to set a password.</p>
+                    {% if USERDATA.instance.instances_suspendedReason starts with "https://" or CONFIG.DEV %}
+                    <a href="{{ USERDATA.instance.instances_suspendedReason }}" class="btn btn-success">Go to {{ USERDATA.instance.instances_name }}</a>
+                    {% endif %}
+                {% elseif USERDATA.instance.instances_suspendedReasonType != "noplan" %}
                     <p>The business {{ USERDATA.instance.instances_name }} has been suspended on {{ CONFIG.PROJECT_NAME }}, {{ USERDATA.instance.instances_suspendedReason }}</p>
                 {% else %}
                 <div class="row" id="billingPlansList"></div>
