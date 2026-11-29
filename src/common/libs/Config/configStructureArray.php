@@ -732,7 +732,7 @@ $configStructureArray = [
       "options" => [],
       "verifyMatch" => function ($value, $options) {
         $value = rtrim(trim($value), "/\\");
-        if (!preg_match('/^(\/|[A-Za-z]:[\\\/])/', $value)) return ["valid" => false, "value" => null, "error" => "The folder must be an absolute path"];
+        if (!preg_match('#^(/|[A-Za-z]:[\\\\/])#', $value)) return ["valid" => false, "value" => null, "error" => "The folder must be an absolute path"];
         if (!is_dir($value) and !@mkdir($value, 0775, true)) return ["valid" => false, "value" => null, "error" => "The folder doesn't exist and couldn't be created"];
         if (!is_writable($value)) return ["valid" => false, "value" => null, "error" => "The web server can't write to the folder"];
         return ["valid" => true, "value" => $value, "error" => ''];

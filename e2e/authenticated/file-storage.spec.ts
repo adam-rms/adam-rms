@@ -238,6 +238,64 @@ test.describe("Local file storage", () => {
     }
   });
 
+  test("a driver setting that isn't spelt exactly is still used everywhere", async ({ asA, tenants: { a } }) => {
+    // Values from environment variables aren't validated, so "local" must mean Local to the uploader, the page and the endpoints alike
+    dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('FILES_STORAGE_DRIVER', 'local')");
+    try {
+      const uploaded = await upload(asA, { typeid: 3, subtype: a.assetTypeId, filename: "Rider.png", typename: "ASSET-TYPE-FILE" });
+      expect(succeeded(uploaded), uploaded.body.slice(0, 500)).toBe(true);
+      expect(fileRow(uploaded.json.response.id).s3files_storage).toBe("Local");
+      const profile = await asA.page("/user.php");
+      expect(profile.body).toContain("Uppy.XHRUpload");
+      expect(profile.body).not.toContain("Uppy.AwsS3");
+    } finally {
+      dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('FILES_STORAGE_DRIVER', 'Local')");
+    }
+  });
+
+  test("a file is only public when the upload says so", async ({ asA, tenants: { a } }) => {
+    for (const [value, expected] of [["false", 0], ["0", 0], ["", 0], ["true", 1], ["1", 1]] as const) {
+      const uploaded = await upload(asA, { typeid: 3, subtype: a.assetTypeId, filename: "Rider.png", typename: "ASSET-TYPE-FILE", public: value });
+      expect(succeeded(uploaded), uploaded.body.slice(0, 500)).toBe(true);
+      expect(dbQuery<{ s3files_meta_public: number }>("SELECT s3files_meta_public FROM s3files WHERE s3files_id = ?", [uploaded.json.response.id])[0].s3files_meta_public, `public=${value}`).toBe(expected);
+    }
+  });
+
+  test("a storage folder that isn't an absolute path is refused", async ({ asA, tenants: { a } }) => {
+    // One from an environment variable isn't validated, and a relative one would mean a different folder to each script
+    dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('FILES_LOCAL_PATH', 'relative-e2e-storage')");
+    try {
+      const uploaded = await upload(asA, { typeid: 3, subtype: a.assetTypeId, filename: "Rider.png", typename: "ASSET-TYPE-FILE" });
+      expect(succeeded(uploaded), uploaded.body.slice(0, 500)).toBe(false);
+      expect(uploaded.json?.error?.message).toBe("Could not store the file");
+      expect(fs.existsSync(path.resolve(__dirname, "../../src/api/s3files/relative-e2e-storage"))).toBe(false);
+    } finally {
+      dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('FILES_LOCAL_PATH', ?)", [folder]);
+    }
+  });
+
+  test("the storage folder setting accepts absolute paths only", () => {
+    const verify = (value: string) => JSON.parse(execFileSync(PHP_BINARY, ["-r", `require "src/common/libs/Config/configStructureArray.php"; echo json_encode($configStructureArray["FILES_LOCAL_PATH"]["form"]["verifyMatch"]($argv[1], []));`, value], { cwd: path.resolve(__dirname, "../.."), encoding: "utf8" }));
+    expect(verify(folder + "/")).toEqual({ valid: true, value: folder, error: "" });
+    expect(verify("relative-e2e-storage")).toMatchObject({ valid: false, error: "The folder must be an absolute path" });
+  });
+
+  test("a file too large for PHP to accept says so", async ({ asA, tenants: { a } }) => {
+    // Over post_max_size (8M by default, 64M in the Docker image) PHP drops the whole request body, fields and all
+    const uploaded = await upload(asA, { typeid: 3, subtype: a.assetTypeId, filename: "Big.bin", typename: "ASSET-TYPE-FILE" }, { name: "Big.bin", mimeType: "application/octet-stream", buffer: Buffer.alloc(9 * 1024 * 1024) });
+    expect(uploaded.json?.result, uploaded.body.slice(0, 500)).toBe(false);
+    expect(uploaded.json.error.message).toBe("The file is too large to upload");
+  });
+
+  test("files are cached only briefly, however long the link lasts", async ({ asA, tenants: { a } }) => {
+    const uploaded = await upload(asA, { typeid: 3, subtype: a.assetTypeId, filename: "Rider.png", typename: "ASSET-TYPE-FILE" });
+    expect(succeeded(uploaded), uploaded.body.slice(0, 500)).toBe(true);
+    const served = await asA.request.get(await linkFor(asA, uploaded.json.response.id, { e: "+1 day" }));
+    expect(served.status()).toBe(200);
+    const maxAge = Number(served.headers()["cache-control"].match(/max-age=(\d+)/)?.[1]);
+    expect(maxAge).toBeLessThanOrEqual(300);
+  });
+
   test("bin/file-storage.php reports, checks and purges locally stored files", async ({ asA, tenants: { a } }) => {
     const cli = (...args: string[]) => {
       try {

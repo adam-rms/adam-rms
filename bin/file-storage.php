@@ -92,7 +92,8 @@ switch ($command) {
         echo "File storage:          " . $CONFIGCLASS->get('FILES_ENABLED') . "\n";
         echo "New uploads go to:     " . FileStorage::configured()->name() . "\n";
         $folder = LocalFileStorage::basePath();
-        echo "Local storage folder:  " . $folder . (is_dir($folder) ? (is_writable($folder) ? " (writable)" : " (NOT WRITABLE)") : " (does not exist yet)") . "\n\n";
+        if ($folder === "") echo "Local storage folder:  " . $CONFIGCLASS->get('FILES_LOCAL_PATH') . " (NOT AN ABSOLUTE PATH)\n\n";
+        else echo "Local storage folder:  " . $folder . (is_dir($folder) ? (is_writable($folder) ? " (writable)" : " (NOT WRITABLE)") : " (does not exist yet)") . "\n\n";
         foreach (FileStorage::DRIVERS as $driver) {
             $files = storedFiles($driver);
             echo str_pad($driver . ":", 7) . count($files) . " files, " . humanSize(array_sum(array_column($files, "s3files_meta_size"))) . "\n";
@@ -146,7 +147,7 @@ switch ($command) {
             @unlink($temporary);
         }
         echo ($dryRun ? count($files) . " files would be moved" : $moved . " files moved to " . $to->name() . ", " . $failed . " failed") . "\n";
-        if (!$dryRun and $to->name() !== $CONFIGCLASS->get('FILES_STORAGE_DRIVER')) echo "New uploads still go to " . FileStorage::configured()->name() . ": change the File storage driver setting to " . $to->name() . " to store them there too.\n";
+        if (!$dryRun and $to->name() !== FileStorage::configured()->name()) echo "New uploads still go to " . FileStorage::configured()->name() . ": change the File storage driver setting to " . $to->name() . " to store them there too.\n";
         exit($failed > 0 ? 1 : 0);
 
     case "purge":

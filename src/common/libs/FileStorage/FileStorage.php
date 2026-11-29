@@ -26,7 +26,8 @@ abstract class FileStorage
 
   public static function driver($name): FileStorage
   {
-    if ($name === "Local") return new LocalFileStorage();
+    //Config from environment variables isn't validated, so "local" or " Local" mean Local too
+    if (is_string($name) and strcasecmp(trim($name), "Local") === 0) return new LocalFileStorage();
     return new S3FileStorage(); //S3 is the default, and holds every file uploaded before there was a choice
   }
 
@@ -231,10 +232,13 @@ class LocalFileStorage extends FileStorage
     return "Local";
   }
 
+  /** The storage folder, or "" if it isn't an absolute path (one from an environment variable isn't validated, and a relative one would depend on the working directory) */
   public static function basePath(): string
   {
     global $CONFIGCLASS;
-    return rtrim((string) $CONFIGCLASS->get('FILES_LOCAL_PATH'), "/\\");
+    $base = rtrim(trim((string) $CONFIGCLASS->get('FILES_LOCAL_PATH')), "/\\");
+    if (!preg_match('#^(/|[A-Za-z]:[\\\\/])#', $base)) return "";
+    return $base;
   }
 
   /**

@@ -46,7 +46,8 @@ header("Content-Disposition: " . ($inline ? "inline" : "attachment") . '; filena
 header("X-Content-Type-Options: nosniff");
 //Files are served from AdamRMS's own domain, so stop any script in them (an SVG or HTML file) from running there. Chrome won't show PDFs in a sandbox, and PDFs can't reach the page anyway.
 if ($mimeType !== "application/pdf") header("Content-Security-Policy: default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox");
-header("Cache-Control: private, max-age=" . max(0, (int) $_POST['expires'] - time()));
+//Cached only briefly, so a file that has been deleted stops being shown soon after even where a long-lived link was used
+header("Cache-Control: private, max-age=" . max(0, min(300, (int) $_POST['expires'] - time())));
 header("Accept-Ranges: bytes");
 
 // Support a single byte range, which browsers need to play and seek through audio and video
