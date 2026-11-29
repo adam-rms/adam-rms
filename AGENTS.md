@@ -6,6 +6,12 @@ Instructions for AI coding agents (Claude Code, GitHub Copilot, etc.) working in
 
 AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It provides comprehensive asset management, project tracking, client management, and billing capabilities for rental businesses in the entertainment industry.
 
+## Branches: Open Source and Hosted
+
+AdamRMS is open source (AGPLv3). The `main` branch is the open source version, which anyone can self-host; work here by default, and keep it free of anything that only the hosted service needs.
+
+The hosted service at dash.adam-rms.com is deployed from the `dash.adam-rms.com` branch, which carries hosted-only code (such as the handshake for migrating businesses to the new version of AdamRMS). Don't add hosted-only features, secrets or deploy hooks to `main`.
+
 ## Project Status: Maintenance Mode
 
 This codebase is in maintenance mode while a rewrite is developed. Changes here should be:

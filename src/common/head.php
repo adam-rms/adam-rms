@@ -359,9 +359,6 @@ $CSP = [
     ],
     "frame-ancestors" => [
         ["value" => "'self'", "comment" => ""]
-    ],
-    "report-uri" => [
-        ["value" => "https://o83272.ingest.sentry.io/api/5204912/security/?sentry_key=3937ab95cc404dfa95b0e0cb91db5fc6", "comment" => "Report to sentry"]
     ]
 ];
 if (!empty($CONFIG['ANALYTICS_CLARITY_PROJECT_ID'])) {
