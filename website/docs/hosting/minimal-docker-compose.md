@@ -5,7 +5,7 @@ title: Simple Docker Compose
 
 This is a simple Docker Compose configuration for running AdamRMS with a MySQL database. This configuration is suitable for development and testing purposes, but is not recommended for production use - try something like the [advanced Docker Compose configuration](./advanced-docker-compose) for that.
 
-It starts up a MySQL database and an AdamRMS instance, and links them together. The database is exposed on port 3306, so you can connect to it from your local machine.
+It starts up a MySQL database and an AdamRMS instance, and links them together. Uploaded files are kept in a Docker volume using [local file storage](./s3-storage#local-storage). The database is exposed on port 3306, so you can connect to it from your local machine.
 
 Place the following `docker-compose.yml` file in the same directory as the `.env` file below, and then run `docker compose up -d` to start the services.
 
@@ -55,8 +55,14 @@ services:
       - DB_USERNAME=userDocker
       - DB_PASSWORD=passDocker
       - DB_PORT=3306
+      # Keep uploaded files in the adamrms_files volume (see File & Image Storage)
+      - CONFIG_FILES_ENABLED=Enabled
+      - CONFIG_FILES_STORAGE_DRIVER=Local
+    volumes:
+      - adamrms_files:/var/www/html/storage
 volumes:
   db_data: {}
+  adamrms_files: {}
 ```
 
 ## Environment Variables

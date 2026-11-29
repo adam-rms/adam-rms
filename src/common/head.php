@@ -90,6 +90,8 @@ date_default_timezone_set($CONFIG['TIMEZONE']);
 // Include the bCMS class, which contains useful functions 
 require_once __DIR__ . '/libs/bCMS/bCMS.php';
 $GLOBALS['bCMS'] = new bCMS;
+require_once __DIR__ . '/libs/FileStorage/FileStorage.php';
+$CONFIG['FILES_STORAGE_DRIVER'] = FileStorage::configured()->name(); //So every check of it (in Twig and the upload endpoints) agrees with the driver actually used
 
 if (getenv('DEV_MODE') != "true" and $CONFIG['ERRORS_PROVIDERS_SENTRY'] and strlen($CONFIG['ERRORS_PROVIDERS_SENTRY']) > 0) {
     Sentry\init([

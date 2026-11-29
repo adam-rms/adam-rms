@@ -27,7 +27,7 @@ The documentation on this page is delivered as guidance and advice, and it is be
 
 ### Optional Features you can setup later on
 
-- [S3-compatible storage](./s3-storage) - if you want to store images & files
+- [File storage](./s3-storage) - if you want to store images & files, in a folder on the server or in S3-compatible storage
 - [A SendGrid account](./email) - for emails
 - [Developer Google and Microsoft accounts](./auth) - for Advanced sign-in options
 - [Sentry](./sentry) - for error logging

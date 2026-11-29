@@ -21,7 +21,7 @@ It is available as a [hosted solution](https://dash.adam-rms.com) or can be [sel
 - **Multi-tenancy** — Support for multiple independent business instances on a single deployment
 - **CMS** — Built-in content management for custom dashboard pages
 - **Search** — Global search across projects, clients, locations, users, and CMS pages
-- **File Storage** — S3-compatible cloud storage for documents and images
+- **File Storage** — documents and images kept on the server, or in S3-compatible cloud storage
 - **Billing Integration** — Stripe integration for subscription management
 - **Email Providers** — Pluggable email via SendGrid, Mailgun, Postmark, or SMTP
 - **API** — RESTful JSON API with [OpenAPI documentation](https://adam-rms.com/api)
@@ -33,7 +33,7 @@ It is available as a [hosted solution](https://dash.adam-rms.com) or can be [sel
 | **Backend** | PHP 8.3, Apache |
 | **Templating** | Twig v3.7 |
 | **Database** | MySQL 8.0 |
-| **File Storage** | AWS S3 (or S3-compatible) |
+| **File Storage** | Local folder, or AWS S3 (or S3-compatible) |
 | **Containerisation** | Docker (multi-arch: amd64, arm64) |
 | **Dependency Management** | Composer |
 | **Database Migrations** | Phinx |

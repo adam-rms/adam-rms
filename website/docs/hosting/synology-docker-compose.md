@@ -3,13 +3,11 @@ sidebar_position: 11
 title: Synology NAS Docker Compose
 ---
 
-This is a customized version of the [advanced Docker Compose configuration](./advanced-docker-compose) for running AdamRMS with a MySQL database inside of a Synology NAS. This configuration is suitable for production use, and includes additional services such as a MinIO Server for S3 Storage and mysql backups.
+This is a customized version of the [advanced Docker Compose configuration](./advanced-docker-compose) for running AdamRMS with a MySQL database inside of a Synology NAS. This configuration is suitable for production use, and includes hourly mysql backups.
 
-Upload the `docker-compose.yml` file in the same directory as the `.env` on your Synology.
+Uploaded files and database backups are kept in folders next to the `docker-compose.yml` file (`files` and `backups`), using [local file storage](./s3-storage#local-storage), so no S3 service is needed and both are included when you back up the folder with Hyper Backup. If you would rather keep files in an S3-compatible service, see [File & Image Storage](./s3-storage).
 
-Edit the `docker-compose.yml` and update:
-- MINIO_DOMAIN
-- MINIO_ROOT_PASSWORD
+Upload the `docker-compose.yml` file in the same directory as the `.env` on your Synology, and create the `files` and `backups` folders next to it.
 
 ```yaml
 services:
@@ -58,13 +56,10 @@ services:
       - DB_PASSWORD=passDocker
       - DB_PORT=3306
       - DEV_MODE=false
-      - CONFIG_AWS_S3_KEY=minioadmin
-      - CONFIG_AWS_S3_SECRET=CHANGE_THIS_MINO_PW
-      - CONFIG_AWS_S3_BUCKET=adamrms
-      - CONFIG_AWS_S3_BROWSER_ENDPOINT=https://yourPublicMinio.url:9001/adamrms
-      - CONFIG_AWS_S3_SERVER_ENDPOINT=http://adamrms_minio:9001/adamrms
-      - CONFIG_AWS_S3_ENDPOINT_PATHSTYLE=Enabled
-      - CONFIG_AWS_S3_REGION=us-east-1
+      - CONFIG_FILES_ENABLED=Enabled
+      - CONFIG_FILES_STORAGE_DRIVER=Local
+    volumes:
+      - ./files:/var/www/html/storage
     user: root
     ports:
     - "8089:80"
@@ -85,18 +80,16 @@ services:
       - COMPRESSION=gzip
       - DB_DUMP_SAFECHARS=true
       - NICE=true
-      - DB_DUMP_TARGET=s3://adamrms-database-backup
-      - AWS_ACCESS_KEY_ID=minioadmin
-      - AWS_SECRET_ACCESS_KEY=CHANGE_THIS_MINO_PW
-      - AWS_ENDPOINT_URL=http://adamrms_minio:9001
-      - AWS_DEFAULT_REGION=us-east-1
+      - DB_DUMP_TARGET=/db
     env_file:
       - .env
     depends_on:
       adamrms_db:
         condition: service_healthy
+    user: root
     volumes:
       - /etc/localtime:/etc/localtime:ro
+      - ./backups:/db
   adamrms_watchtower:
     image: index.docker.io/containrrr/watchtower:1.7.1
     container_name: adamrms_watchtower
@@ -106,25 +99,8 @@ services:
       - WATCHTOWER_POLL_INTERVAL=60
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-  adamrms_minio:
-    image: quay.io/minio/minio:latest
-    container_name: adamrms_minio
-    restart: always
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: CHANGE_THIS_MINO_PW  # Secret Key
-      MINIO_REGION_NAME: us-east-1
-      MINIO_API_CORS_ALLOW_ORIGIN: '*'
-      MINIO_DOMAIN: https://yourPublicMinio.url
-    ports:
-      - "9000:9000"   # S3 API Endpoint
-      - "9001:9001"   # Web Console
-    volumes:
-      - adamrms_minio_data:/data
 volumes:
   adamrms_db_data: {}
-  adamrms_minio_data: {}
 ```
 
 ## Environment Variables
@@ -144,10 +120,19 @@ Go to your Synology Nas -> Container Manager -> Projects -> Create.
 Give it a Name and select the Folder where you stored your `docker-compose.yml`, then select use existing.
 
 
-## Create Bucket in MinIO
+Once the project has started, AdamRMS is available on port 8089 of your NAS, and files can be uploaded straight away.
 
-Go to [http://yourNasIp:9000](http://yourNasIp:9000) and login with the Username `minioadmin` and your given Password (CHANGE_THIS_MINO_PW).
+## Moving from MinIO
 
-Create a new Bucket `adamrms` and `adamrms-database-backup`
+Earlier versions of this guide stored files in MinIO. To move them into the `files` folder:
 
-Now everything should be ready to upload your Files.
+1. Create the `files` folder, and add it to the `adamrms` service as above (`./files:/var/www/html/storage`), but keep MinIO and the `CONFIG_AWS_S3_*` settings for now. Make sure `CONFIG_AWS_S3_SERVER_ENDPOINT` uses MinIO's S3 API port, `http://adamrms_minio:9000` - earlier versions of this guide gave port 9001, which is MinIO's web console.
+2. Copy the files across:
+
+   ```sh
+   docker exec -it adamrms php bin/file-storage.php migrate --to=Local
+   ```
+
+3. Switch to the configuration above, which stores new uploads locally, and remove MinIO once you are happy everything is there.
+
+See [moving files between drivers](./s3-storage#moving-files-between-drivers) for more.

@@ -8,16 +8,6 @@ $DBLIB->where("projects_id", $_POST['id']);
 if (!$DBLIB->getOne("projects", ["projects_id"])) finish(false);
 if (isset($_FILES['file'])) {
     $temp_file_location = $_FILES['file']['tmp_name'];
-    $s3 = new Aws\S3\S3Client([
-        'version' => 'latest',
-        'region' => $CONFIGCLASS->get('AWS_S3_REGION'),
-        'endpoint' => $CONFIGCLASS->get('AWS_S3_SERVER_ENDPOINT'),
-        'use_path_style_endpoint' => $CONFIGCLASS->get('AWS_S3_ENDPOINT_PATHSTYLE') === 'Enabled',
-        'credentials' => array(
-            'key' => $CONFIGCLASS->get('AWS_S3_KEY'),
-            'secret' => $CONFIGCLASS->get('AWS_S3_SECRET'),
-        )
-    ]);
     $isQuote = $_POST['quote'] == "true";
     $filenamePrefix = "invoice";
     $s3Path = "uploads/PROJECT_INVOICES";
@@ -42,17 +32,12 @@ if (isset($_FILES['file'])) {
     }
 
     $filename = sprintf("%s-", $filenamePrefix) . time() . "-" . (floor(rand())) . "." . "pdf";
-    $result = $s3->putObject([
-        'Bucket' => $CONFIGCLASS->get('AWS_S3_BUCKET'),
-        'Key'    => $s3Path . "/" . $filename,
-        'SourceFile' => $temp_file_location
-    ]);
-    $code = $result['@metadata']['statusCode'];
-    $uri = $result['@metadata']['effectiveUri'];
-    if ($code === 200) {
+    $storage = FileStorage::configured();
+    if ($storage->put($s3Path . "/" . $filename, $temp_file_location, "application/pdf")) {
         $fileData = [
             "s3files_extension" => "pdf",
             "s3files_path" => $s3Path,
+            "s3files_storage" => $storage->name(),
             "s3files_meta_size" => $_FILES['file']['size'],
             "s3files_meta_type" => $fileType,
             "s3files_meta_subType" => $_POST['id'],
@@ -67,7 +52,7 @@ if (isset($_FILES['file'])) {
         echo $DBLIB->getLastError();
         if (!$id) finish(false, ["code" => null, "message" => "Error"]);
         else finish(true, null, ["id" => $id, "resize" => false, "url" => $CONFIG['ROOTURL'] . '/api/file/?r=true&f=' . $id]);
-    } else finish(false, ["code" => null, "message" => "S3 Upload Error"]);
+    } else finish(false, ["code" => null, "message" => "Could not store the file"]);
 }
 finish(false, ["code" => null, "message" => "HTTP Upload Error"]);
 /** @OA\Post(

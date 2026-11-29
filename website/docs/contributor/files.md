@@ -3,13 +3,14 @@ sidebar_position: 40
 title: Files
 ---
 
-AdamRMS uses S3-compatible for file storage, using the s3files table in the database to keep track of them. Most of the columns are fields related to the S3 specification for retrieving files, but some are added to make it easier to find files across the application.
+AdamRMS keeps files in S3-compatible storage or in a folder on the server (the "Local" driver), using the s3files table in the database to keep track of them. The drivers are in `src/common/libs/FileStorage/FileStorage.php`: use `FileStorage::forFile($file)` to read a file from whichever driver holds it, and `FileStorage::configured()` to store a new one. Links for browsers come from `bCMS::s3URL`, which checks the user may see the file. Most of the columns are fields related to the S3 specification for retrieving files, but some are added to make it easier to find files across the application.
 
 | Column Name | Purpose |
 |-------------|---------|
 | s3files_id | AdamRMS id for the file |
 | instances_id | Associated instance for the file - all files must belong to exactly one instance |
-| s3files_path | The path to the file in the S3-compatible storage, set by file handlers in bCMS. Should not inlcude a leading `/` |
+| s3files_path | The path to the file in the S3-compatible storage or the local storage folder, set by file handlers in bCMS. Should not inlcude a leading `/` |
+| s3files_storage | The storage driver that holds the file: `S3` or `Local` |
 | s3files_name | The user-facing name for the file |
 | s3files_filename | The name of the file as it is stored in the S3-compatible storage (not including the path and extension) |
 | s3files_extension | The file extension (no .) |

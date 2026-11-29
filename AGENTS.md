@@ -10,7 +10,6 @@ AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It 
 
 This codebase is in maintenance mode while a rewrite is developed. Changes here should be:
 
-- **Bug fixes, security fixes and small quality-of-life improvements only.** Larger feature requests belong in the rewrite — say so rather than implementing them here.
 - **Minimal and surgical.** Don't refactor, reformat or "improve" code that isn't part of the fix. Match the surrounding style.
 - **Tested.** Every bug fix should come with an e2e test that fails before the fix and passes after it (see Testing below).
 - **One issue or one module per PR**, so each change is easy to review.
@@ -321,7 +320,7 @@ finish(true, null, ["data" => $results, "pagination" => ["page" => $page, "total
 
 ### File Uploads
 
-Files are stored in AWS S3
+Files are stored by a storage driver (`src/common/libs/FileStorage/FileStorage.php`): an S3-compatible bucket, or a folder on the server ("Local"), chosen by the `FILES_STORAGE_DRIVER` config value. Each `s3files` row records its driver in `s3files_storage`. Read files with `FileStorage::forFile($file)`, store new ones with `FileStorage::configured()`, and give browsers links from `$bCMS->s3URL()`, which checks the user may see the file. `bin/file-storage.php` moves files between drivers. The e2e tests use the Local driver, as no S3 is configured there
 
 ### Database Migrations
 
