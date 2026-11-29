@@ -321,7 +321,7 @@ finish(true, null, ["data" => $results, "pagination" => ["page" => $page, "total
 
 ### File Uploads
 
-Files are stored in AWS S3
+Files are stored by a storage driver (`src/common/libs/FileStorage/FileStorage.php`): an S3-compatible bucket, or a folder on the server ("Local"), chosen by the `FILES_STORAGE_DRIVER` config value. Each `s3files` row records its driver in `s3files_storage`. Read files with `FileStorage::forFile($file)`, store new ones with `FileStorage::configured()`, and give browsers links from `$bCMS->s3URL()`, which checks the user may see the file. `bin/file-storage.php` moves files between drivers. The e2e tests use the Local driver, as no S3 is configured there
 
 ### Database Migrations
 

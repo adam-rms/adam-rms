@@ -3,6 +3,10 @@ require_once __DIR__ . '/../apiHeadSecure.php';
 if ($CONFIG['FILES_ENABLED'] !== "Enabled") {
     finish(false, ["code" => null, "message" => "File uploads are disabled"]);
 }
+if ($CONFIG['FILES_STORAGE_DRIVER'] !== "S3") {
+    //Browsers upload straight to the bucket only with S3. With the Local driver they upload through appUploader.php, which records the file itself
+    finish(false, ["code" => null, "message" => "Uploads go through appUploader.php with this storage driver"]);
+}
 if (!$bCMS->s3SubTypeIsInInstance($_POST['typeid'], $_POST['subtype'] ?? null)) finish(false, ["code" => null, "message" => "Record not found"]);
 $fileData = [
     "s3files_extension" => pathinfo($bCMS->sanitizeString($_POST['name']), PATHINFO_EXTENSION),

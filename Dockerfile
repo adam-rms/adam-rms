@@ -70,6 +70,13 @@ COPY ./phinx.php /var/www/html
 COPY ./migrate.sh /var/www/html
 RUN chmod +x /var/www/html/migrate.sh
 
+# Command line tools, such as bin/file-storage.php
+COPY ./bin /var/www/html/bin
+
+# Where the Local file storage driver keeps uploaded files by default. Mount a volume here so they outlive the container.
+RUN mkdir -p /var/www/html/storage && chown www-data:www-data /var/www/html/storage
+VOLUME /var/www/html/storage
+
 # Switch to the base image non-privileged user that the app will run under.
 USER www-data
 

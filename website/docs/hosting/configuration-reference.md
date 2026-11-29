@@ -205,13 +205,15 @@ If you are running AdamRMS as a white-label product for your organisation, set t
 
 ## File Storage
 
-AdamRMS uses AWS S3 (or S3-compatible storage) for file uploads. These settings must be configured before users can upload files such as asset images and project documents.
+AdamRMS keeps uploaded files such as asset images and project documents either in a folder on the server (the Local driver) or in AWS S3 (or S3-compatible storage). These settings must be configured before users can upload files. See [File & Image Storage](./s3-storage) for how to set up each.
 
 ### Core Storage Settings
 
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
-| File storage enabled | `FILES_ENABLED` | Select | `Disabled` | No | Whether S3 file storage is enabled. If disabled, users will not be able to upload files. Options: `Enabled`, `Disabled`. |
+| File storage enabled | `FILES_ENABLED` | Select | `Disabled` | No | Whether file storage is enabled. If disabled, users will not be able to upload files. Options: `Enabled`, `Disabled`. |
+| File storage driver | `FILES_STORAGE_DRIVER` | Select | `S3` | No | Where new uploads are kept: in an S3-compatible bucket, or in a folder on the server. Changing it only affects new uploads; existing files can be moved with `bin/file-storage.php`. Options: `S3`, `Local`. |
+| Local file storage folder | `FILES_LOCAL_PATH` | Text | `storage` in the AdamRMS folder | No | For the Local driver: the absolute path of the folder to keep files in. Must be writable by the web server, and should be outside the web root. In Docker (`/var/www/html/storage`), mount a volume here. |
 | AWS Server Key | `AWS_S3_KEY` | Text | -- | No | The AWS (or S3-compatible) access key. |
 | AWS Server Secret Key | `AWS_S3_SECRET` | Text | -- | No | The AWS (or S3-compatible) secret key. |
 | AWS S3 Bucket Name | `AWS_S3_BUCKET` | Text | -- | No | The name of the S3 bucket to store files in. |
@@ -219,7 +221,9 @@ AdamRMS uses AWS S3 (or S3-compatible storage) for file uploads. These settings 
 
 | Setting | Env Fallback |
 |---------|--------------|
-| File storage enabled | -- |
+| File storage enabled | `CONFIG_FILES_ENABLED` |
+| File storage driver | `CONFIG_FILES_STORAGE_DRIVER` |
+| Local file storage folder | `CONFIG_FILES_LOCAL_PATH` |
 | AWS Server Key | `CONFIG_AWS_S3_KEY` |
 | AWS Server Secret Key | `CONFIG_AWS_S3_SECRET` |
 | AWS S3 Bucket Name | `CONFIG_AWS_S3_BUCKET` |
@@ -328,6 +332,9 @@ Many configuration values can be set via environment variables as a fallback whe
 | `AUTH_SIGNUP_ENABLED` | `CONFIG_SIGNUP_ENABLED` |
 | `AUTH_JWTKey` | `CONFIG_AUTH_JWTKey` |
 | `PROJECT_NAME` | `CONFIG_PROJECT_NAME` |
+| `FILES_ENABLED` | `CONFIG_FILES_ENABLED` |
+| `FILES_STORAGE_DRIVER` | `CONFIG_FILES_STORAGE_DRIVER` |
+| `FILES_LOCAL_PATH` | `CONFIG_FILES_LOCAL_PATH` |
 | `AWS_S3_KEY` | `CONFIG_AWS_S3_KEY` |
 | `AWS_S3_SECRET` | `CONFIG_AWS_S3_SECRET` |
 | `AWS_S3_BUCKET` | `CONFIG_AWS_S3_BUCKET` |
