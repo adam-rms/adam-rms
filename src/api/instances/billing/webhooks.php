@@ -18,8 +18,10 @@ function handleWebhook($subscription)  // contains a \Stripe\Subscription
   $instanceid = $subscription->metadata->instance_id;
   if (!$instanceid || !is_numeric($instanceid)) throw new Exception("Invalid instance_id recieved from subscription metadata.");
   $DBLIB->where('instances_id', $instanceid);
-  $instance = $DBLIB->getOne('instances', ['instances_id', 'instances_name', 'instances_planStripeCustomerId']);
+  $instance = $DBLIB->getOne('instances', ['instances_id', 'instances_name', 'instances_planStripeCustomerId', 'instances_suspendedReasonType']);
   if (!$instance) throw new Exception("Instance not found in database.");
+  // A business that has moved to the new version of AdamRMS is billed there now: its subscription carried on unchanged
+  if ($instance['instances_suspendedReasonType'] === "migrated") return;
   $instanceUpdateData = [];
   // Determine if this subscription has ever had a trial, based on trial_start/trial_end.
   $hadTrial = (
