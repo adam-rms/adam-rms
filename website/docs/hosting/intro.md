@@ -8,6 +8,10 @@ import TabItem from "@theme/TabItem";
 
 # Self-Hosting AdamRMS
 
+:::info Looking for hosted AdamRMS?
+This guide is for running the open source edition of AdamRMS on your own server. If you want a hosted account instead, create one at [adam-rms.com](https://adam-rms.com).
+:::
+
 The AdamRMS dashboard is packaged as a Docker image, which is stored in the GitHub Image repository. We recommend you deploy this on managed infrastructure (such as AWS or DigitalOcean), but this guide will be generic, and not make use of platform-specific tools where possible.
 
 :::note Before you start
@@ -21,7 +25,7 @@ The documentation on this page is delivered as guidance and advice, and it is be
 
 ## What You need
 
-- A Domain AdamRMS will be deployed to - eg. `dash.adam-rms.com`
+- A Domain AdamRMS will be deployed to - eg. `rms.example.com`
 - [The AdamRMS docker image](https://github.com/adam-rms/adam-rms/pkgs/container/adam-rms)
 - A MySQL or MariaDB Database
 

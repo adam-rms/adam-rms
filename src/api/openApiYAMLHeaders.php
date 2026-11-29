@@ -6,8 +6,8 @@
  * @OA\Info(
  *  title="AdamRMS API", 
  *  version="v1",
- *  description="AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. This is the API listing for the v1 API, which is currently in Production and active development. You can find out more about AdamRMS at [https://adam-rms.com](https://adam-rms.com).",
- *  termsOfService="https://adam-rms.com/legal",
+ *  description="AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. This is the API listing for the v1 API, which is currently in Production and active development. You can find out more about AdamRMS at [https://open-source.adam-rms.com](https://open-source.adam-rms.com).",
+ *  termsOfService="https://open-source.adam-rms.com/legal",
  *  @OA\Contact(
  *   name="AdamRMS Support",
  *   email="support@adam-rms.com",
@@ -30,7 +30,7 @@
 /**
  * @OA\ExternalDocumentation(
  *  description="AdamRMS Documentation",
- *  url="https://adam-rms.com",
+ *  url="https://open-source.adam-rms.com",
  * )
  */
 

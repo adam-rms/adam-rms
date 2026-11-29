@@ -22,7 +22,6 @@ AdamRMS uses semantic versioning.
     - Make sure you use a lowercase `v` in the tag name
     - Make sure your release is in the format `vx.y.z` where `x`/`y`/`z` is a positive integer
 1. A new Docker image for will be built and pushed to GitHub Packages
-1. The hosted-solution servers will pull the latest update from GitHub Packages to update the dashboard.
 
 #### Website
 

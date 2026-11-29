@@ -9,6 +9,8 @@ AdamRMS is a free, open source advanced Rental Management System designed for Th
 
 This guide covers everything you need to know to use AdamRMS effectively, from setting up your account to managing complex multi-project events.
 
+It describes the open source edition of AdamRMS, which is run by your own organisation. Some features may be switched off or restricted by your administrator.
+
 ## Guide Overview
 
 ### Getting Started

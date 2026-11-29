@@ -1,8 +1,8 @@
 openapi: 3.0.0
 info:
   title: 'AdamRMS API'
-  description: 'AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. This is the API listing for the v1 API, which is currently in Production and active development. You can find out more about AdamRMS at [https://adam-rms.com](https://adam-rms.com).'
-  termsOfService: 'https://adam-rms.com/legal'
+  description: 'AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. This is the API listing for the v1 API, which is currently in Production and active development. You can find out more about AdamRMS at [https://open-source.adam-rms.com](https://open-source.adam-rms.com).'
+  termsOfService: 'https://open-source.adam-rms.com/legal'
   contact:
     name: 'AdamRMS Support'
     url: 'https://github.com/adam-rms'
@@ -7343,4 +7343,4 @@ tags:
     description: 'Internal Icon Library'
 externalDocs:
   description: 'AdamRMS Documentation'
-  url: 'https://adam-rms.com'
+  url: 'https://open-source.adam-rms.com'

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://adam-rms.com/sitemap.xml
+Sitemap: https://open-source.adam-rms.com/sitemap.xml

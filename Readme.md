@@ -8,9 +8,11 @@
 
 AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. It helps rental businesses track assets, manage projects, handle client relationships, and streamline billing — all from a single web-based platform.
 
-It is available as a [hosted solution](https://dash.adam-rms.com) or can be [self-hosted](https://adam-rms.com/self-hosting) using a pre-built Docker container.
+This repository is the open source edition, maintained by its community. It is [self-hosted](https://open-source.adam-rms.com/self-hosting) using a pre-built Docker container.
 
-🌐 **Website**: [adam-rms.com](https://adam-rms.com) · 📖 **Docs**: [User Guide](https://adam-rms.com/docs/v1) · 📊 **Usage Stats**: [Telemetry Dashboard](https://telemetry.bithell.studio/projects/adam-rms)
+> **Looking for hosted AdamRMS?** Create an account at [adam-rms.com](https://adam-rms.com).
+
+🌐 **Website**: [open-source.adam-rms.com](https://open-source.adam-rms.com) · 📖 **Docs**: [User Guide](https://open-source.adam-rms.com/docs/v1) · 📊 **Usage Stats**: [Telemetry Dashboard](https://telemetry.bithell.studio/projects/adam-rms)
 
 ## Key Features
 
@@ -24,7 +26,7 @@ It is available as a [hosted solution](https://dash.adam-rms.com) or can be [sel
 - **File Storage** — documents and images kept on the server, or in S3-compatible cloud storage
 - **Billing Integration** — Stripe integration for subscription management
 - **Email Providers** — Pluggable email via SendGrid, Mailgun, Postmark, or SMTP
-- **API** — RESTful JSON API with [OpenAPI documentation](https://adam-rms.com/api)
+- **API** — RESTful JSON API with [OpenAPI documentation](https://open-source.adam-rms.com/api)
 
 ## Technology Stack
 
@@ -85,7 +87,7 @@ A maintained Docker image is published to GitHub Packages as [`adam-rms/adam-rms
 
 The container runs PHP 8.3 with Apache, exposes the application on port 80, and automatically runs database migrations on startup.
 
-For full self-hosting instructions, including required environment variables and database setup, see the [self-hosting guide](https://adam-rms.com/self-hosting).
+For full self-hosting instructions, including required environment variables and database setup, see the [self-hosting guide](https://open-source.adam-rms.com/self-hosting).
 
 > **License note**: AdamRMS is licensed under AGPLv3, which means any changes you make to the source code must be kept open source.
 
@@ -93,7 +95,7 @@ For full self-hosting instructions, including required environment variables and
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?ref=main&repo=217888995)
 
-Contributions are very welcome! Please see the [contributing guide](https://adam-rms.com/contributing) for full details.
+Contributions are very welcome! Please see the [contributing guide](https://open-source.adam-rms.com/contributing) for full details.
 
 ### Development Environment
 
