@@ -10,7 +10,6 @@ AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It 
 
 This codebase is in maintenance mode while a rewrite is developed. Changes here should be:
 
-- **Bug fixes, security fixes and small quality-of-life improvements only.** Larger feature requests belong in the rewrite — say so rather than implementing them here.
 - **Minimal and surgical.** Don't refactor, reformat or "improve" code that isn't part of the fix. Match the surrounding style.
 - **Tested.** Every bug fix should come with an e2e test that fails before the fix and passes after it (see Testing below).
 - **One issue or one module per PR**, so each change is easy to review.
