@@ -1,0 +1,8 @@
+{# Shown on the dashboard to those who can move the business, or pay for it, to the new version of AdamRMS. See instances/newVersion.php #}
+{% if "BUSINESS:MIGRATE"|instancePermissions or USERDATA.instance.instances_billingUser == USERDATA.users_userid %}
+<div class="alert alert-info" id="newVersionBanner" style="border: 0px;">
+    <strong>AdamRMS has a new version, and it will replace this one.</strong>
+    Your business can be copied across in a few minutes.
+    <a href="{{ CONFIG.ROOTURL }}/instances/newVersion.php" class="btn btn-light btn-sm ml-2" style="color: #000; text-decoration: none;">How to move</a>
+</div>
+{% endif %}

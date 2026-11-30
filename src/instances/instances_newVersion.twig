@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+{# A standalone page, styled by hand to look like the new version's website rather than this dashboard. See instances/newVersion.php #}
+<head>
+	<meta charset="utf-8">
+	<title>{{ pageConfig.TITLE }} | {{ CONFIG.PROJECT_NAME }}</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="{{ CONFIG.ROOTURL }}/favicon.ico">
+	<style>
+		:root {
+			--text: #000;
+			--background: #fff;
+			--band: #f8f9fa;
+			--border: #dee2e6;
+			--pink: #f66d90;
+			--link: #d70841;
+			--cta-background: #000;
+			--cta-text: #fff;
+		}
+		body.dark {
+			--text: #c9c9c9;
+			--background: #242424;
+			--band: #1f1f1f;
+			--border: #424242;
+			--link: #faa0b8;
+			--cta-background: #fff;
+			--cta-text: #000;
+		}
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+			font-size: 16px;
+			line-height: 1.55;
+			color: var(--text);
+			background: var(--background);
+			-webkit-font-smoothing: antialiased;
+		}
+		a { color: var(--link); text-decoration: none; }
+		a:hover { text-decoration: underline; }
+		p { margin: 0; }
+		h1, h2, h3 { margin: 0; text-wrap: balance; }
+		h1 { font-size: clamp(34px, calc(1.5rem + 1.5vw), 45px); font-weight: 500; line-height: 1; }
+		h2 { font-size: 26px; font-weight: 700; line-height: 1.3; margin-bottom: 20px; }
+		h3 { font-size: 20px; font-weight: 700; line-height: 1.4; margin-top: 12px; }
+		.lead { font-size: 20px; }
+		.large { font-size: 18px; }
+		.stack > * + * { margin-top: 16px; }
+		.stack-lg > * + * { margin-top: 20px; }
+
+		header { padding: 16px; }
+		.header-inner {
+			max-width: 1140px;
+			margin: 0 auto;
+			padding: 10px 20px;
+			border: 1px solid var(--border);
+			border-radius: 2rem;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+		}
+		.header-inner img { height: 36px; display: block; }
+		.header-inner a { color: var(--text); font-weight: 500; white-space: nowrap; }
+
+		section { max-width: 960px; margin: 0 auto; padding: 60px 16px; }
+		section.wide { max-width: 1140px; }
+		section.tight { padding-top: 0; }
+
+		.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+		.button {
+			display: inline-flex;
+			align-items: center;
+			height: 50px;
+			padding: 0 26px;
+			border-radius: 1000px;
+			border: 1px solid var(--border);
+			background: var(--background);
+			color: var(--text);
+			font-size: 18px;
+			font-weight: 600;
+		}
+		.button:hover { text-decoration: none; background: var(--band); }
+		.button.cta, .button.cta:hover { background: var(--cta-background); color: var(--cta-text); border-color: var(--cta-background); }
+
+		.band { background: var(--band); border-radius: 2rem; padding: 32px; }
+		.facts { display: grid; grid-template-columns: 1fr; gap: 24px; }
+		.facts strong { display: block; font-size: 20px; line-height: 1.3; margin-bottom: 4px; }
+
+		ol.timeline { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+		ol.timeline > li {
+			position: relative;
+			padding: 0 0 28px 44px;
+			margin-left: 14px;
+			border-left: 2px solid var(--border);
+			counter-increment: step;
+		}
+		ol.timeline > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+		ol.timeline > li::before {
+			content: counter(step);
+			position: absolute;
+			left: -15px;
+			top: 0;
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			background: var(--pink);
+			color: #fff;
+			font-size: 14px;
+			font-weight: 700;
+			line-height: 28px;
+			text-align: center;
+		}
+		ol.timeline strong.step { display: block; font-size: 18px; line-height: 28px; margin-bottom: 4px; }
+		ol.timeline p + p { margin-top: 8px; }
+		.note { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+
+		ul.list { margin: 0; padding-left: 22px; }
+		ul.list li + li { margin-top: 4px; }
+
+		.closing { text-align: center; padding: 32px; }
+		.closing h2 { font-size: 28px; margin-bottom: 20px; }
+		.closing .buttons { justify-content: center; }
+
+		footer { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; font-size: 14px; text-align: center; }
+
+		@media (min-width: 62em) {
+			section { padding-top: 80px; padding-bottom: 80px; }
+			section.tight { padding-top: 0; }
+			h2 { font-size: 32px; }
+			.facts { grid-template-columns: repeat(3, 1fr); }
+			.band, .closing { padding: 64px; }
+			.closing h2 { font-size: 40px; }
+		}
+	</style>
+</head>
+<body{% if USERDATA.users_dark_mode %} class="dark"{% endif %}>
+	<header>
+		<div class="header-inner">
+			<img src="{{ CONFIG.ROOTURL }}/static-assets/img/logo.png" alt="AdamRMS">
+			<a href="{{ CONFIG.ROOTURL }}/">Back to dashboard</a>
+		</div>
+	</header>
+
+	<main>
+		<section>
+			<div class="stack-lg">
+				<h1>AdamRMS has a new version</h1>
+				<p class="lead">AdamRMS has been rebuilt, and the new version will replace this one. Your business can be copied across in a few minutes, with its assets, projects, clients and members.</p>
+				<p class="lead">Nothing here changes when you copy it, so you can try the new version alongside this one and switch when you're ready.</p>
+				<div class="buttons">
+					<a class="button cta" href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">Create an account there</a>
+					<a class="button" href="{{ newVersionUrl }}" target="_blank" rel="noopener">See the new version</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="wide tight">
+			<div class="band">
+				<div class="facts">
+					<div>
+						<strong>Nothing here is changed</strong>
+						<p>The import only reads from this version. Your business stays exactly as it is.</p>
+					</div>
+					<div>
+						<strong>Run it as often as you like</strong>
+						<p>Each run brings across what has changed here since the last one.</p>
+					</div>
+					<div>
+						<strong>Your subscription carries on</strong>
+						<p>The same price, renewal date and card. You aren't charged again.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="tight">
+			<h2>How to move your business</h2>
+			<ol class="timeline">
+				<li>
+					<strong class="step">Create an account</strong>
+					<p>Create an account at <a href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">adam-rms.com</a> with the email address you use here.</p>
+				</li>
+				<li>
+					<strong class="step">Bring your business across</strong>
+					<p>Choose to create an organisation, then choose "Bring my business across". You're brought back here to choose the business. A business is called an organisation in the new version.</p>
+					<p>This is for the business's billing contact, and it keeps the subscription you already pay for. The price, renewal date, card and any discount stay the same, and you aren't charged again.</p>
+					{% for business in businesses %}
+					<p class="note">
+						<strong>{{ business.name }}</strong>:
+						{% if business.billingContact and business.canMigrate %}
+							you're its billing contact, so you can bring it across.
+						{% elseif business.canMigrate %}
+							ask its billing contact to bring it across. After that you can run imports, as you have the "Business: Migrate" permission.
+						{% elseif business.billingContact %}
+							you're its billing contact, but your role needs the "Business: Migrate" permission first. An administrator of the business can give it to you.
+						{% else %}
+							ask an administrator of the business to move it.
+						{% endif %}
+					</p>
+					{% endfor %}
+				</li>
+				<li>
+					<strong class="step">Run the import</strong>
+					<p>In your new organisation, open Settings, then Import, and choose Run import. It runs in the background and takes a few minutes for a large business. When it finishes, the page lists anything it couldn't bring across, and why.</p>
+				</li>
+				<li>
+					<strong class="step">Try it with your own data</strong>
+					<p>Check your assets, projects and clients, and try the jobs you do every day. Keep working here in the meantime. Run the import again whenever you want the latest changes from here.</p>
+				</li>
+				<li>
+					<strong class="step">Finish moving</strong>
+					<p>Pick a day, run the import one last time, then choose Finish moving. From then on, anyone who signs in here is sent to your new organisation, so nobody carries on here by mistake.</p>
+					<p>Members with a verified email address here already have an account there. They choose "Forgotten your password?" on the sign-in page to set a password, or sign in with the Google or Microsoft account they use here.</p>
+				</li>
+			</ol>
+		</section>
+
+		<section class="tight">
+			<div class="stack">
+				<h2>What comes across</h2>
+				<ul class="list large">
+					<li>Asset types, assets, asset groups and their barcodes, so the labels on your assets still scan</li>
+					<li>Categories and manufacturers</li>
+					<li>Clients, and locations with their barcodes</li>
+					<li>Projects, with their assets, notes, comments and payments. Each keeps its number</li>
+					<li>Maintenance jobs and their messages</li>
+					<li>Project crew, crew vacancies and their applications</li>
+					<li>Training modules, and who is certified on them</li>
+					<li>CMS pages, which become wiki pages</li>
+					<li>Members, roles and join codes</li>
+					<li>Files attached to any of these</li>
+				</ul>
+				<h3>What doesn't come across</h3>
+				<p class="large">The history of changes to your records stays here, apart from comments on projects.</p>
+				<p>The new version's user guide has the details: <a href="{{ newVersionUrl }}/user-guide/import" target="_blank" rel="noopener">Import</a>.</p>
+			</div>
+		</section>
+
+		<section class="tight">
+			<div class="stack">
+				<h2>Questions</h2>
+				<h3>Will I be charged twice?</h3>
+				<p class="large">No. When the billing contact brings the business across, its subscription moves with it and carries on as it is.</p>
+				<h3>Do I have to move everyone at once?</h3>
+				<p class="large">No. Members are copied across with their roles, and nobody is emailed until you finish moving. You choose when to tell your team.</p>
+				<h3>Can I go back?</h3>
+				<p class="large">Until you finish moving, nothing here changes and you can carry on as before. After that, only AdamRMS support can reopen the business here.</p>
+				<h3>Need a hand?</h3>
+				<p class="large">Email AdamRMS support at <a href="mailto:support@adam-rms.com">support@adam-rms.com</a>.</p>
+			</div>
+		</section>
+
+		<section class="wide tight">
+			<div class="band closing">
+				<h2>Try it with your own assets.</h2>
+				<div class="buttons">
+					<a class="button cta" href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">Create an account there</a>
+					<a class="button" href="{{ CONFIG.ROOTURL }}/">Back to dashboard</a>
+				</div>
+			</div>
+		</section>
+	</main>
+</body>
+</html>
