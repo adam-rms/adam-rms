@@ -17,5 +17,5 @@ foreach ($AUTH->data['instances'] as $instance) {
     ];
 }
 
-$PAGEDATA['pageConfig'] = ["TITLE" => "AdamRMS has a new version"];
+$PAGEDATA['pageConfig'] = ["TITLE" => "AdamRMS has a new version", "BREADCRUMB" => false];
 echo $TWIG->render('instances/instances_newVersion.twig', $PAGEDATA);
