@@ -9,7 +9,7 @@
                     {% if USERDATA.instance.instances_suspendedReasonType == "migrated" %}
                     {{ USERDATA.instance.instances_name }} has moved to the new version of AdamRMS
                     {% elseif USERDATA.instance.instances_suspendedReasonType == "noplan" %}
-                    Choose a plan for {{ USERDATA.instance.instances_name }} to start a trial
+                    {{ USERDATA.instance.instances_name }} has no plan
                     {% else %}
                     {{ USERDATA.instance.instances_name }} is suspended
                     {% endif %}
@@ -25,9 +25,9 @@
                 {% elseif USERDATA.instance.instances_suspendedReasonType != "noplan" %}
                     <p>The business {{ USERDATA.instance.instances_name }} has been suspended on {{ CONFIG.PROJECT_NAME }}, {{ USERDATA.instance.instances_suspendedReason }}</p>
                 {% else %}
-                <div class="row" id="billingPlansList"></div>
+                    <p>The business {{ USERDATA.instance.instances_name }} has no plan on {{ CONFIG.PROJECT_NAME }}, and new plans can no longer be started here.</p>
                 {% endif %}
-                {% if USERDATA.instance.instances_billingUser != USERDATA.users_userid and (USERDATA.instance.instances_suspendedReasonType == "billing" or USERDATA.instance.instances_suspendedReasonType == "noplan") %}
+                {% if USERDATA.instance.instances_billingUser != USERDATA.users_userid and USERDATA.instance.instances_suspendedReasonType == "billing" %}
                     <p>
                         As you are not the billing contact for this business, you will need to advise the billing contact to resolve this issue, or contact support.
                     </p>
@@ -76,34 +76,4 @@
         {% include 'assets/templates/joinInstance.twig' %}
     </div>
 </div>
-{% if USERDATA.instance.instances_billingUser == USERDATA.users_userid and USERDATA.instance.instances_suspendedReasonType == "noplan" %}
-<script>
-$(document).ready(function () {
-    ajaxcall("instances/billing/getPrices.php", {}, function (data) {
-        console.log(data.response);
-        for (var i = 0; i < data.response.length; i++) {
-            var string = 
-                "<div class='col-lg-4 col-md-6 col-sm-12'><div class='card'>" +
-                    "<div class='card-header'>" +
-                        "<h3 class='card-title'>" + data.response[i].name + "</h3>" +
-                    "</div>" +
-                    "<div class='card-body'>" +
-                        "<p>" + data.response[i].description + "</p>" +
-                        "<ul>";
-            for (var j = 0; j < data.response[i].marketing_features.length; j++) {
-                string += "<li>" + data.response[i].marketing_features[j].name + "</li>";
-            }
-            string += "</ul>";
-            for (var j = 0; j < data.response[i].price.length; j++) {
-                string += "<a href=\"{{CONFIG.ROOTURL}}/api/instances/billing/subscribe.php?currency=" + data.response[i].price[j].currency + "&price_id=" + data.response[i].price_id + "\" class='btn btn-default m-1'>Start 7 day trial - " + data.response[i].price[j].formatted_amount + "/" + data.response[i].time_period + "</a><br/>";
-            }
-            string += "</div>" +
-                "</div></div>";
-            $("#billingPlansList").append(string);
-        }
-    });
-});
-</script>
-{% endif %}
-                
 {% endblock %}

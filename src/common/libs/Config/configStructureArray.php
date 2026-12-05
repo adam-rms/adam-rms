@@ -1081,7 +1081,7 @@ $configStructureArray = [
       },
       "name" => "Reason for suspending new instances",
       "group" => "Billing",
-      "description" => "When a new instance is suspended using the option above, what should AdamRMS prompt the user to do? It could prompt them to setup a plan, or to fix a billing issue using the stripe APIs, or to do something else using the text below.",
+      "description" => "When a new instance is suspended using the option above, what should AdamRMS prompt the user to do? It could tell them the business has no plan, or prompt them to fix a billing issue using the stripe APIs, or to do something else using the text below.",
       "required" => false,
       "maxlength" => 20,
       "minlength" => 1,

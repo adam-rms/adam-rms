@@ -68,10 +68,8 @@ test("api/instances/calendar-export.php needs the business's calendar key", asyn
 test.describe("billing", () => {
   test("only the billing contact can manage a subscription", async ({ asA }) => {
     // The seeded businesses have no billing contact, so nobody gets as far as Stripe
-    for (const endpoint of ["/api/instances/billing/billingPortal.php", "/api/instances/billing/subscribe.php"]) {
-      const response = await asA.api(endpoint, { price_id: "price_e2e", currency: "gbp" });
-      expect(response.body, endpoint).toContain("Sorry, you are not the billing contact for this business");
-    }
+    const response = await asA.api("/api/instances/billing/billingPortal.php");
+    expect(response.body).toContain("Sorry, you are not the billing contact for this business");
   });
 
   test("a suspended business can only use the API to resolve its suspension", async ({ asA, tenants: { a } }) => {
@@ -95,13 +93,25 @@ test.describe("billing", () => {
     }
   });
 
-  test("postSubscribeDelay.php sends the user back to the app", async ({ asA }) => {
-    expect((await asA.api("/api/instances/billing/postSubscribeDelay.php")).body).toContain("Please wait a moment whilst we process your subscription");
+  test("a business with no plan can't start one", async ({ asA, request, tenants: { a } }) => {
+    // The billing contact used to be offered the plans here, each with a link to a Stripe checkout
+    dbQuery("UPDATE instances SET instances_suspended = 1, instances_suspendedReasonType = 'noplan', instances_suspendedReason = '', instances_billingUser = ? WHERE instances_id = ?", [a.users.full.id, a.instanceId]);
+    try {
+      const page = (await asA.page("/index.php")).body;
+      expect(page).toContain("has no plan");
+      expect(page).toContain("new plans can no longer be started here");
+      expect(page).not.toContain("billing/getPrices.php");
+      expect(page).not.toContain("billing/subscribe.php");
+      for (const endpoint of ["getPrices.php", "subscribe.php", "postSubscribeDelay.php"]) {
+        expect((await request.get(`/api/instances/billing/${endpoint}`)).status(), endpoint).toBe(404);
+      }
+    } finally {
+      dbQuery("UPDATE instances SET instances_suspended = 0, instances_suspendedReasonType = NULL, instances_suspendedReason = NULL, instances_billingUser = NULL WHERE instances_id = ?", [a.instanceId]);
+    }
   });
 
-  test("getPrices.php and webhooks.php change nothing without Stripe configured", async ({ request, tenants: { a } }) => {
+  test("webhooks.php changes nothing without Stripe configured", async ({ request, tenants: { a } }) => {
     const before = dbQuery("SELECT * FROM instances WHERE instances_id = ?", [a.instanceId]);
-    expect((await (await request.get("/api/instances/billing/getPrices.php")).text())).not.toContain('"result":true');
     const webhook = await request.post("/api/instances/billing/webhooks.php", {
       data: { type: "customer.subscription.updated", data: { object: { status: "active", metadata: { instance_id: a.instanceId } } } },
     });
