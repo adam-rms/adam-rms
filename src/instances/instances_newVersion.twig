@@ -23,22 +23,22 @@
 		.nv a { color: var(--link); text-decoration: none; }
 		.nv a:hover { text-decoration: underline; }
 		.nv p { margin: 0; }
-		.nv a.button, .nv a.button:hover { text-decoration: none; }
+		.nv a.nv-button, .nv a.nv-button:hover { text-decoration: none; }
 		.nv h1, .nv h2, .nv h3 { margin: 0; text-wrap: balance; }
 		.nv h1 { font-size: clamp(34px, calc(1.5rem + 1.5vw), 45px); font-weight: 500; line-height: 1; }
 		.nv h2 { font-size: 26px; font-weight: 700; line-height: 1.3; margin-bottom: 20px; }
 		.nv h3 { font-size: 20px; font-weight: 700; line-height: 1.4; margin-top: 12px; }
-		.nv .lead { font-size: 20px; font-weight: 400; }
-		.nv .large { font-size: 18px; }
-		.nv .stack > * + * { margin-top: 16px; }
-		.nv .stack-lg > * + * { margin-top: 20px; }
+		.nv .nv-lead { font-size: 20px; font-weight: 400; }
+		.nv .nv-large { font-size: 18px; }
+		.nv .nv-stack > * + * { margin-top: 16px; }
+		.nv .nv-stack-lg > * + * { margin-top: 20px; }
 
 		.nv section { max-width: 960px; margin: 0 auto; padding: 60px 16px; }
-		.nv section.wide { max-width: 1140px; }
-		.nv section.tight { padding-top: 0; }
+		.nv section.nv-wide { max-width: 1140px; }
+		.nv section.nv-tight { padding-top: 0; }
 
-		.nv .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-		.nv .button {
+		.nv .nv-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+		.nv .nv-button {
 			display: inline-flex;
 			align-items: center;
 			height: 50px;
@@ -50,23 +50,23 @@
 			font-size: 18px;
 			font-weight: 600;
 		}
-		.nv .button:hover { text-decoration: none; background: var(--band); }
-		.nv .button.cta, .nv .button.cta:hover { background: #000; color: #fff; border-color: #000; }
+		.nv .nv-button:hover { text-decoration: none; background: var(--band); }
+		.nv .nv-button.nv-cta, .nv .nv-button.nv-cta:hover { background: #000; color: #fff; border-color: #000; }
 
-		.nv .band { background: var(--band); border-radius: 2rem; padding: 32px; }
-		.nv .facts { display: grid; grid-template-columns: 1fr; gap: 24px; }
-		.nv .facts strong { display: block; font-size: 20px; line-height: 1.3; margin-bottom: 4px; }
+		.nv .nv-band { background: var(--band); border-radius: 2rem; padding: 32px; }
+		.nv .nv-facts { display: grid; grid-template-columns: 1fr; gap: 24px; }
+		.nv .nv-facts strong { display: block; font-size: 20px; line-height: 1.3; margin-bottom: 4px; }
 
-		.nv ol.timeline { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-		.nv ol.timeline > li {
+		.nv ol.nv-timeline { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+		.nv ol.nv-timeline > li {
 			position: relative;
 			padding: 0 0 28px 44px;
 			margin-left: 14px;
 			border-left: 2px solid var(--border);
 			counter-increment: step;
 		}
-		.nv ol.timeline > li:last-child { border-left-color: transparent; padding-bottom: 0; }
-		.nv ol.timeline > li::before {
+		.nv ol.nv-timeline > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+		.nv ol.nv-timeline > li::before {
 			content: counter(step);
 			position: absolute;
 			left: -15px;
@@ -81,43 +81,43 @@
 			line-height: 28px;
 			text-align: center;
 		}
-		.nv ol.timeline strong.step { display: block; font-size: 18px; line-height: 28px; margin-bottom: 4px; }
-		.nv ol.timeline p + p { margin-top: 8px; }
-		.nv .note { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+		.nv ol.nv-timeline strong.nv-step { display: block; font-size: 18px; line-height: 28px; margin-bottom: 4px; }
+		.nv ol.nv-timeline p + p { margin-top: 8px; }
+		.nv .nv-note { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
 
-		.nv ul.list { margin: 0; padding-left: 22px; }
-		.nv ul.list li + li { margin-top: 4px; }
+		.nv ul.nv-list { margin: 0; padding-left: 22px; }
+		.nv ul.nv-list li + li { margin-top: 4px; }
 
-		.nv .closing { text-align: center; padding: 32px; }
-		.nv .closing h2 { font-size: 28px; margin-bottom: 20px; }
-		.nv .closing .buttons { justify-content: center; }
+		.nv .nv-closing { text-align: center; padding: 32px; }
+		.nv .nv-closing h2 { font-size: 28px; margin-bottom: 20px; }
+		.nv .nv-closing .nv-buttons { justify-content: center; }
 
 
 		@media (min-width: 62em) {
 			.nv section { padding-top: 80px; padding-bottom: 80px; }
-			.nv section.tight { padding-top: 0; }
+			.nv section.nv-tight { padding-top: 0; }
 			.nv h2 { font-size: 32px; }
-			.nv .facts { grid-template-columns: repeat(3, 1fr); }
-			.nv .band, .nv .closing { padding: 64px; }
-			.nv .closing h2 { font-size: 40px; }
+			.nv .nv-facts { grid-template-columns: repeat(3, 1fr); }
+			.nv .nv-band, .nv .nv-closing { padding: 64px; }
+			.nv .nv-closing h2 { font-size: 40px; }
 		}
 	</style>
 	<div class="nv">
 		<section>
-			<div class="stack-lg">
+			<div class="nv-stack-lg">
 				<h1>AdamRMS has a new version</h1>
-				<p class="lead">AdamRMS has been rebuilt, and the new version will replace this one. Your business can be copied across in a few minutes, with its assets, projects, clients and members.</p>
-				<p class="lead">Nothing here changes when you copy it, so you can try the new version alongside this one and switch when you're ready.</p>
-				<div class="buttons">
-					<a class="button cta" href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">Create an account there</a>
-					<a class="button" href="{{ newVersionUrl }}" target="_blank" rel="noopener">See the new version</a>
+				<p class="nv-lead">AdamRMS has been rebuilt, and the new version will replace this one. Your business can be copied across in a few minutes, with its assets, projects, clients and members.</p>
+				<p class="nv-lead">Nothing here changes when you copy it, so you can try the new version alongside this one and switch when you're ready.</p>
+				<div class="nv-buttons">
+					<a class="nv-button nv-cta" href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">Create an account there</a>
+					<a class="nv-button" href="{{ newVersionUrl }}" target="_blank" rel="noopener">See the new version</a>
 				</div>
 			</div>
 		</section>
 
-		<section class="wide tight">
-			<div class="band">
-				<div class="facts">
+		<section class="nv-wide nv-tight">
+			<div class="nv-band">
+				<div class="nv-facts">
 					<div>
 						<strong>Nothing here is changed</strong>
 						<p>The import only reads from this version. Your business stays exactly as it is.</p>
@@ -134,19 +134,19 @@
 			</div>
 		</section>
 
-		<section class="tight">
+		<section class="nv-tight">
 			<h2>How to move your business</h2>
-			<ol class="timeline">
+			<ol class="nv-timeline">
 				<li>
-					<strong class="step">Create an account</strong>
+					<strong class="nv-step">Create an account</strong>
 					<p>Create an account at <a href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">adam-rms.com</a> with the email address you use here.</p>
 				</li>
 				<li>
-					<strong class="step">Bring your business across</strong>
+					<strong class="nv-step">Bring your business across</strong>
 					<p>Choose to create an organisation, then choose "Bring my business across". You're brought back here to choose the business. A business is called an organisation in the new version.</p>
 					<p>This is for the business's billing contact, and it brings your subscription with you. You keep the price you pay now, which is lower than the new version's plans, for as long as you stay on that plan. The renewal date and card stay the same, and you aren't charged again.</p>
 					{% for business in businesses %}
-					<p class="note">
+					<p class="nv-note">
 						<strong>{{ business.name }}</strong>:
 						{% if business.billingContact and business.canMigrate %}
 							you're its billing contact, so you can bring it across.
@@ -161,25 +161,25 @@
 					{% endfor %}
 				</li>
 				<li>
-					<strong class="step">Run the import</strong>
+					<strong class="nv-step">Run the import</strong>
 					<p>In your new organisation, open Settings, then Import, and choose Run import. It runs in the background and takes a few minutes for a large business. When it finishes, the page lists anything it couldn't bring across, and why.</p>
 				</li>
 				<li>
-					<strong class="step">Try it with your own data</strong>
+					<strong class="nv-step">Try it with your own data</strong>
 					<p>Check your assets, projects and clients, and try the jobs you do every day. Keep working here in the meantime. Run the import again whenever you want the latest changes from here.</p>
 				</li>
 				<li>
-					<strong class="step">Finish moving</strong>
+					<strong class="nv-step">Finish moving</strong>
 					<p>Pick a day, run the import one last time, then choose Finish moving. From then on, anyone who signs in here is sent to your new organisation, so nobody carries on here by mistake.</p>
 					<p>Members with a verified email address here already have an account there. They choose "Forgotten your password?" on the sign-in page to set a password, or sign in with the Google or Microsoft account they use here.</p>
 				</li>
 			</ol>
 		</section>
 
-		<section class="tight">
-			<div class="stack">
+		<section class="nv-tight">
+			<div class="nv-stack">
 				<h2>What comes across</h2>
-				<ul class="list large">
+				<ul class="nv-list nv-large">
 					<li>Asset types, assets, asset groups and their barcodes, so the labels on your assets still scan</li>
 					<li>Categories and manufacturers</li>
 					<li>Clients, and locations with their barcodes</li>
@@ -192,32 +192,32 @@
 					<li>Files attached to any of these</li>
 				</ul>
 				<h3>What doesn't come across</h3>
-				<p class="large">The history of changes to your records stays here, apart from comments on projects.</p>
+				<p class="nv-large">The history of changes to your records stays here, apart from comments on projects.</p>
 				<p>The new version's user guide has the details: <a href="{{ newVersionUrl }}/user-guide/import" target="_blank" rel="noopener">Import</a>.</p>
 			</div>
 		</section>
 
-		<section class="tight">
-			<div class="stack">
+		<section class="nv-tight">
+			<div class="nv-stack">
 				<h2>Questions</h2>
 				<h3>What will it cost?</h3>
-				<p class="large">The same as you pay now. The new version's plans cost more, but a business brought across by its billing contact keeps its current price for as long as it stays on that plan. You aren't charged twice: the subscription moves with the business.</p>
-				<p class="large">If you later need more licences than your plan includes, you move to one of the new version's plans.</p>
+				<p class="nv-large">The same as you pay now. The new version's plans cost more, but a business brought across by its billing contact keeps its current price for as long as it stays on that plan. You aren't charged twice: the subscription moves with the business.</p>
+				<p class="nv-large">If you later need more licences than your plan includes, you move to one of the new version's plans.</p>
 				<h3>Do I have to move everyone at once?</h3>
-				<p class="large">No. Members are copied across with their roles, and nobody is emailed until you finish moving. You choose when to tell your team.</p>
+				<p class="nv-large">No. Members are copied across with their roles, and nobody is emailed until you finish moving. You choose when to tell your team.</p>
 				<h3>Can I go back?</h3>
-				<p class="large">Until you finish moving, nothing here changes and you can carry on as before. After that, only AdamRMS support can reopen the business here.</p>
+				<p class="nv-large">Until you finish moving, nothing here changes and you can carry on as before. After that, only AdamRMS support can reopen the business here.</p>
 				<h3>Need a hand?</h3>
-				<p class="large">Email AdamRMS support at <a href="mailto:support@adam-rms.com">support@adam-rms.com</a>.</p>
+				<p class="nv-large">Email AdamRMS support at <a href="mailto:support@adam-rms.com">support@adam-rms.com</a>.</p>
 			</div>
 		</section>
 
-		<section class="wide tight">
-			<div class="band closing">
+		<section class="nv-wide nv-tight">
+			<div class="nv-band nv-closing">
 				<h2>Try it with your own assets.</h2>
-				<div class="buttons">
-					<a class="button cta" href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">Create an account there</a>
-					<a class="button" href="{{ CONFIG.ROOTURL }}/">Back to dashboard</a>
+				<div class="nv-buttons">
+					<a class="nv-button nv-cta" href="{{ newVersionUrl }}/register" target="_blank" rel="noopener">Create an account there</a>
+					<a class="nv-button" href="{{ CONFIG.ROOTURL }}/">Back to dashboard</a>
 				</div>
 			</div>
 		</section>
