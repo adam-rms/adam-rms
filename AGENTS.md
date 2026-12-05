@@ -8,16 +8,19 @@ AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It 
 
 ## Branches: Open Source and Hosted
 
-AdamRMS is open source (AGPLv3). The `main` branch is the open source version, which anyone can self-host; work here by default, and keep it free of anything that only the hosted service needs.
+AdamRMS is open source (AGPLv3). The `main` branch is AdamRMS Open Source, which anyone can self-host; work here by default, and keep it free of anything that only a hosted service needs.
 
-The hosted service at dash.adam-rms.com is deployed from the `dash.adam-rms.com` branch, which carries hosted-only code (such as the handshake for migrating businesses to the new version of AdamRMS). Don't add hosted-only features, secrets or deploy hooks to `main`.
+The `dash.adam-rms.com` branch is the version that ran the hosted service at dash.adam-rms.com, kept while its customers move to the new version of AdamRMS. It carries hosted-only code (such as the handshake for migrating businesses to the new version). Don't add hosted-only features, secrets or deploy hooks to `main`.
 
-## Project Status: Maintenance Mode
+## Project Status: Community Maintained
 
-This codebase is in maintenance mode while a rewrite is developed. Changes here should be:
+This repository is AdamRMS Open Source: the self-hosted edition, maintained by its community. The hosted AdamRMS service now runs on a new version at adam-rms.com, which is a separate product built on different code. Nothing here is waiting on it, and features don't belong there instead: bug fixes, features and documentation for people who self-host are all welcome here.
 
-- **Minimal and surgical.** Don't refactor, reformat or "improve" code that isn't part of the fix. Match the surrounding style.
-- **Tested.** Every bug fix should come with an e2e test that fails before the fix and passes after it (see Testing below).
+Changes should be:
+
+- **For self-hosters.** Prefer what makes AdamRMS easier to install, run and upgrade on someone's own server. Don't add anything that only makes sense for a paid, multi-tenant hosted service.
+- **Surgical.** Don't refactor, reformat or "improve" code that isn't part of the change. Match the surrounding style.
+- **Tested.** Every bug fix should come with an e2e test that fails before the fix and passes after it, and every new feature with tests for what it does (see Testing below).
 - **One issue or one module per PR**, so each change is easy to review.
 
 Take extra care with, and call out in the PR description, any change that touches authentication, billing/Stripe, instance scoping (multi-tenancy) or database migrations.
