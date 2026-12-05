@@ -1,4 +1,4 @@
-# AdamRMS
+# AdamRMS Open Source
 
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/adam-rms/adam-rms)](https://github.com/adam-rms/adam-rms/releases)
 [![GitHub](https://img.shields.io/github/license/adam-rms/adam-rms)](LICENSE)
@@ -6,11 +6,20 @@
 [![GitHub stars](https://img.shields.io/github/stars/adam-rms/adam-rms)](https://github.com/adam-rms/adam-rms/stargazers)
 [![GitHub contributors](https://img.shields.io/github/contributors/adam-rms/adam-rms)](https://github.com/adam-rms/adam-rms/graphs/contributors)
 
-AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. It helps rental businesses track assets, manage projects, handle client relationships, and streamline billing — all from a single web-based platform.
-
-This repository is the open source edition, maintained by its community. It is [self-hosted](https://open-source.adam-rms.com/self-hosting) using a pre-built Docker container.
+AdamRMS Open Source is a free rental management system for theatre, AV and broadcast, which you run on your own server. It helps hire businesses track assets, manage projects, handle client relationships and bill for their work, all from one web-based platform.
 
 > **Looking for hosted AdamRMS?** Create an account at [adam-rms.com](https://adam-rms.com).
+
+## About this project
+
+For years this codebase ran two things: the hosted AdamRMS service, and the installations people hosted themselves. The hosted service now runs on a new version of AdamRMS at [adam-rms.com](https://adam-rms.com), which is a separate product built on different code. This repository carries on as AdamRMS Open Source.
+
+- **Self-hosted.** You install it on your own server from a pre-built Docker image. See the [self-hosting guide](https://open-source.adam-rms.com/self-hosting).
+- **Maintained by its community.** Fixes, features and documentation come from the people who use it. See [Contributing](#contributing).
+- **Supported by its community.** Ask questions in [GitHub Discussions](https://github.com/adam-rms/adam-rms/discussions) and report bugs in [issues](https://github.com/adam-rms/adam-rms/issues). There is no email support.
+- **Free and open source**, under the [AGPLv3](LICENSE).
+
+The `main` branch is AdamRMS Open Source. The [`dash.adam-rms.com`](https://github.com/adam-rms/adam-rms/tree/dash.adam-rms.com) branch is the version that ran the hosted service, kept while its customers move to the new version.
 
 🌐 **Website**: [open-source.adam-rms.com](https://open-source.adam-rms.com) · 📖 **Docs**: [User Guide](https://open-source.adam-rms.com/docs/v1) · 📊 **Usage Stats**: [Telemetry Dashboard](https://telemetry.bithell.studio/projects/adam-rms)
 
