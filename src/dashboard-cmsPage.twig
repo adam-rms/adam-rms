@@ -1,6 +1,7 @@
 {% extends "assets/template.twig" %}
 
 {% block content %}
+    {% include 'instances/instances_newVersionBanner.twig' %}
 	{% embed 'assets/templates/cmsPage.twig' with {'pageData': PAGE } %}{% endembed %}
 	<div class="row">
 		<div class="col-lg-12">

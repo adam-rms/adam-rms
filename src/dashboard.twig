@@ -1,6 +1,7 @@
 {% extends "assets/template.twig" %}
 
 {% block content %}
+    {% include 'instances/instances_newVersionBanner.twig' %}
 
     <div class="card-columns">
         {% set widgets = WIDGETS.getAllDashboard() %}

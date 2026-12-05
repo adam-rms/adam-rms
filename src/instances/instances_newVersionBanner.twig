@@ -1,0 +1,10 @@
+{# Shown on the dashboard to those who can move the business to the new version of AdamRMS, or pay for it. Styled like the new version's website. See instances/newVersion.php #}
+{% if "BUSINESS:MIGRATE"|instancePermissions or USERDATA.instance.instances_billingUser == USERDATA.users_userid %}
+<div id="newVersionBanner" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 1rem; padding: 16px 24px; background: #fff; color: #000; border: 1px solid #dee2e6; border-radius: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.55;">
+    <div>
+        <strong>AdamRMS has a new version, and it will replace this one.</strong>
+        Your business can be copied across in a few minutes.
+    </div>
+    <a href="{{ CONFIG.ROOTURL }}/instances/newVersion.php" style="display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 1000px; background: #000; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap;">How to move</a>
+</div>
+{% endif %}
