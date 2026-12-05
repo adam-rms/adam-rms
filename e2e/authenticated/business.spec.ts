@@ -130,4 +130,28 @@ test.describe("billing", () => {
       dbQuery("DELETE FROM config WHERE config_key = 'STRIPE_KEY'");
     }
   });
+
+  test("webhooks.php accepts a subscription with no instance_id, made by the new version of AdamRMS, and changes nothing", async ({ request }) => {
+    dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('STRIPE_KEY', 'sk_test_e2e')");
+    dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('STRIPE_WEBHOOK_SECRET', 'whsec_e2e')");
+    try {
+      const before = dbQuery("SELECT * FROM instances");
+      const payload = JSON.stringify({
+        id: "evt_new_version", object: "event", type: "customer.subscription.created",
+        data: { object: { id: "sub_new_version", object: "subscription", status: "active", customer: "cus_new_version", metadata: { organisationUuid: "a-new-version-organisation" }, items: { data: [] } } },
+      });
+      const timestamp = Math.floor(Date.now() / 1000);
+      const signature = createHmac("sha256", "whsec_e2e").update(`${timestamp}.${payload}`).digest("hex");
+      const response = await request.post("/api/instances/billing/webhooks.php", {
+        headers: { "Stripe-Signature": `t=${timestamp},v1=${signature}`, "Content-Type": "application/json" },
+        data: payload,
+      });
+      expect(response.status()).toBe(200);
+      // PHP's built-in server answers 200 even after an uncaught exception, so check nothing was printed either
+      expect(await response.text()).toBe("");
+      expect(dbQuery("SELECT * FROM instances")).toEqual(before);
+    } finally {
+      dbQuery("DELETE FROM config WHERE config_key IN ('STRIPE_KEY', 'STRIPE_WEBHOOK_SECRET')");
+    }
+  });
 });

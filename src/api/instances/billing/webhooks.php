@@ -15,8 +15,10 @@ function handleWebhook($subscription)  // contains a \Stripe\Subscription
 {
   global $DBLIB, $stripe;  
   $status = $subscription->status;
-  $instanceid = $subscription->metadata->instance_id;
-  if (!$instanceid || !is_numeric($instanceid)) throw new Exception("Invalid instance_id recieved from subscription metadata.");
+  $instanceid = $subscription->metadata['instance_id'] ?? null;
+  // The Stripe account is shared with the new version of AdamRMS, whose subscriptions have no instance_id: they aren't ours to handle
+  if ($instanceid === null || $instanceid === "") return;
+  if (!is_numeric($instanceid)) throw new Exception("Invalid instance_id recieved from subscription metadata.");
   $DBLIB->where('instances_id', $instanceid);
   $instance = $DBLIB->getOne('instances', ['instances_id', 'instances_name', 'instances_planStripeCustomerId', 'instances_suspendedReasonType']);
   if (!$instance) throw new Exception("Instance not found in database.");
