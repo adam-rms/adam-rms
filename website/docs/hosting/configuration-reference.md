@@ -184,8 +184,8 @@ Settings to customise the appearance and branding of your AdamRMS installation.
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Whitelabel project name override | `PROJECT_NAME` | Text | `AdamRMS` | No | What you call AdamRMS within your organisation. Must contain only letters, numbers, spaces, and underscores (2--20 characters). |
-| User guide URL | `LINKS_USERGUIDEURL` | URL | `https://adam-rms.com/docs/v1/user-guide/` | No | The URL of the user guide, linked to from the help buttons throughout the interface. |
-| Support URL | `LINKS_SUPPORTURL` | URL | `https://adam-rms.com/support/` | No | The URL for links to the support page. |
+| User guide URL | `LINKS_USERGUIDEURL` | URL | `https://open-source.adam-rms.com/docs/v1/user-guide/` | No | The URL of the user guide, linked to from the help buttons throughout the interface. |
+| Support URL | `LINKS_SUPPORTURL` | URL | `https://open-source.adam-rms.com/support/` | No | The URL for links to the support page. |
 | Terms of service URL | `LINKS_TERMSOFSERVICEURL` | URL | -- | No | The URL to the terms of service page, linked from the login page. If not set, the link will not be shown. |
 | Analytics Tracking Links | `FOOTER_ANALYTICS` | Text | -- | No | Code to insert into the footer of all pages, such as a Google Analytics tracking snippet. |
 

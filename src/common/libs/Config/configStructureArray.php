@@ -295,7 +295,7 @@ $configStructureArray = [
       }
     ],
     "specialRequest" => true,
-    "default" => "<br/>AdamRMS is a fully-featured asset, project and rental management platform for Theatre, AV & Broadcast. To find out more about what it could do for your business, visit <a href=\"https://adam-rms.com\">adam-rms.com</a>.",
+    "default" => "<br/>AdamRMS is a fully-featured asset, project and rental management platform for Theatre, AV & Broadcast. To find out more about what it could do for your business, visit <a href=\"https://open-source.adam-rms.com\">open-source.adam-rms.com</a>.",
     "envFallback" => false,
   ],
   "ERRORS_PROVIDERS_SENTRY" => [
@@ -546,7 +546,7 @@ $configStructureArray = [
     "form" => [
       "type" => "url",
       "default" => function () {
-        return "https://adam-rms.com/docs/v1/user-guide/";
+        return "https://open-source.adam-rms.com/docs/v1/user-guide/";
       },
       "name" => "User guide URL",
       "group" => "Customisation",
@@ -562,14 +562,14 @@ $configStructureArray = [
       }
     ],
     "specialRequest" => false,
-    "default" => "https://adam-rms.com/docs/v1/user-guide/",
+    "default" => "https://open-source.adam-rms.com/docs/v1/user-guide/",
     "envFallback" => false,
   ],
   "LINKS_SUPPORTURL" => [
     "form" => [
       "type" => "url",
       "default" => function () {
-        return "https://adam-rms.com/support/";
+        return "https://open-source.adam-rms.com/support/";
       },
       "name" => "Support URL",
       "group" => "Customisation",
@@ -585,7 +585,7 @@ $configStructureArray = [
       }
     ],
     "specialRequest" => false,
-    "default" => "https://adam-rms.com/support/",
+    "default" => "https://open-source.adam-rms.com/support/",
     "envFallback" => false,
   ],
   "LINKS_TERMSOFSERVICEURL" => [
