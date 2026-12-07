@@ -42,42 +42,53 @@ class projectFinance
     return self::parseDayRateMultipliers($instance['instances_dayRateMultipliers']);
   }
   /**
-   * If the business ($instances_id) has a day rate multiplier for the number of days being charged, "days" becomes the number of
-   * day rates to charge for them (which may not be a whole number), and "durationDays" keeps the number of days it was worked out from
+   * If a day rate multiplier in $rules covers the number of days being charged, "days" becomes the number of day rates to
+   * charge for them (which may not be a whole number), and "durationDays" keeps the number of days it was worked out from
    */
-  private function applyDayRateMultiplier($maths, $instances_id)
+  private function applyDayRateMultiplier($maths, $rules)
   {
-    $multiplier = self::dayRateMultiplierFor($maths['days'], $this->instanceDayRateMultipliers($instances_id));
+    $multiplier = self::dayRateMultiplierFor($maths['days'], $rules);
     if ($multiplier === null) return $maths;
     return array_merge($maths, ["days" => $multiplier, "durationDays" => $maths['days'], "dayRateMultiplier" => $multiplier]);
   }
-  public function durationMathsByDates($start, $end, $instances_id = null)
+  /**
+   * $instances_id is the business the project belongs to, whose day rate multipliers apply - or pass them as $rules if they're already loaded
+   */
+  public function durationMathsByDates($start, $end, $instances_id = null, $rules = null)
   {
     $start = strtotime(date("d F Y 00:00:00", strtotime($start)));
     $end = strtotime(date("d F Y 23:59:59", strtotime($end)));
     $diff = ceil(($end - $start) / 86400);
     if ($diff < 1) $diff = 1;
-    return $this->applyDayRateMultiplier(["days" => $diff, "weeks" => 0, "calendarDays" => $diff], $instances_id);
+    return $this->applyDayRateMultiplier(["days" => $diff, "weeks" => 0, "calendarDays" => $diff], $rules ?? $this->instanceDayRateMultipliers($instances_id));
   }
   /**
    * A custom duration: $days are the days the equipment is used for, so they go through the multipliers too, and weeks are charged a week rate each
    */
-  public function durationMathsByCustom($days, $weeks, $calendarDays, $instances_id)
+  public function durationMathsByCustom($days, $weeks, $calendarDays, $instances_id, $rules = null)
   {
-    return $this->applyDayRateMultiplier(["days" => $days, "weeks" => $weeks, "calendarDays" => $calendarDays], $instances_id);
+    return $this->applyDayRateMultiplier(["days" => $days, "weeks" => $weeks, "calendarDays" => $calendarDays], $rules ?? $this->instanceDayRateMultipliers($instances_id));
   }
+  const DURATION_FIELDS = ["instances_id", "projects_dates_finances_days", "projects_dates_finances_weeks", "projects_dates_deliver_start", "projects_dates_deliver_end"];
   public function durationMaths($projects_id)
   {
     global $DBLIB;
     $DBLIB->where("projects_id", $projects_id);
-    $project = $DBLIB->getone("projects", ["instances_id", "projects_dates_finances_days", "projects_dates_finances_weeks", "projects_dates_deliver_start", "projects_dates_deliver_end"]);
+    $project = $DBLIB->getone("projects", self::DURATION_FIELDS);
     if (!$project) return false;
-
+    return $this->durationMathsForProject($project);
+  }
+  /**
+   * $project is a projects row with the DURATION_FIELDS, and $rules its business's day rate multipliers if they're already loaded
+   */
+  public function durationMathsForProject($project, $rules = null)
+  {
+    $rules = $rules ?? $this->instanceDayRateMultipliers($project['instances_id']);
     if ($project['projects_dates_finances_days'] !== NULL and $project['projects_dates_finances_weeks'] !== NULL) {
-      $rawDays = $this->durationMathsByDates($project['projects_dates_deliver_start'], $project['projects_dates_deliver_end']);
-      return $this->durationMathsByCustom($project['projects_dates_finances_days'], $project['projects_dates_finances_weeks'], $rawDays['days'], $project['instances_id']);
+      $rawDays = $this->durationMathsByDates($project['projects_dates_deliver_start'], $project['projects_dates_deliver_end'], null, []);
+      return $this->durationMathsByCustom($project['projects_dates_finances_days'], $project['projects_dates_finances_weeks'], $rawDays['days'], null, $rules);
     } else {
-      return $this->durationMathsByDates($project['projects_dates_deliver_start'], $project['projects_dates_deliver_end'], $project['instances_id']);
+      return $this->durationMathsByDates($project['projects_dates_deliver_start'], $project['projects_dates_deliver_end'], null, $rules);
     }
   }
 }

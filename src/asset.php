@@ -5,7 +5,7 @@ require_once __DIR__ . '/common/headSecure.php';
 if (isset($_GET['instance']) and in_array($_GET['instance'], $AUTH->data['instance_ids']) and $_GET['instance'] != $AUTH->data['instance']['instances_id']) {
     $DBLIB->where("instances_id", $_GET['instance']);
     $DBLIB->where("instances_deleted", 0);
-    $PAGEDATA['ASSET_INSTANCE'] = $DBLIB->getone("instances", ["instances_id", "instances_name"]);
+    $PAGEDATA['ASSET_INSTANCE'] = $DBLIB->getone("instances", ["instances_id", "instances_name", "instances_hideWeekRates"]);
 } else $PAGEDATA['ASSET_INSTANCE'] = $AUTH->data['instance'];
 
 $DBLIB->orderBy("assetCategories.assetCategories_id", "ASC");

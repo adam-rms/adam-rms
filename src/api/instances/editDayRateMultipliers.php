@@ -37,22 +37,25 @@ for ($i = 1; $i < count($clean); $i++) {
 $currency = new Currency($AUTH->data['instance']['instances_config_currency']);
 $projectFinanceHelper = new projectFinance();
 
-// Projects are repriced by the change, whether their days come from their dates or a custom duration, so their running totals need adjusting
-$DBLIB->where("projects.instances_id", $AUTH->data['instance']['instances_id']);
-$DBLIB->where("projects.projects_deleted", 0);
-$projects = $DBLIB->get("projects", null, ["projects_id"]);
-$priceMathsOld = [];
-foreach ($projects as $project) {
-    $priceMathsOld[$project['projects_id']] = $projectFinanceHelper->durationMaths($project['projects_id']);
+// The change reprices every project, whether its days come from its dates or a custom duration, so their running totals need adjusting -
+// all in one transaction, so the multipliers and every project's totals change together or not at all
+$DBLIB->startTransaction();
+$DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
+$oldRules = projectFinance::parseDayRateMultipliers($DBLIB->setQueryOption('FOR UPDATE')->getValue("instances", "instances_dayRateMultipliers")); //Locked, so a save at the same time waits for this one
+$DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
+if (!$DBLIB->update("instances", ["instances_dayRateMultipliers" => count($clean) > 0 ? json_encode($clean) : null])) {
+    $DBLIB->rollback();
+    finish(false, ["code" => "UPDATE-FAIL", "message" => "Could not update multipliers"]);
 }
 
-$DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
-$result = $DBLIB->update("instances", ["instances_dayRateMultipliers" => count($clean) > 0 ? json_encode($clean) : null]);
-if (!$result) finish(false, ["code" => "UPDATE-FAIL", "message" => "Could not update multipliers"]);
-
+// Only projects with something charged by the day can change
+$DBLIB->where("projects.instances_id", $AUTH->data['instance']['instances_id']);
+$DBLIB->where("projects.projects_deleted", 0);
+$DBLIB->where("projects.projects_id IN (SELECT assetsAssignments.projects_id FROM assetsAssignments JOIN assets ON assetsAssignments.assets_id = assets.assets_id WHERE assetsAssignments.assetsAssignments_deleted = 0 AND (assetsAssignments.assetsAssignments_customPrice IS NULL OR assetsAssignments.assetsAssignments_customPrice = 0) AND assets.assets_deleted = 0)");
+$projects = $DBLIB->get("projects", null, array_merge(["projects_id"], projectFinance::DURATION_FIELDS));
 foreach ($projects as $project) {
-    $old = $priceMathsOld[$project['projects_id']];
-    $new = $projectFinanceHelper->durationMaths($project['projects_id']);
+    $old = $projectFinanceHelper->durationMathsForProject($project, $oldRules);
+    $new = $projectFinanceHelper->durationMathsForProject($project, $clean);
     if ((string) $old['days'] === (string) $new['days'] and (string) $old['weeks'] === (string) $new['weeks']) continue;
 
     $projectFinanceCacher = new projectFinanceCacher($project['projects_id']);
@@ -77,8 +80,12 @@ foreach ($projects as $project) {
             $projectFinanceCacher->adjust('projectsFinanceCache_equiptmentDiscounts', $price->subtract($price->multiply(1 - ($asset['assetsAssignments_discount'] / 100))), false);
         }
     }
-    $projectFinanceCacher->save();
+    if (!$projectFinanceCacher->save()) {
+        $DBLIB->rollback();
+        finish(false, ["code" => "UPDATE-FAIL", "message" => "Could not reprice projects"]);
+    }
 }
+if (!$DBLIB->commit()) finish(false, ["code" => "UPDATE-FAIL", "message" => "Could not update multipliers"]);
 
 $bCMS->auditLog("EDIT-INSTANCE", "instances", "Set day rate multipliers to " . json_encode($clean), $AUTH->data['users_userid'], null, null, $AUTH->data['instance']["instances_id"]);
 finish(true, null, ["multipliers" => $clean]);
