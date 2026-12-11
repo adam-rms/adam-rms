@@ -428,6 +428,30 @@ class bCMS
       return "Version Unknown";
     }
   }
+  /**
+   * Delete page view and API call events (analyticsEvents) older than the ANALYTICS_RETENTION_DAYS config value.
+   * At most $limit rows go in one call, oldest first, so it is cheap enough to run from an ordinary request.
+   * @return int The number of events deleted
+   */
+  function pruneAnalyticsEvents($limit = 5000)
+  {
+    global $DBLIB, $CONFIG;
+    $days = is_numeric($CONFIG['ANALYTICS_RETENTION_DAYS'] ?? null) ? intval($CONFIG['ANALYTICS_RETENTION_DAYS']) : 90; // Left blank means the default
+    if ($days < 1) return 0; // 0 keeps events forever
+    $cutoff = date("Y-m-d H:i:s", time() - ($days * 86400));
+    try {
+      // Events are added in time order, so if the first one is recent enough there is nothing to delete, and this avoids searching the whole table
+      $DBLIB->orderBy("analyticsEvents_id", "ASC");
+      $oldest = $DBLIB->getOne("analyticsEvents", ["analyticsEvents_timestamp"]);
+      if (!$oldest or $oldest['analyticsEvents_timestamp'] >= $cutoff) return 0;
+      $DBLIB->where("analyticsEvents_timestamp", $cutoff, "<");
+      $DBLIB->orderBy("analyticsEvents_id", "ASC");
+      $DBLIB->delete("analyticsEvents", intval($limit));
+      return max(0, (int) $DBLIB->count);
+    } catch (Exception $e) {
+      return 0; // Housekeeping must never break the request it happens to run in
+    }
+  }
   function instanceHasUserCapacity($instanceid)
   {
     global $DBLIB;

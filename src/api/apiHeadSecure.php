@@ -35,3 +35,4 @@ $DBLIB->insert("analyticsEvents", [
     "analyticsEvents_action" => "API-CALL",
     "analyticsEvents_payload" => ($analyticsPayload !== null && strlen($analyticsPayload) > 65535) ? null : $analyticsPayload,
 ]);
+if (mt_rand(1, 1000) === 1) $bCMS->pruneAnalyticsEvents(); // Every so often, clear out a batch of events older than the retention period so the table can't grow without limit

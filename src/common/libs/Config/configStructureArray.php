@@ -653,6 +653,28 @@ $configStructureArray = [
     "default" => null,
     "envFallback" => "bCMS__CLARITY_PROJECT_ID",
   ],
+  "ANALYTICS_RETENTION_DAYS" => [
+    "form" => [
+      "type" => "number",
+      "default" => function () {
+        return 90;
+      },
+      "name" => "Days to keep page view history",
+      "group" => "Customisation",
+      "description" => "Every page view and API call is recorded for the server analytics pages. Records older than this many days are deleted automatically, a few thousand at a time. Set to 0 to keep them forever.",
+      "required" => false,
+      "maxlength" => 5,
+      "minlength" => 0,
+      "options" => [],
+      "verifyMatch" => function ($value, $options) {
+        $valid = ctype_digit((string) $value);
+        return ["valid" => $valid, "value" => $valid ? intval($value) : "", "error" => $valid ? '' : "Must be a whole number of days, or 0 to keep records forever"];
+      }
+    ],
+    "specialRequest" => false,
+    "default" => 90,
+    "envFallback" => "CONFIG_ANALYTICS_RETENTION_DAYS",
+  ],
   "FILES_ENABLED" => [
     "form" => [
       "type" => "select",

@@ -188,6 +188,7 @@ Settings to customise the appearance and branding of your AdamRMS installation.
 | Support URL | `LINKS_SUPPORTURL` | URL | `https://open-source.adam-rms.com/support/` | No | The URL for links to the support page. |
 | Terms of service URL | `LINKS_TERMSOFSERVICEURL` | URL | -- | No | The URL to the terms of service page, linked from the login page. If not set, the link will not be shown. |
 | Analytics Tracking Links | `FOOTER_ANALYTICS` | Text | -- | No | Code to insert into the footer of all pages, such as a Google Analytics tracking snippet. |
+| Days to keep page view history | `ANALYTICS_RETENTION_DAYS` | Number | `90` | No | Every page view and API call is recorded for the server analytics pages. Records older than this many days are deleted automatically, a few thousand at a time. Set to `0` to keep them forever. |
 
 | Setting | Env Fallback |
 |---------|--------------|
@@ -196,6 +197,7 @@ Settings to customise the appearance and branding of your AdamRMS installation.
 | Support URL | -- |
 | Terms of service URL | -- |
 | Analytics Tracking Links | -- |
+| Days to keep page view history | `CONFIG_ANALYTICS_RETENTION_DAYS` |
 
 :::tip
 If you are running AdamRMS as a white-label product for your organisation, set the **Whitelabel project name override** to your preferred name. This name will appear throughout the interface in place of "AdamRMS".
@@ -332,6 +334,7 @@ Many configuration values can be set via environment variables as a fallback whe
 | `AUTH_SIGNUP_ENABLED` | `CONFIG_SIGNUP_ENABLED` |
 | `AUTH_JWTKey` | `CONFIG_AUTH_JWTKey` |
 | `PROJECT_NAME` | `CONFIG_PROJECT_NAME` |
+| `ANALYTICS_RETENTION_DAYS` | `CONFIG_ANALYTICS_RETENTION_DAYS` |
 | `FILES_ENABLED` | `CONFIG_FILES_ENABLED` |
 | `FILES_STORAGE_DRIVER` | `CONFIG_FILES_STORAGE_DRIVER` |
 | `FILES_LOCAL_PATH` | `CONFIG_FILES_LOCAL_PATH` |
