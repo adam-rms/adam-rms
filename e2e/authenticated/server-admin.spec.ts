@@ -171,6 +171,57 @@ test("businesses are edited and deleted by server admins only", async ({ asA, te
   expect(mentions(await asA.api("/api/instances/list.php"), `${a.marker} Ltd`)).toBe(true);
 });
 
+test("a server admin suspends a business and enables it again", async ({ asA, tenants: { a } }) => {
+  const state = () => dbQuery("SELECT instances_suspended, instances_suspendedReason FROM instances WHERE instances_id = ?", [a.instanceId])[0];
+  const suspend = { instances_id: a.instanceId, instances_suspended: 1, instances_suspendedReason: "whilst the committee reviews it." };
+  await asA.api("/api/instances/editInstanceServerAdmin.php", { formData: formData(suspend) });
+  expect(state(), "a business admin can't").toEqual({ instances_suspended: 0, instances_suspendedReason: null });
+  try {
+    expect(succeeded(await admin.api("/api/instances/editInstanceServerAdmin.php", { formData: formData(suspend) }))).toBe(true);
+    const page = await asA.page("/index.php");
+    expect(page.body).toContain(`${a.marker} Ltd is suspended`);
+    expect(page.body).toContain("whilst the committee reviews it.");
+    expect((await asA.api("/api/projects/list.php")).json).toMatchObject({ result: false, error: { code: "INSTANCE-SUSPENDED" } });
+    expect(mentions(await admin.page("/server/instances.php"), "SUSPENDED</span>")).toBe(true);
+    // Its users can't lift the suspension themselves
+    await asA.api("/api/instances/editInstanceServerAdmin.php", { formData: formData({ instances_id: a.instanceId, instances_suspended: 0 }) });
+    expect(state().instances_suspended).toBe(1);
+
+    expect(succeeded(await admin.api("/api/instances/editInstanceServerAdmin.php", { formData: formData({ instances_id: a.instanceId, instances_suspended: 0, instances_suspendedReason: "" }) }))).toBe(true);
+    expect(mentions(await asA.page("/index.php"), "is suspended")).toBe(false);
+    expect(succeeded(await asA.api("/api/projects/list.php"))).toBe(true);
+  } finally {
+    dbQuery("UPDATE instances SET instances_suspended = 0, instances_suspendedReason = NULL WHERE instances_id = ?", [a.instanceId]);
+  }
+});
+
+test("api/instances/editInstanceServerAdmin.php only changes the fields the businesses page edits", async ({ tenants: { a } }) => {
+  // A form left open across the upgrade that dropped the plan columns still posts them
+  const posted = { instances_id: a.instanceId, instances_serverNotes: "e2e note", instances_planName: "Pro", instances_userLimit: 5, instances_deleted: 1 };
+  try {
+    expect(succeeded(await admin.api("/api/instances/editInstanceServerAdmin.php", { formData: formData(posted) }))).toBe(true);
+    expect(dbQuery("SELECT instances_serverNotes, instances_deleted FROM instances WHERE instances_id = ?", [a.instanceId])).toEqual([{ instances_serverNotes: "e2e note", instances_deleted: 0 }]);
+  } finally {
+    dbQuery("UPDATE instances SET instances_serverNotes = NULL WHERE instances_id = ?", [a.instanceId]);
+  }
+});
+
+test("new businesses wait for a server admin's approval when NEW_INSTANCE_SUSPENDED is on", async () => {
+  dbQuery("REPLACE INTO config (config_key, config_value) VALUES ('NEW_INSTANCE_SUSPENDED', 'Suspended'), ('NEW_INSTANCE_SUSPENDED_REASON', 'until e2e has approved it.')");
+  const name = `E2E approval business ${Date.now()}`;
+  try {
+    expect(succeeded(await admin.api("/api/instances/new.php", { instances_name: name, role: "e2e" }))).toBe(true);
+    const [created] = dbQuery<{ instances_id: number; instances_suspended: number; instances_suspendedReason: string }>("SELECT instances_id, instances_suspended, instances_suspendedReason FROM instances WHERE instances_name = ?", [name]);
+    expect(created).toMatchObject({ instances_suspended: 1, instances_suspendedReason: "until e2e has approved it." });
+    expect(succeeded(await admin.api("/api/instances/editInstanceServerAdmin.php", { formData: formData({ instances_id: created.instances_id, instances_suspended: 0 }) }))).toBe(true);
+    expect(dbQuery("SELECT instances_suspended FROM instances WHERE instances_id = ?", [created.instances_id])).toEqual([{ instances_suspended: 0 }]);
+  } finally {
+    dbQuery("DELETE FROM config WHERE config_key IN ('NEW_INSTANCE_SUSPENDED', 'NEW_INSTANCE_SUSPENDED_REASON')");
+    dbQuery("UPDATE userInstances SET userInstances_deleted = 1 WHERE instancePositions_id IN (SELECT instancePositions_id FROM instancePositions WHERE instances_id IN (SELECT instances_id FROM instances WHERE instances_name = ?))", [name]);
+    dbQuery("UPDATE instances SET instances_deleted = 1 WHERE instances_name = ?", [name]);
+  }
+});
+
 test("a business can only be made with a real currency", async () => {
   const name = `E2E currency business ${Date.now()}`;
   const bad = await admin.api("/api/instances/new.php", { instances_name: `${name} bad`, role: "e2e", instances_config_currency: "NOTACURRENCY" });

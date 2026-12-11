@@ -112,7 +112,7 @@ const pageCases: PageCase[] = [
   { file: "index.php", url: () => `/`, shows: (t) => `${t.marker} Ltd` },
   // Business settings: the sidebar lists the business's projects, so every page shows its marker
   ...[
-    "instances/billing.php", "instances/calendar.php", "instances/calendarSettings.php", "instances/configuration/barcodes.php",
+    "instances/calendar.php", "instances/calendarSettings.php", "instances/configuration/barcodes.php",
     "instances/configuration/invoices.php", "instances/configuration/logo.php", "instances/join.php", "instances/navigation.php",
     "instances/new.php", "instances/public.php", "instances/stats.php", "instances/trustedDomains.php",
   ].map((file) => ({ file, url: () => `/${file}`, shows: (t: Tenant) => `${t.marker} Ltd` })),

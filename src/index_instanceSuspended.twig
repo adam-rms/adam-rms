@@ -1,0 +1,50 @@
+{% extends "assets/template.twig" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-md-12 col-sm-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    {{ USERDATA.instance.instances_name }} is suspended
+                </h3>
+            </div>
+            <div class="card-body">
+                <p>The business {{ USERDATA.instance.instances_name }} has been suspended on {{ CONFIG.PROJECT_NAME }}, {{ USERDATA.instance.instances_suspendedReason }}</p>
+                {% if "INSTANCES:EDIT"|serverPermissions %}
+                    <a href="{{CONFIG.ROOTURL}}/server/instances.php" class="btn btn-success">Edit Server Configuration to un-suspend business</a>
+                {% endif %}
+                {% if CONFIG.LINKS_SUPPORTURL|length > 0 %}
+                    <a href="{{CONFIG.LINKS_SUPPORTURL}}" class="btn btn-default" target="_blank">Contact support</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row justify-content-center">
+    {% if USERDATA.instances|length > 1 %}
+    <div class="col-lg-4 offset-lg-2  col-md-6 col-sm-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Login to another business
+                </h3>
+            </div>
+            <div class="card-body">
+                    {% for instance in USERDATA.instances %}
+                        {% if USERDATA.instance.instances_id != instance.instances_id %}
+                        <a href="{{ CONFIG.ROOTURL }}?i={{instance.instances_id}}" class="dropdown-item changeInstanceActionButton" data-newinstance="{{instance.instances_id}}">
+                            {{instance.instances_name}}
+                            <p class="text-sm text-muted">{{ instance.userInstances_label }}</p>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    <div class="col-lg-4 col-md-6 col-sm-12">
+        {% include 'assets/templates/joinInstance.twig' %}
+    </div>
+</div>
+{% endblock %}

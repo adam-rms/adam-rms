@@ -64,7 +64,7 @@ if ($CONFIG['LINKS_TERMSOFSERVICEURL'] and ($PAGEDATA['USERDATA']['users_termsAc
 } elseif ($AUTH->data['instance']) {
     if ($AUTH->data['instance']['instances_suspended'] == 1 and !str_ends_with(getcwd(), "server")) {
         $PAGEDATA['pageConfig'] = ["TITLE" => "Business Suspended", "BREADCRUMB" => false, "NOMENU" => true];
-        die($TWIG->render('index_instanceBillingIssue.twig', $PAGEDATA));
+        die($TWIG->render('index_instanceSuspended.twig', $PAGEDATA));
     }
     //get all projects
     $DBLIB->where("projects.instances_id", $AUTH->data['instance']['instances_id']);

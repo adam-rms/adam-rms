@@ -11,7 +11,8 @@ if (strlen($array['instances_id']) < 1) finish(false, ["code" => "PARAM-ERROR", 
 
 $DBLIB->where("instances_deleted", 0);
 $DBLIB->where("instances_id", $array['instances_id']);
-$category = $DBLIB->update("instances", $array);
+//Only the fields the server's businesses page edits, so a form saved from before an upgrade can't name a column that has since gone
+$category = $DBLIB->update("instances", array_intersect_key($array, array_flip(["instances_name", "instances_serverNotes", "instances_suspended", "instances_suspendedReason", "instances_storageLimit", "instances_storageEnabled"])));
 if (!$category) finish(false);
 
 $bCMS->auditLog("EDIT", "instances", json_encode($array), $AUTH->data['users_userid']);
@@ -20,7 +21,7 @@ finish(true);
 /** @OA\Post(
  *     path="/instances/editInstanceServerAdmin.php", 
  *     summary="Edit Instance Server Config", 
- *     description="Edit an instance as a server administrator. This is typically used for the instance plan, but you can pass any valid parameter from the database of the instance.", 
+ *     description="Edit an instance as a server administrator. Sets the name, the server notes, whether the instance is suspended (and why), its storage limit and whether it can store files.", 
  *     operationId="editInstanceServerAdmin", 
  *     tags={"instances"}, 
  *     @OA\Response(
@@ -76,9 +77,34 @@ finish(true);
  *                 description="The ID of the instance",
  *             ),
  *             @OA\Property(
- *                 property="instances_planName", 
+ *                 property="instances_name", 
  *                 type="string", 
- *                 description="The instance plan name",
+ *                 description="The instance name",
+ *             ),
+ *             @OA\Property(
+ *                 property="instances_serverNotes", 
+ *                 type="string", 
+ *                 description="Notes only server administrators can see",
+ *             ),
+ *             @OA\Property(
+ *                 property="instances_suspended", 
+ *                 type="integer", 
+ *                 description="1 to suspend the instance, 0 to enable it",
+ *             ),
+ *             @OA\Property(
+ *                 property="instances_suspendedReason", 
+ *                 type="string", 
+ *                 description="The reason shown to the instance's users whilst it is suspended",
+ *             ),
+ *             @OA\Property(
+ *                 property="instances_storageLimit", 
+ *                 type="integer", 
+ *                 description="The storage limit in bytes, 0 is unlimited",
+ *             ),
+ *             @OA\Property(
+ *                 property="instances_storageEnabled", 
+ *                 type="integer", 
+ *                 description="1 if the instance can store files, 0 if not",
  *             ),
  *         ),
  *     ), 
