@@ -6209,7 +6209,7 @@ paths:
       tags:
         - recruitment
       summary: 'Accept Vacant Role Application'
-      description: "Accept a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:VIEW:VIEW_AND_APPLY_FOR_CREW_ROLES\n"
+      description: "Accept a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:EDIT:CREW_RECRUITMENT\n"
       operationId: acceptVacantRoleApplication
       parameters:
         -
@@ -6348,7 +6348,7 @@ paths:
       tags:
         - recruitment
       summary: 'Reject Vacant Role Application'
-      description: "Reject a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:VIEW:VIEW_AND_APPLY_FOR_CREW_ROLES\n"
+      description: "Reject a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:EDIT:CREW_RECRUITMENT\n"
       operationId: rejectVacantRoleApplication
       parameters:
         -
