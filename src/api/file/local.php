@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../apiHead.php';
+session_write_close(); //Nothing here reads or changes the session, so let go of its lock now - otherwise the browser's other requests (the rest of a page's images, its API calls) wait until this file has finished being sent
 /*
  * Serves a file kept by the Local storage driver (see FileStorage).
  *

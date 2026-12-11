@@ -11,6 +11,7 @@ class Config
   public array $CONFIG_STRUCTURE;
   public array $CONFIG_MISSING_VALUES;
   protected array $DBCACHE;
+  protected array $GETCACHE = []; // Values get() has already worked out during this request that aren't in DBCACHE (those not in the database, which come from the environment or a default)
   public function __construct()
   {
     global $DBLIB, $configStructureArray;
@@ -25,6 +26,7 @@ class Config
      * Download all the config values that are not special requests, and cache them to improve performance by consolidating to one query
      */
     $this->DBCACHE = [];
+    $this->GETCACHE = [];
     $downloadNow = [];
     foreach ($this->CONFIG_STRUCTURE as $key => $value) {
       if ($value['specialRequest'] === false) {
@@ -65,6 +67,7 @@ class Config
   public function get($key)
   {
     if (isset($this->DBCACHE[$key])) return $this->DBCACHE[$key];
+    if (array_key_exists($key, $this->GETCACHE)) return $this->GETCACHE[$key];
     if (!isset($this->CONFIG_STRUCTURE[$key])) throw new Exception("Unknown config key presented");
     
     $this->DBLIB->where("config_key", $key);
@@ -75,6 +78,7 @@ class Config
       } catch (ConfigValueNotSet) {
         $value = false;
       }
+      $this->GETCACHE[$key] = $value;
       return $value;
     } else {
       $this->DBCACHE[$key] = $value;
