@@ -288,7 +288,7 @@ class bCMS
 
 
     // File visibility is based on their type (stored as s3files_meta_type).
-    // @see https://adam-rms.com/docs/v1/contributor/files for full file types 
+    // @see https://open-source.adam-rms.com/docs/v1/contributor/files for full file types 
     // This list is also used to populate the files deletion suggestor
     // A file that requiresInstance is one that requires the user to have the same instance as the file to view that file
     // A file that is secure requires an authenticated user to view it.

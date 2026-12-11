@@ -121,14 +121,17 @@ Settings that control user signup and authentication security.
 | User Signup | `AUTH_SIGNUP_ENABLED` | Select | `Enabled` | Yes | Whether new users can create an account. Disabling this means new users cannot sign up themselves. Options: `Enabled`, `Disabled`. |
 | JWT Key | `AUTH_JWTKey` | Secret | Auto-generated (64 characters) | Yes | The key used for signing JWTs. Must be exactly 64 uppercase alphanumeric characters. If you are setting up AdamRMS for the first time, the generated default value will be fine. |
 | Next password hashing algorithm | `AUTH_NEXTHASH` | Select | `sha256` | No | The hashing algorithm to use for new passwords. Options: `sha256`, `sha512`. Changing this will not require users to change their passwords; the new algorithm is applied the next time a user changes their password. |
-| Content Security Policy | `CSP_ENABLED` | Select | `Disabled` | No | Whether to send a `Content-Security-Policy` header with every page response. Enabling this improves security but may block uploads to storage providers whose endpoints are not in the built-in allowlist (e.g. custom Backblaze B2 or MinIO endpoints). Disable if you experience network errors when uploading files. Options: `Enabled`, `Disabled`. |
+| Content Security Policy | `CSP_ENABLED` | Select | `Disabled` | No | Whether to send a `Content-Security-Policy` header with every page response. Enabling this improves security. Your file storage endpoints are allowed automatically; anything else your pages load from another site must be listed in the extra sources setting. Options: `Enabled`, `Disabled`. |
+| Content Security Policy extra sources | `CSP_EXTRA_SOURCES` | Text | -- | No | Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces. For example: `https://analytics.example.com https://*.example.org`. Max 2000 characters. |
 
 :::note
 **Changing the JWT Key will invalidate all existing user sessions.** Users will need to log in again. Only change this if you have a specific reason to do so, such as a suspected security compromise.
 :::
 
 :::tip
-If you are using a custom S3-compatible storage provider such as Backblaze B2 or MinIO and are seeing network errors when uploading files, ensure **Content Security Policy** is set to `Disabled` (the default).
+When the Content Security Policy is enabled, browsers may only load from this installation, the CDNs AdamRMS itself uses (`cdnjs.cloudflare.com`, Google Fonts), YouTube (for training modules) and your file storage. The storage addresses are worked out from the **File Storage** settings (the browser endpoint, with and without the bucket name in front, the CDN endpoint if enabled and the Cloudflare image transform domain), so MinIO, Backblaze B2, Cloudflare R2 and other S3-compatible providers work without extra setup.
+
+If you add something that loads from another site, such as a tracker in **Analytics Tracking Links**, list that site in **Content Security Policy extra sources**. Each entry is a host, optionally with a scheme, a leading `*.` and a port; paths aren't accepted.
 :::
 
 | Setting | Validation | Env Fallback |
@@ -137,6 +140,7 @@ If you are using a custom S3-compatible storage provider such as Backblaze B2 or
 | JWT Key | Exactly 64 characters, uppercase letters and digits only (`A-Z`, `0-9`) | `CONFIG_AUTH_JWTKey` |
 | Next password hashing algorithm | Must be `sha256` or `sha512` | -- |
 | Content Security Policy | Must be `Enabled` or `Disabled` | `CONFIG_CSP_ENABLED` |
+| Content Security Policy extra sources | Each entry must be a site address such as `https://example.com` or `https://*.example.com` | `CONFIG_CSP_EXTRA_SOURCES` |
 
 ---
 
