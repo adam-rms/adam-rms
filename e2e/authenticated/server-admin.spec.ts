@@ -197,7 +197,7 @@ test("a server admin suspends a business and enables it again", async ({ asA, te
 
 test("api/instances/editInstanceServerAdmin.php only changes the fields the businesses page edits", async ({ tenants: { a } }) => {
   // A form left open across the upgrade that dropped the plan columns still posts them
-  const posted = { instances_id: a.instanceId, instances_serverNotes: "e2e note", instances_planName: "Pro", instances_userLimit: 5, instances_deleted: 1 };
+  const posted = { instances_id: a.instanceId, instances_serverNotes: "e2e note", instances_planName: "Pro", instances_billingUser: 1, instances_deleted: 1 };
   try {
     expect(succeeded(await admin.api("/api/instances/editInstanceServerAdmin.php", { formData: formData(posted) }))).toBe(true);
     expect(dbQuery("SELECT instances_serverNotes, instances_deleted FROM instances WHERE instances_id = ?", [a.instanceId])).toEqual([{ instances_serverNotes: "e2e note", instances_deleted: 0 }]);

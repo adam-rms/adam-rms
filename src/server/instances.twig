@@ -104,10 +104,12 @@
                                     {% endif %}
                                     </td>
                                     <td>
-                                        {{ instance.USERS }}
+                                        {{ instance.USERS }}{% if instance.instances_userLimit > 0 %} / {{ instance.instances_userLimit }}{% endif %}
+
                                     </td>
                                     <td>
-                                        {{ instance.assets.COUNT|number_format(0) }}
+                                        {{ instance.assets.COUNT|number_format(0) }}{% if instance.instances_assetLimit > 0 %} / {{ instance.instances_assetLimit }}{% endif %}
+
                                     </td>
                                     <td>
                                        {{ instance.assets.VALUE|money(instance['instances_config_currency']) }}
@@ -116,7 +118,8 @@
                                         {{ instance.assets.MASS|mass }}
                                     </td>
                                     <td>
-                                        {{ instance.PROJECTS > 0 ? instance.PROJECTS|number_format(0) : "" }}
+                                        {{ instance.PROJECTS > 0 ? instance.PROJECTS|number_format(0) : "" }}{% if instance.instances_projectLimit > 0 %} / {{ instance.instances_projectLimit }}{% endif %}
+
                                     </td>
                                     {% for table in ['cmsPages','maintenanceJobs','locations','clients','modules', 'projectsTypes'] %}
                                     <td>
@@ -219,6 +222,24 @@
                                                                 <option value="1" {% if instance.instances_storageEnabled == 1 %}selected{% endif %}>Enabled</option>
                                                                 <option value="0" {% if instance.instances_storageEnabled == 0 %}selected{% endif %}>Disabled</option>
                                                             </select>
+                                                        </div>
+                                                        <div class="input-group" style="margin-bottom: 5px;">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text">User limit (0 is unlimited)</span>
+                                                            </div>
+                                                            <input required type="number" min="0" step="1" class="form-control" name="instances_userLimit" value="{{ instance.instances_userLimit }}">
+                                                        </div>
+                                                        <div class="input-group" style="margin-bottom: 5px;">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text">Asset limit (0 is unlimited)</span>
+                                                            </div>
+                                                            <input required type="number" min="0" step="1" class="form-control" name="instances_assetLimit" value="{{ instance.instances_assetLimit }}">
+                                                        </div>
+                                                        <div class="input-group" style="margin-bottom: 5px;">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text">Project limit (0 is unlimited)</span>
+                                                            </div>
+                                                            <input required type="number" min="0" step="1" class="form-control" name="instances_projectLimit" value="{{ instance.instances_projectLimit }}">
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer justify-content-between">
