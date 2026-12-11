@@ -38,7 +38,7 @@ function sendEmail($user, $instanceID, $subject, $html = false, $template = fals
             require_once __DIR__ . '/../../../common/libs/Email/CloudflareHandler.php';
             return CloudflareEmailHandler::sendEmail($user, $subject, $outputHTML);
         default:
-            trigger_error("Unknown email provider set", E_USER_ERROR);
+            error_log("AdamRMS - Email not sent: unknown email provider set");
             return false;
     }
 }
