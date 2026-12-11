@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, GitHub Copilot, etc.) working in
 
 ## Project Overview
 
-AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It provides comprehensive asset management, project tracking, client management, and billing capabilities for rental businesses in the entertainment industry.
+AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It provides comprehensive asset management, project tracking, client management, and invoicing capabilities for rental businesses in the entertainment industry.
 
 ## Branches: Open Source and Hosted
 
@@ -23,7 +23,7 @@ Changes should be:
 - **Tested.** Every bug fix should come with an e2e test that fails before the fix and passes after it, and every new feature with tests for what it does (see Testing below).
 - **One issue or one module per PR**, so each change is easy to review.
 
-Take extra care with, and call out in the PR description, any change that touches authentication, billing/Stripe, instance scoping (multi-tenancy) or database migrations.
+Take extra care with, and call out in the PR description, any change that touches authentication, instance scoping (multi-tenancy) or database migrations.
 
 ## Technology Stack
 
@@ -50,7 +50,7 @@ Take extra care with, and call out in the PR description, any change that touche
 - **Email**: `sendgrid/sendgrid`, `mailgun/mailgun-php`, `phpmailer/phpmailer`, `wildbit/postmark-php`
 - **Cloud Services**: `aws/aws-sdk-php` for S3 file storage
 - **PDF/Excel**: `phpoffice/phpspreadsheet` for exports
-- **Error Tracking**: `sentry/sdk` for production error monitoring
+- **Error Tracking**: `sentry/sdk`, used only if the administrator configures a DSN
 - **Database Migrations**: `robmorgan/phinx`
 
 ### Website & Documentation
@@ -289,7 +289,7 @@ $formatted = apiMoney($amount); // Returns formatted currency string
 ### Error Handling
 
 - **Development**: `DEV_MODE=true` shows detailed errors
-- **Production**: Errors are logged to Sentry, minimal details exposed to users
+- **Production**: Minimal details are exposed to users; errors are sent to Sentry only if the administrator has configured a DSN
 - **API Errors**: Always return structured error responses via `finish()`
 
 ### Headers
@@ -356,6 +356,7 @@ final class AddFeatureColumn extends AbstractMigration
 - **Environment variables**: `DB_HOSTNAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, `DB_PORT`, `DEV_MODE`
 - **Database config**: Runtime config stored in `config` table (`config_key`/`config_value`), loaded via `Config` class in `src/common/libs/Config/Config.php`
 - Config structure defined in `src/common/libs/Config/configStructureArray.php`
+- **Content-Security-Policy**: built in `src/common/head.php` and sent only when `CSP_ENABLED` is `Enabled`. File storage hosts are taken from the S3 config, and administrators add others with `CSP_EXTRA_SOURCES`. If a page starts loading from a new outside host, add it there; never allow a host only a hosted service would use
 
 ## Testing & Quality
 

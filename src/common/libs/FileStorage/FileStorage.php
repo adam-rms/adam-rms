@@ -11,7 +11,7 @@
  * A file's key is "{s3files_path}/{s3files_filename}.{s3files_extension}" with either driver, so a bucket and a
  * local folder are laid out the same way, and a bucket's contents can be copied into the folder as they are.
  *
- * @see https://adam-rms.com/docs/v1/hosting/s3-storage
+ * @see https://open-source.adam-rms.com/docs/v1/hosting/s3-storage
  */
 abstract class FileStorage
 {
