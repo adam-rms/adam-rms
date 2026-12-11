@@ -1,0 +1,37 @@
+name: Composer Audit
+
+# Checks the PHP dependencies in composer.lock against the published security advisories
+
+on:
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, as advisories are published for packages that haven't changed here
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Composer Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+          coverage: none
+
+      # Reads composer.lock, so nothing needs to be installed. Abandoned packages are listed, but only a known
+      # vulnerability fails the check
+      - name: Check dependencies for known vulnerabilities
+        run: composer audit --locked --abandoned=report --no-interaction
