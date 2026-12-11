@@ -5,15 +5,16 @@ declare(strict_types=1);
 use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
-final class RemoveBillingAndPlanLimits extends AbstractMigration
+final class RemoveStripeBilling extends AbstractMigration
 {
     /**
-     * Stripe billing and the paid plans went with the hosted service, so the columns that held a business's plan,
-     * its billing contact and its plan's user, asset and project limits are dropped, along with the Stripe keys in
-     * the config table (secrets nothing reads any more).
+     * Stripe billing and the paid plans went with the hosted service, so the columns that held a business's plan
+     * and its billing contact are dropped, along with the Stripe keys in the config table (secrets nothing reads
+     * any more).
      *
-     * Suspension (instances_suspended, instances_suspendedReason) and the storage limit stay: a business that is
-     * suspended now is still suspended afterwards, until a server administrator enables it.
+     * Suspension (instances_suspended, instances_suspendedReason) and the storage, user, asset and project limits
+     * stay, with the values they have, as things a server administrator sets: a business that is suspended now is
+     * still suspended afterwards, until a server administrator enables it.
      *
      * Each step checks what is there first, so this also runs on a database that has drifted.
      */
@@ -23,9 +24,6 @@ final class RemoveBillingAndPlanLimits extends AbstractMigration
         'instances_billingUser',
         'instances_planName',
         'instances_suspendedReasonType',
-        'instances_userLimit',
-        'instances_assetLimit',
-        'instances_projectLimit',
     ];
 
     public function up(): void
@@ -52,9 +50,6 @@ final class RemoveBillingAndPlanLimits extends AbstractMigration
     {
         $this->table('instances')
             ->addColumn('instances_planName', 'string', ['null' => true, 'limit' => 500, 'default' => null, 'after' => 'instances_deleted'])
-            ->addColumn('instances_projectLimit', 'integer', ['null' => false, 'default' => '0', 'limit' => MysqlAdapter::INT_REGULAR, 'comment' => '0 is unlimited', 'after' => 'instances_storageLimit'])
-            ->addColumn('instances_assetLimit', 'integer', ['null' => false, 'default' => '0', 'limit' => MysqlAdapter::INT_REGULAR, 'comment' => '0 is unlimited', 'after' => 'instances_projectLimit'])
-            ->addColumn('instances_userLimit', 'integer', ['null' => false, 'default' => '0', 'limit' => MysqlAdapter::INT_REGULAR, 'comment' => '0 is unlimited', 'after' => 'instances_assetLimit'])
             ->addColumn('instances_billingUser', 'integer', ['null' => true, 'default' => null, 'limit' => MysqlAdapter::INT_REGULAR])
             ->addColumn('instances_planStripeCustomerId', 'string', ['null' => true, 'limit' => 200, 'default' => null])
             ->addColumn('instances_hadTrial', 'boolean', ['null' => false, 'limit' => MysqlAdapter::INT_TINY, 'default' => 0, 'comment' => 'Whether this instance has ever had a free trial. Used to limit trials to one per instance.', 'after' => 'instances_planStripeCustomerId'])
