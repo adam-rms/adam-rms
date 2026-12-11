@@ -16,8 +16,8 @@ servers:
     description: 'Your AdamRMS installation'
     variables:
       host:
-        description: 'The address of your AdamRMS installation (its root URL, without https://)'
         default: your-installation.example
+        description: 'The address of your AdamRMS installation (its root URL, without https://)'
 paths:
   /account/acceptTOS.php:
     get:
@@ -3224,7 +3224,7 @@ paths:
       tags:
         - instances
       summary: 'Edit Instance Server Config'
-      description: 'Edit an instance as a server administrator. This is typically used for the instance plan, but you can pass any valid parameter from the database of the instance.'
+      description: 'Edit an instance as a server administrator. Sets the name, the server notes, whether the instance is suspended (and why), its storage limit, whether it can store files, and its limits on users, assets and projects.'
       operationId: editInstanceServerAdmin
       parameters:
         -
@@ -3237,9 +3237,33 @@ paths:
               instances_id:
                 description: 'The ID of the instance'
                 type: integer
-              instances_planName:
-                description: 'The instance plan name'
+              instances_name:
+                description: 'The instance name'
                 type: string
+              instances_serverNotes:
+                description: 'Notes only server administrators can see'
+                type: string
+              instances_suspended:
+                description: '1 to suspend the instance, 0 to enable it'
+                type: integer
+              instances_suspendedReason:
+                description: "The reason shown to the instance's users whilst it is suspended"
+                type: string
+              instances_storageLimit:
+                description: 'The storage limit in bytes, 0 is unlimited'
+                type: integer
+              instances_storageEnabled:
+                description: '1 if the instance can store files, 0 if not'
+                type: integer
+              instances_userLimit:
+                description: 'The most users the instance can have, 0 is unlimited'
+                type: integer
+              instances_assetLimit:
+                description: 'The most assets the instance can have, 0 is unlimited'
+                type: integer
+              instances_projectLimit:
+                description: 'The most projects the instance can have, 0 is unlimited'
+                type: integer
             type: object
       responses:
         '200':
@@ -5348,6 +5372,13 @@ paths:
           required: 'false'
           schema:
             type: number
+        -
+          name: assets_ids
+          in: query
+          description: 'Comma-separated Asset IDs: only these assets, of the ones the other parameters select, are assigned'
+          required: 'false'
+          schema:
+            type: string
       responses:
         '200':
           description: Success
