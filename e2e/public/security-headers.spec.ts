@@ -40,7 +40,8 @@ test.describe("Content-Security-Policy", () => {
   });
 
   test("allows nothing that only the hosted service used", async ({ request }) => {
-    setConfig({ CSP_ENABLED: "Enabled" });
+    // Empty rows, so storage settings in the environment (the devcontainer sets CONFIG_AWS_S3_*) aren't used
+    setConfig({ CSP_ENABLED: "Enabled", AWS_S3_BUCKET: "", CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN: "" });
     const { header, directives } = await policy(request);
     for (const host of ["adam-rms.com", "stripe.com", "cloudflareinsights.com", "sentry.io", "clarity.ms", "amazonaws.com", "r2.cloudflarestorage.com"]) expect(header).not.toContain(host);
     expect(directives["default-src"]).toEqual(["'none'"]);

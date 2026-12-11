@@ -52,6 +52,12 @@ test("a server admin sees and sets each limit on the businesses page; a business
     expect(refused.json, value).toMatchObject({ result: false, error: { code: "PARAM-ERROR" } });
   }
   expect(limits().instances_userLimit).toBe(41);
+  // Too large for the column, and nothing to change: both are answered, not left to fail in the database
+  for (const fields of [{ instances_userLimit: "3000000000" }, {}, { instances_planName: "Pro" }]) {
+    const refused = await admin.api("/api/instances/editInstanceServerAdmin.php", { formData: formData({ instances_id: a.instanceId, ...fields }) });
+    expect(refused.json, JSON.stringify(fields)).toMatchObject({ result: false, error: { code: "PARAM-ERROR" } });
+  }
+  expect(limits().instances_userLimit).toBe(41);
 });
 
 test("a business at its user limit can't add or be joined by more users", async ({ asA, playwright, tenants: { a, b } }) => {
@@ -82,6 +88,14 @@ test("a business at its user limit can't add or be joined by more users", async 
     expect(added.json, "the second of two is refused").toMatchObject({ result: false, error: { message: reached("user", full + 1) } });
     expect(isMember()).toBe(true);
     expect(used.user(a)).toBe(full + 1);
+
+    // Un-archiving a member counts against the limit too
+    const [{ userInstances_id: membership }] = dbQuery<{ userInstances_id: number }>("SELECT userInstances_id FROM userInstances WHERE users_userid = ? AND instancePositions_id = ? AND userInstances_deleted = 0", [joiner.id, a.positions.limited]);
+    dbQuery("UPDATE userInstances SET userInstances_archived = '2020-01-01 00:00:00' WHERE userInstances_id = ?", [membership]);
+    await setLimit(a, "user", full);
+    expect((await asA.api("/api/instances/archiveUser.php", { userid: joiner.id })).json).toMatchObject({ result: false, error: { code: "USER-LIMIT-REACHED" } });
+    expect(used.user(a)).toBe(full);
+    dbQuery("UPDATE userInstances SET userInstances_archived = NULL WHERE userInstances_id = ?", [membership]);
 
     // 0 is unlimited
     dbQuery("UPDATE userInstances SET userInstances_deleted = 1 WHERE users_userid = ? AND instancePositions_id = ?", [joiner.id, a.positions.limited]);

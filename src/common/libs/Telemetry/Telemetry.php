@@ -13,6 +13,7 @@ class Telemetry
             if ($this->sentRecently()) return;
             $this->sendTelemetry();
         } catch (Throwable $e) {
+            if (isset($GLOBALS['bCMS'])) $GLOBALS['bCMS']->resetDatabaseQuery(); // Or the login's next query would carry the failed query's conditions
             trigger_error($e->getMessage(), E_USER_WARNING);
         }
     }

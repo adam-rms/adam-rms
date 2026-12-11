@@ -122,7 +122,7 @@ Settings that control user signup and authentication security.
 | JWT Key | `AUTH_JWTKey` | Secret | Auto-generated (64 characters) | Yes | The key used for signing JWTs. Must be exactly 64 uppercase alphanumeric characters. If you are setting up AdamRMS for the first time, the generated default value will be fine. |
 | Next password hashing algorithm | `AUTH_NEXTHASH` | Select | `sha256` | No | The hashing algorithm to use for new passwords. Options: `sha256`, `sha512`. Changing this will not require users to change their passwords; the new algorithm is applied the next time a user changes their password. |
 | Content Security Policy | `CSP_ENABLED` | Select | `Disabled` | No | Whether to send a `Content-Security-Policy` header with every page response. Enabling this improves security. Your file storage endpoints are allowed automatically; anything else your pages load from another site must be listed in the extra sources setting. Options: `Enabled`, `Disabled`. |
-| Content Security Policy extra sources | `CSP_EXTRA_SOURCES` | Text | -- | No | Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces. For example: `https://analytics.example.com https://*.example.org`. Max 2000 characters. |
+| Content Security Policy extra sources | `CSP_EXTRA_SOURCES` | Text | -- | No | Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces. For example: `https://analytics.example.com https://*.example.org`. Max 400 characters. |
 
 :::note
 **Changing the JWT Key will invalidate all existing user sessions.** Users will need to log in again. Only change this if you have a specific reason to do so, such as a suspected security compromise.
@@ -192,7 +192,7 @@ Settings to customise the appearance and branding of your AdamRMS installation.
 | Support URL | `LINKS_SUPPORTURL` | URL | `https://open-source.adam-rms.com/support/` | No | The URL for links to the support page. |
 | Terms of service URL | `LINKS_TERMSOFSERVICEURL` | URL | -- | No | The URL to the terms of service page, linked from the login page. If not set, the link will not be shown. |
 | Analytics Tracking Links | `FOOTER_ANALYTICS` | Text | -- | No | Code to insert into the footer of all pages, such as a Google Analytics tracking snippet. |
-| Days to keep page view history | `ANALYTICS_RETENTION_DAYS` | Number | `90` | No | Every page view and API call is recorded for the server analytics pages. Records older than this many days are deleted automatically, a few thousand at a time. Set to `0` to keep them forever. |
+| Days to keep page view history | `ANALYTICS_RETENTION_DAYS` | Number | `90` | No | Every page view and API call is recorded for the server analytics pages. Records older than this many days are deleted automatically, a few thousand at a time. Set to `0` to keep them forever. An installation that already had older history when it was upgraded keeps everything (`0`) until you set this. |
 
 | Setting | Env Fallback |
 |---------|--------------|

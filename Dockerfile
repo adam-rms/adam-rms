@@ -83,7 +83,7 @@ USER www-data
 # Healthy once Apache and PHP answer and the database can be reached. Before first-run setup is finished the setup
 # form is served instead of "OK", which still counts as healthy. A failed database connection is answered with a
 # 200 (src/common/head.php), so its message is checked for too.
-HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=600s --retries=3 \
     CMD ["php", "-r", "$r = @file_get_contents('http://127.0.0.1/api/onlineCheck.php'); exit($r !== false && !str_starts_with($r, 'Could not connect to database') ? 0 : 1);"]
 
 SHELL ["sh"]

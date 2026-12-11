@@ -419,9 +419,9 @@ $configStructureArray = [
       },
       "name" => "Content Security Policy extra sources",
       "group" => "Security & Login",
-      "description" => "Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces. For example: https://analytics.example.com https://*.example.org",
+      "description" => "Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces (400 characters at most). For example: https://analytics.example.com https://*.example.org",
       "required" => false,
-      "maxlength" => 2000,
+      "maxlength" => 400, // Each source goes into six directives of the header, and proxies limit how large a response's headers can be (nginx: 4k or 8k by default)
       "minlength" => 0,
       "options" => [],
       "verifyMatch" => function ($value, $options) {

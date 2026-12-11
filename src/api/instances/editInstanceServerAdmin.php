@@ -8,17 +8,19 @@ foreach ($_POST['formData'] as $item) {
     $array[$item['name']] = $item['value'];
 }
 if (strlen($array['instances_id']) < 1) finish(false, ["code" => "PARAM-ERROR", "message" => "No data for action"]);
+//Only the fields the server's businesses page edits, so a form saved from before an upgrade can't name a column that has since gone
+$update = array_intersect_key($array, array_flip(["instances_name", "instances_serverNotes", "instances_suspended", "instances_suspendedReason", "instances_storageLimit", "instances_storageEnabled", "instances_userLimit", "instances_assetLimit", "instances_projectLimit"]));
+if (count($update) < 1) finish(false, ["code" => "PARAM-ERROR", "message" => "No data for action"]);
 foreach (["instances_userLimit", "instances_assetLimit", "instances_projectLimit"] as $limit) {
-    if (isset($array[$limit]) and !ctype_digit((string) $array[$limit])) finish(false, ["code" => "PARAM-ERROR", "message" => "Limits must be whole numbers, 0 is unlimited"]);
+    if (isset($update[$limit]) and (!ctype_digit((string) $update[$limit]) or strlen((string) $update[$limit]) > 10 or $update[$limit] > 2147483647)) finish(false, ["code" => "PARAM-ERROR", "message" => "Limits must be whole numbers, 0 is unlimited"]);
 }
 
 $DBLIB->where("instances_deleted", 0);
 $DBLIB->where("instances_id", $array['instances_id']);
-//Only the fields the server's businesses page edits, so a form saved from before an upgrade can't name a column that has since gone
-$category = $DBLIB->update("instances", array_intersect_key($array, array_flip(["instances_name", "instances_serverNotes", "instances_suspended", "instances_suspendedReason", "instances_storageLimit", "instances_storageEnabled", "instances_userLimit", "instances_assetLimit", "instances_projectLimit"])));
+$category = $DBLIB->update("instances", $update);
 if (!$category) finish(false);
 
-$bCMS->auditLog("EDIT", "instances", json_encode($array), $AUTH->data['users_userid']);
+$bCMS->auditLog("EDIT", "instances", json_encode(["instances_id" => $array['instances_id']] + $update), $AUTH->data['users_userid']);
 finish(true);
 
 /** @OA\Post(

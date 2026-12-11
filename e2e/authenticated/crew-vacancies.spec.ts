@@ -100,3 +100,18 @@ test("removing a recruited crew member gives the place back even after their rol
   expect(slotsFilled(vacancy.id)).toBe(0);
   expect(application(vacancy.id).status).toBe(2);
 });
+
+test("an application can only be decided once, so accepting it again doesn't fill a second place", async ({ asA, tenants: { a } }) => {
+  const vacancy = await newVacancy(asA, a, false);
+  expect((await apply(asA, a, vacancy.id)).json).toMatchObject({ result: true });
+  const accept = () => asA.api("/api/projects/crew/crewRoles/accept.php", { instances_id: a.instanceId, projectsVacantRolesApplications_id: application(vacancy.id).id });
+  expect((await accept()).json).toMatchObject({ result: true });
+  expect((await accept()).json).toMatchObject({ result: false });
+  expect(slotsFilled(vacancy.id)).toBe(1);
+  expect(crewOn(vacancy.project)).toHaveLength(1);
+
+  // Nor can it be rejected now, which would leave the crew member in place with no way to give the place back
+  const rejected = await asA.api("/api/projects/crew/crewRoles/reject.php", { instances_id: a.instanceId, projectsVacantRolesApplications_id: application(vacancy.id).id, message: "e2e" });
+  expect(rejected.json).toMatchObject({ result: false });
+  expect(application(vacancy.id).status).toBe(1);
+});

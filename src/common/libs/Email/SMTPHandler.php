@@ -27,6 +27,9 @@ class SMTPEmailHandler extends EmailHandler
 
       //Server settings
       $mail->isSMTP();
+      // PHPMailer waits up to 5 minutes for a server that doesn't answer, for each email, holding up the page that is sending
+      $mail->Timeout = 15;
+      $mail->getSMTPInstance()->Timelimit = 15;
       $mail->Host = $CONFIGCLASS->get('EMAILS_SMTP_SERVER');
       $mail->Port = $CONFIGCLASS->get('EMAILS_SMTP_PORT');
       if ($CONFIGCLASS->get('EMAILS_SMTP_USERNAME') && $CONFIGCLASS->get('EMAILS_SMTP_PASSWORD')) {

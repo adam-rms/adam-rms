@@ -41,8 +41,9 @@ foreach ($ids as $id) {
         $DBLIB->where("assetsBarcodes.assets_id", $asset['assets_id']);
         $DBLIB->where("assetsBarcodes.assetsBarcodes_value", $asset['assets_tag']);
         $asset['barcode'] = $DBLIB->getone("assetsBarcodes");
-        if (!$asset['barcode'] and checkDuplicate($asset['assets_tag'], $barcodeType)) {
-            //The tag can't be used as a barcode because something else already has it, so reuse the asset's newest barcode
+        $tagUnusable = ($asset['assets_tag'] === null or $asset['assets_tag'] === '');
+        if (!$asset['barcode'] and ($tagUnusable or checkDuplicate($asset['assets_tag'], $barcodeType))) {
+            //The tag can't be used as a barcode because the asset has none or something else already has it, so reuse the asset's newest barcode
             $DBLIB->orderBy("assetsBarcodes.assetsBarcodes_added", "DESC");
             $DBLIB->where("assetsBarcodes.assetsBarcodes_type", $barcodeType);
             $DBLIB->where("assetsBarcodes.assetsBarcodes_deleted", 0);
@@ -51,7 +52,7 @@ foreach ($ids as $id) {
         }
         if (!$asset['barcode']) {
             $assetBarcodeData = [
-                "assetsBarcodes_value" => $asset['assets_tag'],
+                "assetsBarcodes_value" => $tagUnusable ? mt_rand(1000, 999999) : $asset['assets_tag'],
                 "assetsBarcodes_type" => $barcodeType,
                 "assets_id" => $asset['assets_id'],
                 "users_userid" => $AUTH->data['users_userid'],

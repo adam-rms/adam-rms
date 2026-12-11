@@ -451,13 +451,28 @@ class bCMS
       $DBLIB->orderBy("analyticsEvents_id", "ASC");
       $oldest = $DBLIB->getOne("analyticsEvents", ["analyticsEvents_timestamp"]);
       if (!$oldest or $oldest['analyticsEvents_timestamp'] >= $cutoff) return 0;
-      $DBLIB->where("analyticsEvents_timestamp", $cutoff, "<");
+      // Only the oldest $limit events are looked at: the timestamp has no index, so searching by it alone reads (and locks) the whole table whenever fewer than $limit events have expired
+      $firstKept = $DBLIB->rawQuery("SELECT MIN(analyticsEvents_id) AS id FROM (SELECT analyticsEvents_id, analyticsEvents_timestamp FROM analyticsEvents ORDER BY analyticsEvents_id ASC LIMIT " . intval($limit) . ") AS oldest WHERE analyticsEvents_timestamp >= ?", [$cutoff])[0]['id'] ?? null;
+      if ($firstKept !== null) $DBLIB->where("analyticsEvents_id", $firstKept, "<");
+      else $DBLIB->where("analyticsEvents_timestamp", $cutoff, "<"); // Every one of them has expired
       $DBLIB->orderBy("analyticsEvents_id", "ASC");
       $DBLIB->delete("analyticsEvents", intval($limit));
       return max(0, (int) $DBLIB->count);
     } catch (Exception $e) {
+      $this->resetDatabaseQuery();
       return 0; // Housekeeping must never break the request it happens to run in
     }
+  }
+  /**
+   * The database class only clears the conditions of the query it was building once that query has succeeded, so
+   * after catching a failed query call this, or the next query is built with the failed one's conditions and fails too.
+   */
+  function resetDatabaseQuery()
+  {
+    global $DBLIB;
+    (function () {
+      $this->reset();
+    })->call($DBLIB);
   }
   function instanceHasUserCapacity($instanceid)
   {

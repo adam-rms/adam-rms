@@ -224,6 +224,10 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
 			.btn:disabled {
 				opacity: .35;
 			}
+			/* Small, always-disabled buttons are used as status icons (available, assigned, blocked), which have to stay readable */
+			.btn.btn-sm[title]:disabled {
+				opacity: .65;
+			}
 
 			/**
             Styles for Full Calendar when in dark mode

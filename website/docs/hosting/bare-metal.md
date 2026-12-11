@@ -9,7 +9,7 @@ The commands below are for Debian and Ubuntu. Other systems need the same pieces
 
 ## What you need
 
-- **PHP 8.3**, with the `gd`, `mysqli`, `pdo_mysql`, `intl`, `zip`, `mbstring`, `curl` and `opcache` extensions. PHP 8.4 does not work yet - logged-in pages fail with a parse error.
+- **PHP 8.3**, with the `gd`, `mysqli`, `pdo_mysql`, `intl`, `zip`, `mbstring`, `curl` and `opcache` extensions. PHP 8.4 is untested.
 - **MySQL 8** or **MariaDB**
 - **Apache** (with `mod_php` or PHP-FPM) or **nginx** with PHP-FPM
 - [**Composer**](https://getcomposer.org/download/) and `git`
@@ -212,5 +212,7 @@ echo "v1.96.9" | sudo tee src/version/TAG.txt
 sudo sh -c '. /etc/adamrms.env && php8.3 vendor/bin/phinx migrate -e production'
 sudo systemctl restart php8.3-fpm
 ```
+
+The default email provider is now SMTP. Upgrading keeps Sendgrid for an installation that has a Sendgrid API key, but the migration only sees the settings in `/etc/adamrms.env`: if you set `CONFIG_EMAILS_PROVIDER` or `bCMS__SendGridAPIKEY` only in the PHP-FPM pool or with `SetEnv`, add them to that file before migrating, or check **Email provider** in the configuration menu afterwards.
 
 Restarting PHP matters: it clears OPcache, and AdamRMS keeps compiled copies of its page templates in PHP's temporary folder (`/tmp`), which Debian and Ubuntu give PHP-FPM and Apache privately and empty on restart. If your system doesn't do that and pages look out of date after an upgrade, delete the two-character folders of `.php` files AdamRMS has made in `/tmp`.

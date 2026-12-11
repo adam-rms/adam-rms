@@ -361,7 +361,7 @@ final class AddFeatureColumn extends AbstractMigration
 ## Testing & Quality
 
 - **E2E tests**: Playwright (TypeScript) in `e2e/`, run on every PR by `.github/workflows/e2e-tests.yml`. There are no unit tests.
-- **GitHub Actions**: E2E tests (`e2e-tests.yml`), Docker builds (`dockerBuild.yml`), API docs generation (`generateApiDocs.yaml`), and documentation sync (`syncDocsToAISearch.yml`)
+- **GitHub Actions**: E2E tests (`e2e-tests.yml`), Docker builds (`dockerBuild.yml`), API docs generation (`generateApiDocs.yaml`), a check of the PHP dependencies for security advisories (`composer-audit.yml`), and documentation sync (`syncDocsToAISearch.yml`)
 
 ### Running the E2E tests
 

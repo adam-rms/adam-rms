@@ -38,3 +38,16 @@ test("barcodePrint.php prints the asset's own mass", async ({ asA, tenants: { a 
   expect(page.body).toContain("42.5");
   expect(page.body).not.toContain("Fatal error");
 });
+
+test("barcodePrint.php prints the barcode an asset already has when the asset has no tag", async ({ asA, tenants: { a } }) => {
+  const asset = await newAsset(asA, a);
+  const url = `/maintenance/barcodePrint.php?ids=${asset}&groups=&barcodeType=CODE_128&numStickers=8&mass=1&type=printout`;
+  const tag = `E2ENOTAG${asset}`;
+  await expect(asA.api("/api/assets/editAsset.php", { instances_id: a.instanceId, formData: formData({ assets_id: asset, assets_tag: tag }) })).resolves.toMatchObject({ json: { result: true } });
+  expect(printed((await asA.page(url)).body)).toEqual([tag]);
+
+  dbQuery("UPDATE assets SET assets_tag = NULL WHERE assets_id = ?", [asset]);
+  const page = await asA.page(url);
+  expect(page.status).toBe(200);
+  expect(printed(page.body)).toEqual([tag]);
+});

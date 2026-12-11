@@ -11,6 +11,8 @@ if (!$GLOBALS['AUTH']->login) {
     $rootPath = rtrim(parse_url($CONFIG['ROOTURL'], PHP_URL_PATH) ?? '', '/');
     // ROOTURL may include a folder (https://example.com/adamrms), which REQUEST_URI then starts with as well
     if ($rootPath !== '' and str_starts_with($returnPath, $rootPath . '/')) $returnPath = substr($returnPath, strlen($rootPath));
+    // Where the web server's document root is the folder above src/ and a proxy adds /src to each request (DigitalOcean App Platform), REQUEST_URI has a /src that ROOTURL doesn't
+    elseif (!str_ends_with($rootPath, '/src') and str_starts_with($returnPath, '/src/')) $returnPath = substr($returnPath, 4);
     $_SESSION['return'] = $CONFIG['ROOTURL'] . (str_starts_with($returnPath, '/') ? $returnPath : '');
     if ($CONFIG['DEV']) die($GLOBALS['AUTH']->debug . "<br/><a href='" . $CONFIG['ROOTURL'] . "/login/'>" . $CONFIG['ROOTURL'] . "/login/</a>");
     header("Location: " . $CONFIG['ROOTURL'] . "/login/");
