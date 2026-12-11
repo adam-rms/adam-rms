@@ -16,8 +16,30 @@ else {
         notify(10, $assignment["users_userid"], $AUTH->data['instance']['instances_id'], $AUTH->data['users_name1'] . " " . $AUTH->data['users_name2'] . " removed you from the crew of the project " . $assignment['projects_name'] . " in the role of " . $assignment["crewAssignments_role"]);
     }
     $DBLIB->where("crewAssignments_id", $assignment['crewAssignments_id']);
-    if ($DBLIB->update("crewAssignments", ["crewAssignments_deleted" => 1])) finish(true);
-    else finish(false);
+    if (!$DBLIB->update("crewAssignments", ["crewAssignments_deleted" => 1])) finish(false);
+
+    if ($assignment["users_userid"]) {
+        //If they got this role through a vacancy, give the vacancy its place back. Assignments don't record the vacancy they came from, so match on the project, the role's name and the user's successful application
+        $DBLIB->join("projectsVacantRoles", "projectsVacantRolesApplications.projectsVacantRoles_id=projectsVacantRoles.projectsVacantRoles_id", "LEFT");
+        $DBLIB->where("projectsVacantRoles.projects_id", $assignment['projects_id']);
+        $DBLIB->where("projectsVacantRoles.projectsVacantRoles_deleted", 0);
+        $DBLIB->where("projectsVacantRoles.projectsVacantRoles_name", $assignment['crewAssignments_role']);
+        $DBLIB->where("projectsVacantRolesApplications.users_userid", $assignment['users_userid']);
+        $DBLIB->where("projectsVacantRolesApplications.projectsVacantRolesApplications_deleted", 0);
+        $DBLIB->where("projectsVacantRolesApplications.projectsVacantRolesApplications_withdrawn", 0);
+        $DBLIB->where("projectsVacantRolesApplications.projectsVacantRolesApplications_status", 1);
+        $application = $DBLIB->getOne("projectsVacantRolesApplications", ["projectsVacantRolesApplications.projectsVacantRolesApplications_id", "projectsVacantRoles.projectsVacantRoles_id", "projectsVacantRoles.projectsVacantRoles_slotsFilled"]);
+        if ($application) {
+            //Marking the application unsuccessful stops it giving the place back a second time
+            $DBLIB->where("projectsVacantRolesApplications_id", $application['projectsVacantRolesApplications_id']);
+            $DBLIB->update("projectsVacantRolesApplications", ["projectsVacantRolesApplications_status" => 2]);
+            if ($application['projectsVacantRoles_slotsFilled'] > 0) {
+                $DBLIB->where("projectsVacantRoles_id", $application['projectsVacantRoles_id']);
+                $DBLIB->update("projectsVacantRoles", ["projectsVacantRoles_slotsFilled" => $application['projectsVacantRoles_slotsFilled'] - 1], 1);
+            }
+        }
+    }
+    finish(true);
 }
 
 /** @OA\Post(

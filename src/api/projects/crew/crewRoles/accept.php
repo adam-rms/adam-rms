@@ -12,7 +12,7 @@ $DBLIB->join("projects","projectsVacantRoles.projects_id=projects.projects_id","
 $DBLIB->join("users","projectsVacantRolesApplications.users_userid=users.users_userid","LEFT");
 $DBLIB->where("projectsVacantRolesApplications.projectsVacantRolesApplications_deleted",0);
 $DBLIB->where("projectsVacantRolesApplications_id",$_POST["projectsVacantRolesApplications_id"]);
-$application = $DBLIB->getOne("projectsVacantRolesApplications", ["projectsVacantRolesApplications_id","projects_name","projects.projects_id","projectsVacantRoles_name","users.users_userid","projectsVacantRoles_name","projectsVacantRoles_slotsFilled"]);
+$application = $DBLIB->getOne("projectsVacantRolesApplications", ["projectsVacantRolesApplications_id","projects_name","projects.projects_id","projectsVacantRoles_name","users.users_userid","projectsVacantRoles.projectsVacantRoles_id","projectsVacantRoles_slotsFilled"]);
 if (!$application) finish(false,["message"=>"Application not found"]);
 if (!$bCMS->userIsInInstance($application['users_userid'], $AUTH->data['instance']['instances_id'])) finish(false, ["message"=>"This user is no longer in the business"]);
 

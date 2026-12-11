@@ -182,3 +182,33 @@ test.describe("sub-projects", () => {
     expect(status(independent)).not.toBe(a.projectStatusIds.second);
   });
 });
+
+// Issue #1074: the assets page's "add all" button sends the assets its search found, as assets_ids
+test.describe("assigning by asset type", () => {
+  test("assets_ids narrows the assets assigned to the ones listed, and never widens them", async ({ asA, tenants: { a, b } }) => {
+    const type = await asA.api("/api/assets/newAssetType.php", { instances_id: a.instanceId, formData: formData({
+      manufacturers_id: a.manufacturerId, assetCategories_id: a.categoryId, assetTypes_name: `Add-all type ${Date.now()}`, assetTypes_dayRate: "1.00",
+    }) });
+    const typeId = type.json.response.assetTypes_id as number;
+    const assets: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      assets.push((await asA.api("/api/assets/newAssetFromType.php", { instances_id: a.instanceId, formData: formData({ assetTypes_id: typeId }) })).json.response.assets_id);
+    }
+    const project = await newProject(asA, a, a.users.full.id, DATES);
+    const assignType = (ids?: string) => asA.api("/api/projects/assets/assign.php", {
+      instances_id: a.instanceId, projects_id: project, assetTypes_id: typeId, ...(ids === undefined ? {} : { assets_ids: ids }),
+    });
+
+    // An asset of another type, and another business's asset, aren't added by being listed
+    expect((await assignType(`${assets[0]},${assets[1]},${a.spareAssetId},${b.spareAssetId}`)).json).toMatchObject({ result: true });
+    expect(assignmentsOn(project).map((row) => row.assets_id)).toEqual([assets[0], assets[1]]);
+    expect(bookings(b.spareAssetId)).not.toContain(project);
+
+    expect((await assignType("nonsense")).json).toMatchObject({ result: false });
+    expect(assignmentsOn(project).map((row) => row.assets_id)).toEqual([assets[0], assets[1]]);
+
+    // Without assets_ids it's every asset of the type, as before
+    expect((await assignType()).json).toMatchObject({ result: true });
+    expect(assignmentsOn(project).map((row) => row.assets_id)).toEqual(assets);
+  });
+});

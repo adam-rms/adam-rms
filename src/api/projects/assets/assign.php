@@ -38,6 +38,14 @@ elseif ($AUTH->instancePermissionCheck("PROJECTS:PROJECT_ASSETS:CREATE:ASSIGN_AL
 $DBLIB->where("(assets.assets_endDate IS NULL OR assets.assets_endDate >= '" . $project["projects_dates_deliver_end"] . "')");
 $DBLIB->where("assets.instances_id", $AUTH->data['instance_ids'], 'IN');
 $DBLIB->where("assets_deleted", 0);
+if (isset($_POST['assets_ids'])) {
+    //Narrows whichever set of assets was chosen above to the ones listed, such as the ones a search of an asset type found
+    $onlyAssetIds = array_values(array_filter(array_map('intval', explode(",", strval($_POST['assets_ids']))), function ($assetId) {
+        return $assetId > 0;
+    }));
+    if (count($onlyAssetIds) < 1) finish(false,["message"=>"No assets to add"]);
+    $DBLIB->where("assets.assets_id", $onlyAssetIds, "IN");
+}
 $DBLIB->join("assetTypes","assets.assetTypes_id=assetTypes.assetTypes_id", "LEFT");
 $assetIDs = $DBLIB->get("assets", null, $assetRequiredFields);
 
@@ -175,6 +183,14 @@ Requires Instance Permission PROJECTS:PROJECT_ASSETS:CREATE:ASSIGN_AND_UNASSIGN
  *         required="false", 
  *         @OA\Schema(
  *             type="number"), 
+ *         ), 
+ *     @OA\Parameter(
+ *         name="assets_ids",
+ *         in="query",
+ *         description="Comma-separated Asset IDs: only these assets, of the ones the other parameters select, are assigned",
+ *         required="false", 
+ *         @OA\Schema(
+ *             type="string"), 
  *         ), 
  * )
  */
