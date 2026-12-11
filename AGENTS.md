@@ -47,8 +47,8 @@ Take extra care with, and call out in the PR description, any change that touche
 - **Twig**: Template rendering (`twig/twig`, `twig/string-extra`)
 - **Money Handling**: `moneyphp/money` for currency operations
 - **Authentication**: `firebase/php-jwt`, `hybridauth/hybridauth`
-- **Email**: `sendgrid/sendgrid`, `mailgun/mailgun-php`, `phpmailer/phpmailer`, `wildbit/postmark-php`
-- **Cloud Services**: `aws/aws-sdk-php` for S3 file storage
+- **Email**: `phpmailer/phpmailer` (SMTP, the default), `sendgrid/sendgrid`, `mailgun/mailgun-php`, `wildbit/postmark-php`
+- **Cloud Services**: `aws/aws-sdk-php` for S3 file storage. Composer removes every AWS service not listed under `extra` in `composer.json` (S3 and CloudFront), so add a service there before using it
 - **PDF/Excel**: `phpoffice/phpspreadsheet` for exports
 - **Error Tracking**: `sentry/sdk` for production error monitoring
 - **Database Migrations**: `robmorgan/phinx`
@@ -388,7 +388,7 @@ npm test                          # set PHP_BINARY=php8.3 if `php` on your PATH 
 - Tests share one database and run serially; create the data each test needs rather than relying on what an earlier test left behind.
 - Multi-tenancy and permissions: `e2e/tenants.ts` gives a `test` with two seeded businesses, A and B (`e2e/setup/tenants.php`), logged-in HTTP sessions for their users, a user who belongs to both (`sharedUser`), and DB snapshots. Add cases to the tables in `authenticated/tenant-isolation.spec.ts` and `authenticated/permissions.spec.ts`.
 - Every page and API endpoint has at least one test. When you add one, add a test for it too, including tenant-isolation and permission cases if it takes record IDs or checks a permission.
-- **OpenAPI docs**: Auto-generated from `@OA\` annotations in PHP files via `zircote/swagger-php`
+- **OpenAPI docs**: Auto-generated from `@OA\` annotations in PHP files via `zircote/swagger-php` (a dev dependency: it isn't in the Docker image)
 - **License**: AGPLv3 - all changes must remain open source
 
 ## Development Environment

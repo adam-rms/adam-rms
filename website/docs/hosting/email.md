@@ -3,9 +3,15 @@ sidebar_position: 10
 title: Emails
 ---
 
-AdamRMS sends a variety of notifications through email and support three major email providers. You can enable emails and select which provider to use in your site's [configuration menu](./configuration-reference).
+AdamRMS sends a variety of notifications through email and can send them through any SMTP server, or through the API of Sendgrid, Mailgun, Postmark or Cloudflare. You can enable emails and select which provider to use in your site's [configuration menu](./configuration-reference).
 
 If there is a provider you'd like to use but isn't included here, please [create an issue](https://github.com/adam-rms/adam-rms/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yml&title=%5BFEATURE%5D+%3Ctitle%3E) in AdamRMS' GitHub!
+
+## SMTP
+
+SMTP is the default provider, and works with any mail server or relay you already have, including the SMTP relays of the providers below.
+
+You will need an SMTP server that is accessible to AdamRMS. The domain name or ip address of the server should be provided in your installation's settings, alongside the port and optionally a username and password. If you don't provide a username and password, SMTP emails will be sent to your server without authentication
 
 ## [Sendgrid](https://sendgrid.com/en-us)
 
@@ -30,11 +36,3 @@ The free tier of Postmark allows up to 100 emails a month, which should be suffi
 You'll need the `Server API` token for a `Transactional Stream` on the server of your choice - the default `My First Server` provides this automatically.
 
 Postmark recommends setting up [domain signatures](https://account.postmarkapp.com/signature_domains), but will allow you to send some emails before setting this up.
-
-## SMTP
-
-:::note
-It is highly recommended to use one of the email providers above, rather than SMTP emails. Whilst SMTP is usable in production envionments, it is less stable than the email providers above.
-:::
-
-You will need an SMTP server that is accessible to AdamRMS. The domain name or ip address of the server should be provided in your installation's settings, alongside the port and optionally a username and password. If you don't provide a username and password, SMTP emails will be sent to your server without authentication

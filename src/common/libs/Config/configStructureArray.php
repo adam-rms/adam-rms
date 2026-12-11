@@ -69,7 +69,7 @@ $configStructureArray = [
     "form" => [
       "type" => "select",
       "default" => function () {
-        return "Sendgrid";
+        return "SMTP";
       },
       "name" => "Email provider",
       "group" => "Email",
@@ -83,7 +83,7 @@ $configStructureArray = [
       }
     ],
     "specialRequest" => true,
-    "default" => "Sendgrid",
+    "default" => "SMTP",
     "envFallback" => "CONFIG_EMAILS_PROVIDER",
   ],
   "EMAILS_FROMEMAIL" => [
@@ -1139,8 +1139,11 @@ $configStructureArray = [
     "form" => [
       "type" => "text",
       "default" => function () {
-        $client = new Hidehalo\Nanoid\Client();
-        return $client->generateId(21);
+        // A NanoID: 21 random characters from its 64 character alphabet
+        $alphabet = '_-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $id = '';
+        foreach (str_split(random_bytes(21)) as $byte) $id .= $alphabet[ord($byte) & 63];
+        return $id;
       },
       "name" => "Telemetry NanoID",
       "group" => "Telemetry",

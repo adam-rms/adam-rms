@@ -12,6 +12,12 @@ class SMTPEmailHandler extends EmailHandler
   public static function sendEmail($user, $subject, $body): bool
   {
     global $CONFIG, $CONFIGCLASS;
+
+    if ($CONFIGCLASS->get('EMAILS_SMTP_SERVER') == false) {
+      trigger_error("Email Provider is SMTP, but SMTP server not set", E_USER_WARNING);
+      return true;
+    }
+
     $emailFromDomain = parent::domainFromEmail($CONFIGCLASS->get('EMAILS_FROMEMAIL'));
     try {
       $mail = new PHPMailer(true);

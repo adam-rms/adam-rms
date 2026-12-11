@@ -8,7 +8,8 @@
 # Leverage bind mounts to composer.json and composer.lock to avoid having to copy 
 # them into this layer. Also leverage a cache mount to /tmp/cache so that 
 # subsequent builds don't have to re-download packages. Ignore platform requirements, 
-# as we resolve those in the next stage
+# as we resolve those in the next stage. Composer scripts must run here (no --no-scripts):
+# one of them removes the AWS services the app doesn't use, which is most of the SDK's size
 
 FROM composer:lts AS deps
 
