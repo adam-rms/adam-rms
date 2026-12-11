@@ -37,18 +37,32 @@ $DBLIB->insert("analyticsEvents", [
 
 // Create a set of instances that can be joined via the trusted domains route
 if ($AUTH->data['users_emailVerified'] == 1) {
-    $DBLIB->where("instances_deleted", 0);
-    $DBLIB->where("instances_trustedDomains IS NOT NULL");
-    if (count($AUTH->data['instance_ids']) > 0) $DBLIB->where("instances_id NOT IN (" . implode(",", $AUTH->data['instance_ids']) . ")");
-    $instancesForTrustedDomains = $DBLIB->get("instances", null, ["instances_id", "instances_name", "instances_trustedDomains"]);
     $PAGEDATA['instancesAvailableToJoinAsTrustedDomains'] = [];
-    $userEmailDomain = array_pop(explode('@', $AUTH->data['users_email']));
-    foreach ($instancesForTrustedDomains as $instance) {
-        $instance['trustedDomains'] = json_decode($instance['instances_trustedDomains'], true);
-        if (!$instance['trustedDomains']['domains'] or count($instance['trustedDomains']['domains']) < 1 or !$instance['trustedDomains']['instancePositions_id']) continue;
-        elseif (!in_array($userEmailDomain, $instance['trustedDomains']['domains'])) continue; // Not eligible to join
-        elseif (!$bCMS->instanceHasUserCapacity($instance['instances_id'])) continue; // No space in instance
-        else $PAGEDATA['instancesAvailableToJoinAsTrustedDomains'][] = $instance;
+    // This only feeds a hint in the business menu on most pages, so what was found is kept in the session for a few minutes rather than looked up on every page.
+    // It is always looked up afresh where joining is what the page is for: the join page, and the pages shown to someone with no business or a suspended one.
+    $trustedDomainsCache = (isset($_SESSION['trustedDomainsCache']) and is_array($_SESSION['trustedDomainsCache'])) ? $_SESSION['trustedDomainsCache'] : null;
+    if (
+        $trustedDomainsCache and $AUTH->data['instance'] and $AUTH->data['instance']['instances_suspended'] != 1 and !str_ends_with(getcwd(), "instances")
+        and $trustedDomainsCache['users_userid'] === $AUTH->data['users_userid'] and $trustedDomainsCache['users_email'] === $AUTH->data['users_email']
+        and $trustedDomainsCache['time'] > (time() - 300) and $trustedDomainsCache['time'] <= time()
+    ) {
+        foreach ($trustedDomainsCache['instances'] as $instance) {
+            if (!in_array($instance['instances_id'], $AUTH->data['instance_ids'])) $PAGEDATA['instancesAvailableToJoinAsTrustedDomains'][] = $instance; // They may have joined it since
+        }
+    } else {
+        $DBLIB->where("instances_deleted", 0);
+        $DBLIB->where("instances_trustedDomains IS NOT NULL");
+        if (count($AUTH->data['instance_ids']) > 0) $DBLIB->where("instances_id NOT IN (" . implode(",", $AUTH->data['instance_ids']) . ")");
+        $instancesForTrustedDomains = $DBLIB->get("instances", null, ["instances_id", "instances_name", "instances_trustedDomains"]);
+        $userEmailDomain = array_pop(explode('@', $AUTH->data['users_email']));
+        foreach ($instancesForTrustedDomains as $instance) {
+            $instance['trustedDomains'] = json_decode($instance['instances_trustedDomains'], true);
+            if (!$instance['trustedDomains']['domains'] or count($instance['trustedDomains']['domains']) < 1 or !$instance['trustedDomains']['instancePositions_id']) continue;
+            elseif (!in_array($userEmailDomain, $instance['trustedDomains']['domains'])) continue; // Not eligible to join
+            elseif (!$bCMS->instanceHasUserCapacity($instance['instances_id'])) continue; // No space in instance
+            else $PAGEDATA['instancesAvailableToJoinAsTrustedDomains'][] = $instance;
+        }
+        $_SESSION['trustedDomainsCache'] = ["time" => time(), "users_userid" => $AUTH->data['users_userid'], "users_email" => $AUTH->data['users_email'], "instances" => $PAGEDATA['instancesAvailableToJoinAsTrustedDomains']];
     }
 } else $PAGEDATA['instancesAvailableToJoinAsTrustedDomains'] = [];
 
@@ -98,22 +112,22 @@ if ($CONFIG['LINKS_TERMSOFSERVICEURL'] and ($PAGEDATA['USERDATA']['users_termsAc
     $DBLIB->where("cmsPages_deleted", 0);
     $DBLIB->where("cmsPages_archived", 0);
     $DBLIB->where("cmsPages_showNav", 1);
-    $DBLIB->where("cmsPages_subOf", NULL, "IS");
     if (isset($AUTH->data['instance']["instancePositions_id"])) $DBLIB->where("(cmsPages_visibleToGroups IS NULL OR (FIND_IN_SET(" . $AUTH->data['instance']["instancePositions_id"] . ", cmsPages_visibleToGroups) > 0))"); //If the user doesn't have a position - they're server admins
-    $DBLIB->orderBy("cmsPages_navOrder", "ASC");
-    $DBLIB->orderBy("cmsPages_id", "ASC");
+    $DBLIB->orderBy("cmsPages_name", "ASC");
+    // The top-level pages and their sub-pages come from this one query, rather than a query for the top level and another for each page in it
     $PAGEDATA['NAVIGATIONCMSPages'] = [];
+    $navigationCMSSubPages = [];
     foreach ($DBLIB->get("cmsPages", null, ["cmsPages.*"]) as $page) {
-        $DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
-        $DBLIB->where("cmsPages_deleted", 0);
-        $DBLIB->where("cmsPages_archived", 0);
-        $DBLIB->where("cmsPages_showNav", 1);
-        $DBLIB->where("cmsPages_subOf", $page['cmsPages_id']);
-        if (isset($AUTH->data['instance']["instancePositions_id"])) $DBLIB->where("(cmsPages_visibleToGroups IS NULL OR (FIND_IN_SET(" . $AUTH->data['instance']["instancePositions_id"] . ", cmsPages_visibleToGroups) > 0))"); //If the user doesn't have a position - they're server admins
-        $DBLIB->orderBy("cmsPages_name", "ASC");
-        $page['SUBPAGES'] = $DBLIB->get("cmsPages");
-        $PAGEDATA['NAVIGATIONCMSPages'][] = $page;
+        if ($page['cmsPages_subOf'] === null) $PAGEDATA['NAVIGATIONCMSPages'][] = $page;
+        else $navigationCMSSubPages[$page['cmsPages_subOf']][] = $page; // Sub-pages stay in name order
     }
+    usort($PAGEDATA['NAVIGATIONCMSPages'], function ($a, $b) {
+        return [$a['cmsPages_navOrder'], $a['cmsPages_id']] <=> [$b['cmsPages_navOrder'], $b['cmsPages_id']];
+    });
+    foreach ($PAGEDATA['NAVIGATIONCMSPages'] as $index => $page) {
+        $PAGEDATA['NAVIGATIONCMSPages'][$index]['SUBPAGES'] = $navigationCMSSubPages[$page['cmsPages_id']] ?? [];
+    }
+    unset($navigationCMSSubPages);
 } elseif ($AUTH->serverPermissionCheck("INSTANCES:VIEW") && $AUTH->serverPermissionCheck("INSTANCES:FULL_PERMISSIONS_IN_INSTANCE")) {
     // User is a server admin who has no instance - this is often caused by them deleting one. Select an instance for them to use at random.
     $DBLIB->where("instances_deleted", 0);
