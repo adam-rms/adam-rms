@@ -285,7 +285,13 @@ require_once __DIR__ . '/libs/twigExtensions.php';
 
 // Try to open up a session cookie
 try {
-    session_set_cookie_params(43200); //12hours
+    session_set_cookie_params([
+        "lifetime" => 43200, //12hours
+        "path" => "/",
+        "httponly" => true, //Scripts have no need to read it
+        "samesite" => "Lax", //Not Strict: the cookie has to come back with the redirect from Google/Microsoft sign-in and with links in emails
+        "secure" => (!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== "off") or stripos((string) $CONFIG['ROOTURL'], "https://") === 0,
+    ]);
     session_start(); //Open up the session
 } catch (Exception $e) {
     //Do Nothing
