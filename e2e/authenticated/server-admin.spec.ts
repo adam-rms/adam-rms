@@ -29,6 +29,11 @@ for (const file of pages) {
   });
 }
 
+test("server/config.php suggests a new 21 character telemetry ID", async () => {
+  const { body } = await admin.page("/server/config.php");
+  expect(body).toMatch(/name="TELEMETRY_NANOID"[^>]* placeholder="[A-Za-z0-9_\-]{21}"/);
+});
+
 test("server/auditLog.php filters by user", async ({ tenants: { a } }) => {
   expect((await admin.page(`/server/auditLog.php?userby=${a.users.full.id}&userto=${a.users.full.id}&q=e2e`)).status).toBe(200);
 });
