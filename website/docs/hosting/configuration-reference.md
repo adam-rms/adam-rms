@@ -302,7 +302,7 @@ If you enable **Suspend new instances by default**, make sure you also configure
 
 ## Telemetry
 
-Telemetry settings control what information is sent to the Bithell Studios telemetry server. Telemetry helps the development team understand how AdamRMS is being used. For more details, see the [telemetry privacy policy](https://telemetry.bithell.studio/privacy-and-security).
+Telemetry settings control what information is sent to the Bithell Studios telemetry server. Telemetry helps the development team understand how AdamRMS is being used. It is sent when someone logs in, at most once a day, and a telemetry server that can't be reached doesn't stop the login. For more details, see the [telemetry privacy policy](https://telemetry.bithell.studio/privacy-and-security).
 
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
