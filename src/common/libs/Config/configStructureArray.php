@@ -69,7 +69,7 @@ $configStructureArray = [
     "form" => [
       "type" => "select",
       "default" => function () {
-        return "Sendgrid";
+        return "SMTP";
       },
       "name" => "Email provider",
       "group" => "Email",
@@ -83,7 +83,7 @@ $configStructureArray = [
       }
     ],
     "specialRequest" => true,
-    "default" => "Sendgrid",
+    "default" => "SMTP",
     "envFallback" => "CONFIG_EMAILS_PROVIDER",
   ],
   "EMAILS_FROMEMAIL" => [

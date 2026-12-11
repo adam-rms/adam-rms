@@ -45,7 +45,7 @@ The **Root URL** is critically important. If it is misconfigured, it will preven
 Email settings control whether and how AdamRMS sends emails to users. When email is enabled, users will also be required to verify their email addresses on signup.
 
 :::tip
-You will need to configure an email provider before enabling email sending. AdamRMS supports Sendgrid, Mailgun, Postmark, and SMTP. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email).
+You will need to configure an email provider before enabling email sending. AdamRMS supports SMTP, Sendgrid, Mailgun, Postmark and Cloudflare. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email).
 :::
 
 ### Core Email Settings
@@ -53,7 +53,7 @@ You will need to configure an email provider before enabling email sending. Adam
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Email sending | `EMAILS_ENABLED` | Select | `Disabled` | No | Whether AdamRMS should send emails to users. If enabled, a provider must be configured below. |
-| Email provider | `EMAILS_PROVIDER` | Select | `Sendgrid` | No | Which provider AdamRMS should use to send emails. Options: `Sendgrid`, `Mailgun`, `Postmark`, `SMTP`. Ignored if email sending is disabled. |
+| Email provider | `EMAILS_PROVIDER` | Select | `SMTP` | No | Which provider AdamRMS should use to send emails. Options: `Sendgrid`, `Mailgun`, `Postmark`, `SMTP`, `Cloudflare`. Ignored if email sending is disabled. |
 | From email address | `EMAILS_FROMEMAIL` | Email | `adamrms@example.com` | No | The email address to send emails from. Must be a valid email address. |
 | Email Service API key | `EMAILS_PROVIDERS_APIKEY` | Secret | -- | No | The API key to use if Sendgrid, Mailgun, or Postmark is selected as the provider. |
 | Email Footer | `EMAILS_FOOTER` | Text | AdamRMS default footer | No | Footer text appended to all outgoing emails. |

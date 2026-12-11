@@ -29,8 +29,11 @@ for (const file of pages) {
   });
 }
 
-test("server/config.php suggests a new 21 character telemetry ID", async () => {
+test("server/config.php suggests SMTP as the email provider and a new 21 character telemetry ID", async () => {
+  dbQuery("DELETE FROM config WHERE config_key = 'EMAILS_PROVIDER'");
   const { body } = await admin.page("/server/config.php");
+  const provider = body.slice(body.indexOf('<select name="EMAILS_PROVIDER"'));
+  expect(provider.slice(0, provider.indexOf("</select>"))).toMatch(/<option value="SMTP" selected>/);
   expect(body).toMatch(/name="TELEMETRY_NANOID"[^>]* placeholder="[A-Za-z0-9_\-]{21}"/);
 });
 

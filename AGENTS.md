@@ -47,7 +47,7 @@ Take extra care with, and call out in the PR description, any change that touche
 - **Twig**: Template rendering (`twig/twig`, `twig/string-extra`)
 - **Money Handling**: `moneyphp/money` for currency operations
 - **Authentication**: `firebase/php-jwt`, `hybridauth/hybridauth`
-- **Email**: `sendgrid/sendgrid`, `mailgun/mailgun-php`, `phpmailer/phpmailer`, `wildbit/postmark-php`
+- **Email**: `phpmailer/phpmailer` (SMTP, the default), `sendgrid/sendgrid`, `mailgun/mailgun-php`, `wildbit/postmark-php`
 - **Cloud Services**: `aws/aws-sdk-php` for S3 file storage. Composer removes every AWS service not listed under `extra` in `composer.json` (S3 and CloudFront), so add a service there before using it
 - **PDF/Excel**: `phpoffice/phpspreadsheet` for exports
 - **Error Tracking**: `sentry/sdk` for production error monitoring
