@@ -33,16 +33,11 @@
                     <h3 class="card-title">Add Users</h3>
                 </div>
                 <div class="card-body">
-                    {% if NOCAPACITY %}
-                    <p>Your current plan does not enable you to add any more users. You have {{ NOCAPACITY.USED }} users, with a limit of {{ NOCAPACITY.CAPACITY }}.</p>
-                    <a href="{{ CONFIG.ROOTURL }}/instances/billing.php" class="btn btn-default">Billing Settings</a>
-                    {% else %}
                     <p>Enter email addresses to search for existing AdamRMS users to add to business</p>
                      <div class="input-group">
                         <select class="form-control" multiple="multiple" id="addUserToInstance"></select>
                         <button type="button" style="margin-top: 5px;" class="btn btn-default" id="addUserToInstance-button">Add to business</button>
                     </div>
-                    {% endif %}
                 </div>
             </div>
             {% endif %}

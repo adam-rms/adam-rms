@@ -47,7 +47,6 @@ if ($AUTH->data['users_emailVerified'] == 1) {
         $instance['trustedDomains'] = json_decode($instance['instances_trustedDomains'], true);
         if (!$instance['trustedDomains']['domains'] or count($instance['trustedDomains']['domains']) < 1 or !$instance['trustedDomains']['instancePositions_id']) continue;
         elseif (!in_array($userEmailDomain, $instance['trustedDomains']['domains'])) continue; // Not eligible to join
-        elseif (!$bCMS->instanceHasUserCapacity($instance['instances_id'])) continue; // No space in instance
         else $PAGEDATA['instancesAvailableToJoinAsTrustedDomains'][] = $instance;
     }
 } else $PAGEDATA['instancesAvailableToJoinAsTrustedDomains'] = [];
