@@ -53,7 +53,7 @@ if ($role['projectsVacantRoles_firstComeFirstServed']) {
     if (!$insert) finish(false, ["message"=>"Application received, but there was a problem assigning you to the project - please contact the project manager"]);
 
     $DBLIB->where("projectsVacantRoles_id",$role['projectsVacantRoles_id']);
-    $DBLIB->update("projectsVacantRoles",["projectsVacantRoles_slotsFilled"=>$role['projectsVacantRoles_slotsFilled']+1],1);
+    $DBLIB->update("projectsVacantRoles",["projectsVacantRoles_slotsFilled"=>$DBLIB->inc(1)],1);
 
     $bCMS->auditLog("ASSIGN-CREW", "crewAssignments", "Self assign via vacancy application", $AUTH->data['users_userid'],null, $role['projects_id']);
     notify(41,$AUTH->data['users_userid'], $AUTH->data['instance']['instances_id'], "Application successful for " . $role['projects_name'], "You have now been assigned the role of " . $role['projectsVacantRoles_name'] . " on " . $role['projects_name'] . " (" . date("d M Y h:ia",strtotime($role['projects_dates_use_start'])) . " - " . date("d M Y h:ia",strtotime($role['projects_dates_use_end'])) . "). If you have any queries please contact the project manager " . $role['users_name1'] . " " .  $role['users_name2'] . " (" . $role['users_email'] . ")");

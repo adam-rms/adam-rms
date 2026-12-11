@@ -33,10 +33,10 @@ else {
             //Marking the application unsuccessful stops it giving the place back a second time
             $DBLIB->where("projectsVacantRolesApplications_id", $application['projectsVacantRolesApplications_id']);
             $DBLIB->update("projectsVacantRolesApplications", ["projectsVacantRolesApplications_status" => 2]);
-            if ($application['projectsVacantRoles_slotsFilled'] > 0) {
-                $DBLIB->where("projectsVacantRoles_id", $application['projectsVacantRoles_id']);
-                $DBLIB->update("projectsVacantRoles", ["projectsVacantRoles_slotsFilled" => $application['projectsVacantRoles_slotsFilled'] - 1], 1);
-            }
+            //Decrement in the database rather than writing back a value read earlier, so concurrent changes can't overwrite each other
+            $DBLIB->where("projectsVacantRoles_id", $application['projectsVacantRoles_id']);
+            $DBLIB->where("projectsVacantRoles_slotsFilled", 0, ">");
+            $DBLIB->update("projectsVacantRoles", ["projectsVacantRoles_slotsFilled" => $DBLIB->dec(1)], 1);
         }
     }
     finish(true);

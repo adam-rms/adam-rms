@@ -365,7 +365,7 @@ if ($CONFIG['CSP_ENABLED'] === "Enabled") {
     $CSPStorageSources = [];
     $CSPStorageBucket = $CONFIGCLASS->get('AWS_S3_BUCKET');
     if ($CSPStorageBucket) { //Whichever driver new uploads use, older files may still be in the bucket
-        $CSPStorageURLs = [$CONFIGCLASS->get('AWS_S3_BROWSER_ENDPOINT'), $CONFIGCLASS->get('CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN')];
+        $CSPStorageURLs = [$CONFIGCLASS->get('AWS_S3_BROWSER_ENDPOINT')];
         if ($CONFIGCLASS->get('AWS_CLOUDFRONT_ENABLED') === 'Enabled') $CSPStorageURLs[] = $CONFIGCLASS->get('AWS_CLOUDFRONT_ENDPOINT');
         foreach ($CSPStorageURLs as $index => $CSPStorageURL) {
             $CSPStorageURL = parse_url((string) $CSPStorageURL);
@@ -375,6 +375,11 @@ if ($CONFIG['CSP_ENABLED'] === "Enabled") {
             // Unless path-style requests are on, the bucket is reached at a subdomain of the endpoint
             if ($index === 0) $CSPStorageSources[] = $CSPStorageURL['scheme'] . "://" . $CSPStorageBucket . "." . $CSPStorageURL['host'] . $CSPStoragePort;
         }
+    }
+    // Images can be resized through an image transform domain whichever storage driver holds them, Local included
+    $CSPTransformURL = parse_url((string) $CONFIGCLASS->get('CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN'));
+    if (is_array($CSPTransformURL) and isset($CSPTransformURL['scheme'], $CSPTransformURL['host'])) {
+        $CSPStorageSources[] = $CSPTransformURL['scheme'] . "://" . $CSPTransformURL['host'] . (isset($CSPTransformURL['port']) ? ":" . $CSPTransformURL['port'] : "");
     }
     foreach (array_unique($CSPStorageSources) as $CSPSource) {
         if (!preg_match($CSPSourcePattern, $CSPSource)) continue;

@@ -26,7 +26,7 @@ if (!$insert) finish(false, ["message"=>"Could not assign this user to the role"
 $bCMS->auditLog("ASSIGN-CREW", "crewAssignments", "Assign via vacancy application success", $AUTH->data['users_userid'],$application['users_userid'], $application['projects_id']);
 
 $DBLIB->where("projectsVacantRoles_id",$application['projectsVacantRoles_id']);
-$DBLIB->update("projectsVacantRoles",["projectsVacantRoles_slotsFilled"=>$application['projectsVacantRoles_slotsFilled']+1],1);
+$DBLIB->update("projectsVacantRoles",["projectsVacantRoles_slotsFilled"=>$DBLIB->inc(1)],1);
 
 $DBLIB->where("projectsVacantRolesApplications_id",$application["projectsVacantRolesApplications_id"]);
 $DBLIB->update("projectsVacantRolesApplications",["projectsVacantRolesApplications_status"=>1]);

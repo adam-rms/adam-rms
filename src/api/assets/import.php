@@ -73,6 +73,14 @@ function formatMoney(float $value): string
 
 //Loop through the CSV file and import each row
 //From this point, finish() is not used to return errors, instead the script will 
+// The asset limit a server administrator may have set (0 is unlimited): read it once, rather than counting the whole inventory for every row
+$DBLIB->where("instances_id", $instances_id);
+$assetLimit = intval($DBLIB->getValue("instances", "instances_assetLimit"));
+if ($assetLimit > 0) {
+    $DBLIB->where("instances_id", $instances_id);
+    $DBLIB->where("assets_deleted", 0);
+    $assetsRemaining = $assetLimit - intval($DBLIB->getValue("assets", "COUNT(assets_id)"));
+}
 // continue and return a list of successfully added and failed assets
 for ($i = 1; $i < count($csv); $i++) {
     $row = $csv[$i];
@@ -102,7 +110,7 @@ for ($i = 1; $i < count($csv); $i++) {
         }
     } else $row[9] = generateNewTag();
 
-    if (!$bCMS->instanceHasAssetCapacity($instances_id)) {
+    if ($assetLimit > 0 and $assetsRemaining <= 0) {
         array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => $bCMS->instanceLimitReachedMessage($instances_id, "asset")]);
         continue;
     }
@@ -224,8 +232,10 @@ for ($i = 1; $i < count($csv); $i++) {
     try {
         $asset['assets_id'] = $DBLIB->insert("assets", $asset);
         $asset['row'] = $i; //Add Row ID to asset array for logging output
-        if ($asset['assets_id']) array_push($successfulAssets, $asset);
-        else array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => "Unknown error"]);
+        if ($asset['assets_id']) {
+            array_push($successfulAssets, $asset);
+            if ($assetLimit > 0) $assetsRemaining--;
+        } else array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => "Unknown error"]);
     } catch (Exception $e) {
         $asset['row'] = $i; //Add Row ID to asset array for logging output
         array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => "Database error: " . $e->getMessage()]);
