@@ -70,7 +70,9 @@ test("\"Add all\" on the assets page adds only the assets the search found", asy
   // Search for two of the three by tag, as scanning their barcodes into the tag search does
   await page.goto(`/assets.php?project=${project}&tags[]=${tags[0]}&tags[]=${tags[1]}`);
   await page.locator(`button[data-target="#assetDetailsModal${typeId}"]`).click();
-  await page.locator(`.addToBasketAssetTypeButton[data-assetTypeId="${typeId}"]`).click();
+  const addAll = page.locator(`.addToBasketAssetTypeButton[data-assetTypeId="${typeId}"]`);
+  await expect(addAll).toHaveAttribute("title", "Add all of these assets to the project");
+  await addAll.click();
   await expect(page.locator(`.removeFromBasketAssetButton[data-assetid="${assets[1]}"]`)).toBeVisible();
 
   expect(assets.map((id) => bookings(id))).toEqual([[project], [project], []]);
