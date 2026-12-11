@@ -31,17 +31,28 @@ foreach ($ids as $id) {
     $DBLIB->where("assets.instances_id", $AUTH->data['instance']['instances_id']);
     $DBLIB->where("assets.assets_id", $id);
     $DBLIB->where("(assets.assets_endDate IS NULL OR assets.assets_endDate >= CURRENT_TIMESTAMP())");
-    $asset = $DBLIB->getOne("assets", null, ["assets.assets_id", "assetTypes.assetTypes_definableFields", "assets.asset_definableFields_1", "assetTypes.assetTypes_name", "asset.assets_mass", "assetTypes.assetTypes_mass", "assets.assets_tag", "manufacturers.manufacturers_name"]);
+    $asset = $DBLIB->getOne("assets", ["assets.assets_id", "assetTypes.assetTypes_definableFields", "assets.asset_definableFields_1", "assetTypes.assetTypes_name", "assets.assets_mass", "assetTypes.assetTypes_mass", "assets.assets_tag", "manufacturers.manufacturers_name"]);
     if ($asset) {
+        $barcodeType = isset($_GET['barcodeType']) ? $_GET['barcodeType'] : "CODE_128";
+        //Prefer the barcode that matches the asset's current tag, as the tag may have changed since a barcode was last made
         $DBLIB->orderBy("assetsBarcodes.assetsBarcodes_added", "DESC");
-        $DBLIB->where("assetsBarcodes.assetsBarcodes_type", isset($_GET['barcodeType']) ? $_GET['barcodeType'] : "CODE_128");
+        $DBLIB->where("assetsBarcodes.assetsBarcodes_type", $barcodeType);
         $DBLIB->where("assetsBarcodes.assetsBarcodes_deleted", 0);
         $DBLIB->where("assetsBarcodes.assets_id", $asset['assets_id']);
+        $DBLIB->where("assetsBarcodes.assetsBarcodes_value", $asset['assets_tag']);
         $asset['barcode'] = $DBLIB->getone("assetsBarcodes");
+        if (!$asset['barcode'] and checkDuplicate($asset['assets_tag'], $barcodeType)) {
+            //The tag can't be used as a barcode because something else already has it, so reuse the asset's newest barcode
+            $DBLIB->orderBy("assetsBarcodes.assetsBarcodes_added", "DESC");
+            $DBLIB->where("assetsBarcodes.assetsBarcodes_type", $barcodeType);
+            $DBLIB->where("assetsBarcodes.assetsBarcodes_deleted", 0);
+            $DBLIB->where("assetsBarcodes.assets_id", $asset['assets_id']);
+            $asset['barcode'] = $DBLIB->getone("assetsBarcodes");
+        }
         if (!$asset['barcode']) {
             $assetBarcodeData = [
                 "assetsBarcodes_value" => $asset['assets_tag'],
-                "assetsBarcodes_type" => isset($_GET['barcodeType']) ? $_GET['barcodeType'] : "CODE_128",
+                "assetsBarcodes_type" => $barcodeType,
                 "assets_id" => $asset['assets_id'],
                 "users_userid" => $AUTH->data['users_userid'],
                 "assetsBarcodes_added" => date("Y-m-d H:i:s")
