@@ -88,3 +88,15 @@ test("removing crew who weren't recruited through a vacancy leaves its places al
   expect(slotsFilled(vacancy.id)).toBe(1);
   expect(application(vacancy.id).status).toBe(1);
 });
+
+test("removing a recruited crew member gives the place back even after their role and the vacancy are renamed", async ({ asA, tenants: { a } }) => {
+  const vacancy = await newVacancy(asA, a, true);
+  expect((await apply(asA, a, vacancy.id)).json).toMatchObject({ result: true });
+  const [crew] = crewOn(vacancy.project);
+  expect((await asA.api("/api/projects/crew/edit.php", { instances_id: a.instanceId, crewAssignments_id: crew.id, crewAssignments_role: "Renamed role" })).json).toMatchObject({ result: true });
+  dbQuery("UPDATE projectsVacantRoles SET projectsVacantRoles_name = 'Renamed vacancy' WHERE projectsVacantRoles_id = ?", [vacancy.id]);
+
+  expect((await unassign(asA, a, crew.id)).json).toMatchObject({ result: true });
+  expect(slotsFilled(vacancy.id)).toBe(0);
+  expect(application(vacancy.id).status).toBe(2);
+});

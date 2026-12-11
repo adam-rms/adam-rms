@@ -19,7 +19,8 @@ if (!$bCMS->userIsInInstance($application['users_userid'], $AUTH->data['instance
 $insert = $DBLIB->insert("crewAssignments", [
     "projects_id" => $application["projects_id"],
     "users_userid" => $application['users_userid'],
-    "crewAssignments_role" => $application['projectsVacantRoles_name']
+    "crewAssignments_role" => $application['projectsVacantRoles_name'],
+    "projectsVacantRolesApplications_id" => $application['projectsVacantRolesApplications_id']
 ]);
 if (!$insert) finish(false, ["message"=>"Could not assign this user to the role"]);
 
