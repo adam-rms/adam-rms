@@ -12,8 +12,7 @@
                 <h3 class="card-title">Cannot create assets</h3>
             </div>
             <div class="card-body">
-                <p>Your current plan does not enable you to create any more assets. You have {{ NOASSETCAPACITY.USED }} assets, with a limit of {{ NOASSETCAPACITY.CAPACITY }}.</p>
-                <a href="{{ CONFIG.ROOTURL }}/instances/billing.php" class="btn btn-default">Billing Settings</a>
+                <p>This business has reached its limit of {{ NOASSETCAPACITY.CAPACITY }} asset{{ NOASSETCAPACITY.CAPACITY == 1 ? "" : "s" }} set by your server administrator, so no more can be created. It has {{ NOASSETCAPACITY.USED }}.</p>
             </div>
         </div>
     </div>

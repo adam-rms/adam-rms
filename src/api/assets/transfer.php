@@ -21,6 +21,8 @@ if (!$asset) finish(false, ["code"=>"ASSET_NOT_FOUND", "message"=>"Asset not fou
 //Check if asset is already in instance
 if ($asset['instances_id'] == $_POST['new_instances_id']) finish(false, ["code"=>"ASSET_ALREADY_IN_INSTANCE", "message"=>"Asset already in new instance"]);
 
+if (!$bCMS->instanceHasAssetCapacity($_POST['new_instances_id'])) finish(false, ["code" => "ASSET-LIMIT-REACHED", "message" => "The business you are transferring to has reached its limit of assets set by your server administrator."]);
+
 //Get assetType
 // $_POST['assetTypes_id'] is either an id of a type in the new instance or ``false`` if we need to create the asset type in the new instance
 if (isset($_POST['assetTypes_id'])) {

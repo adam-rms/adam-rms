@@ -428,6 +428,13 @@ class bCMS
       return "Version Unknown";
     }
   }
+  function instanceLimitReachedMessage($instanceid, $type)
+  { //What to tell someone who has hit a limit a server administrator set for the business. $type is user, asset or project
+    global $DBLIB;
+    $DBLIB->where("instances_id", $instanceid);
+    $limit = $DBLIB->getValue("instances", "instances_" . $type . "Limit");
+    return "This business has reached its limit of " . $limit . " " . $type . ($limit == 1 ? "" : "s") . " set by your server administrator.";
+  }
   function instanceHasUserCapacity($instanceid)
   {
     global $DBLIB;

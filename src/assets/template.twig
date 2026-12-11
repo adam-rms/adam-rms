@@ -424,14 +424,6 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
 										</a>
 									</li>
 								{% endif %}
-								{% if USERDATA.instance.instances_billingUser == USERDATA.users_userid %}
-									<li class="nav-item">
-										<a href="{{ CONFIG.ROOTURL}}/instances/billing.php" class="nav-link">
-											<i class="nav-icon fas fa-money-check"></i>
-											<p>Billing</p>
-										</a>
-									</li>
-								{% endif %}
 								{% if USERDATA.instances|length > 0 %}
 									<li class="nav-item has-treeview">
 										<a href="#" class="nav-link">
