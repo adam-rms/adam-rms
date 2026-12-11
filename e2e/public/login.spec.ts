@@ -42,3 +42,14 @@ test("app login sends the token to the app, not to a host named in the link", as
   expect(body.result).toBe(true);
   expect(body.response.redirect).toMatch(/^com\.bstudios\.adamrms:\/\/oauth_callback\?token=/);
 });
+
+// headSecure.php remembers the page a logged-out visitor asked for, and login sends them back to it. It used to build
+// that address from "http://" and the request's Host header, so a site behind HTTPS sent people to http://, and the
+// Host header chose where they went.
+test("after logging in, the visitor is sent to the page they asked for on the site's own address", async ({ request, baseURL }) => {
+  await request.get("/assets.php?page=2", { headers: { Host: "attacker.example" } });
+  const response = await request.post("/api/login/login.php", {
+    form: { formInput: TEST_USER.email, password: TEST_USER.password },
+  });
+  expect((await response.json()).response.redirect).toBe(`${baseURL}/assets.php?page=2`);
+});

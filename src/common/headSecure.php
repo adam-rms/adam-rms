@@ -5,7 +5,13 @@ require_once __DIR__ . '/../assets/widgets/statsWidgets.php'; //Stats on homepag
 //THIS IS DUPLICATED SOMEWHAT IN API HEAD SECURE AS SECURITY IS HANDLED SLIGHTLY DIFFERENTLY ON THE API END
 
 if (!$GLOBALS['AUTH']->login) {
-    $_SESSION['return'] = str_replace("src/", "", "http://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+    // Where to send the user once they have logged in: the page they asked for, on the site's own address (ROOTURL)
+    // rather than whatever scheme and Host header the request arrived with.
+    $returnPath = $_SERVER['REQUEST_URI'] ?? '';
+    $rootPath = rtrim(parse_url($CONFIG['ROOTURL'], PHP_URL_PATH) ?? '', '/');
+    // ROOTURL may include a folder (https://example.com/adamrms), which REQUEST_URI then starts with as well
+    if ($rootPath !== '' and str_starts_with($returnPath, $rootPath . '/')) $returnPath = substr($returnPath, strlen($rootPath));
+    $_SESSION['return'] = $CONFIG['ROOTURL'] . (str_starts_with($returnPath, '/') ? $returnPath : '');
     if ($CONFIG['DEV']) die($GLOBALS['AUTH']->debug . "<br/><a href='" . $CONFIG['ROOTURL'] . "/login/'>" . $CONFIG['ROOTURL'] . "/login/</a>");
     header("Location: " . $CONFIG['ROOTURL'] . "/login/");
     die('<meta http-equiv="refresh" content="0; url="' . $CONFIG['ROOTURL'] . "/login/" . '" />');
