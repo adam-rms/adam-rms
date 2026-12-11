@@ -49,6 +49,33 @@ test("adding an asset to a project from the assets page", async ({ page, asA, te
   await expect(page.locator("#assets-view")).toContainText(typeName);
 });
 
+// Issue #1074: "add all" booked every asset of the type, not just the ones the search found
+test("\"Add all\" on the assets page adds only the assets the search found", async ({ page, asA, tenants: { a } }) => {
+  const typeName = `Journey add-all type ${Date.now()}`;
+  const type = await asA.api("/api/assets/newAssetType.php", { instances_id: a.instanceId, formData: formData({
+    manufacturers_id: a.manufacturerId, assetCategories_id: a.categoryId, assetTypes_name: typeName, assetTypes_dayRate: "1.00",
+  }) });
+  const typeId = type.json.response.assetTypes_id as number;
+  const assets: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    assets.push((await asA.api("/api/assets/newAssetFromType.php", { instances_id: a.instanceId, formData: formData({ assetTypes_id: typeId }) })).json.response.assets_id);
+  }
+  const tags = assets.map((id) => `ADDALL${id}X`);
+  for (const [i, id] of assets.entries()) {
+    await expect(asA.api("/api/assets/editAsset.php", { instances_id: a.instanceId, formData: formData({ assets_id: id, assets_tag: tags[i] }) }))
+      .resolves.toMatchObject({ json: { result: true } });
+  }
+  const project = await newProject(asA, a, a.users.full.id, { start: "2036-07-05 09:00:00", end: "2036-07-06 18:00:00" });
+
+  // Search for two of the three by tag, as scanning their barcodes into the tag search does
+  await page.goto(`/assets.php?project=${project}&tags[]=${tags[0]}&tags[]=${tags[1]}`);
+  await page.locator(`button[data-target="#assetDetailsModal${typeId}"]`).click();
+  await page.locator(`.addToBasketAssetTypeButton[data-assetTypeId="${typeId}"]`).click();
+  await expect(page.locator(`.removeFromBasketAssetButton[data-assetid="${assets[1]}"]`)).toBeVisible();
+
+  expect(assets.map((id) => bookings(id))).toEqual([[project], [project], []]);
+});
+
 test("recording a payment from the project's Finance tab", async ({ page, asA, tenants: { a } }) => {
   const project = await newProject(asA, a, a.users.full.id, { start: "2036-07-03 09:00:00", end: "2036-07-04 18:00:00" });
   await page.goto(`/project/?id=${project}`);

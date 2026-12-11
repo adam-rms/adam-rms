@@ -637,7 +637,9 @@ $(document).ready(function () {
     $(".addToBasketAssetTypeButton").click(function () {
         const thisButton = $(this);
         var assetTypeId = thisButton.data("assettypeid");
-        ajaxcall("projects/assets/assign.php", {"assetTypes_id":assetTypeId,"projects_id":"{{ searchResults.SEARCH.PROJECT_ID }}"}, function (data) {
+        //Only the assets of this type that the search found, which may not be all of them
+        var assetIds = $(".addToBasketAssetButton[data-assettypeid=" + assetTypeId + "]").map(function() { return $(this).data("assetid"); }).get();
+        ajaxcall("projects/assets/assign.php", {"assetTypes_id":assetTypeId,"assets_ids":assetIds.join(","),"projects_id":"{{ searchResults.SEARCH.PROJECT_ID }}"}, function (data) {
             var failedIds = (data.response && data.response.failed ? data.response.failed : []).map(function(f) { return f.assets_id; });
             $(".addToBasketAssetButton[data-assettypeid=" + assetTypeId + "]").each(function() {
                 var assetId = $(this).data("assetid");
