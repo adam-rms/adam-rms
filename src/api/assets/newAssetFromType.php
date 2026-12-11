@@ -7,6 +7,7 @@ foreach ($_POST['formData'] as $item) {
     $array[$item['name']] = $item['value'];
 }
 if (strlen($array['assetTypes_id']) < 1) finish(false, ["code" => "PARAM-ERROR", "message" => "No data for action"]);
+if (!$bCMS->instanceHasAssetCapacity($AUTH->data['instance']['instances_id'])) finish(false, ["code" => "ASSET-LIMIT-REACHED", "message" => $bCMS->instanceLimitReachedMessage($AUTH->data['instance']['instances_id'], "asset")]);
 
 $array['instances_id'] = $AUTH->data['instance']['instances_id'];
 $array['assets_inserted'] = date('Y-m-d H:i:s');

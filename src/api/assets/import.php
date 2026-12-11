@@ -101,6 +101,11 @@ for ($i = 1; $i < count($csv); $i++) {
             continue; 
         }
     } else $row[9] = generateNewTag();
+
+    if (!$bCMS->instanceHasAssetCapacity($instances_id)) {
+        array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => $bCMS->instanceLimitReachedMessage($instances_id, "asset")]);
+        continue;
+    }
     
     //Asset Type
     if (!isset($row[0]) or $row[0] == null) {
