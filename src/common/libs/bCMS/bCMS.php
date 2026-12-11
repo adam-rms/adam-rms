@@ -428,6 +428,21 @@ class bCMS
       return "Version Unknown";
     }
   }
+  function instanceHasUserCapacity($instanceid)
+  {
+    global $DBLIB;
+    $DBLIB->where("instances_id", $instanceid);
+    $userCapacity = $DBLIB->getvalue("instances", "instances_userLimit");
+    $DBLIB->join("userInstances", "users.users_userid=userInstances.users_userid", "LEFT");
+    $DBLIB->join("instancePositions", "userInstances.instancePositions_id=instancePositions.instancePositions_id", "LEFT");
+    $DBLIB->where("instances_id", $instanceid);
+    $DBLIB->where("userInstances.userInstances_deleted",  0);
+    $DBLIB->where("(userInstances.userInstances_archived IS NULL OR userInstances.userInstances_archived >= '" . date('Y-m-d H:i:s') . "')");
+    $userUsed = $DBLIB->getValue("users", "COUNT(users.users_userid)");
+    if ($userCapacity > 0 and $userUsed >= $userCapacity)
+      return false;
+    return true;
+  }
   function userIsInInstance($userid, $instanceid)
   { //Whether the user is a current (not deleted, removed or archived) member of the business
     global $DBLIB;
@@ -440,5 +455,33 @@ class bCMS
     $DBLIB->where("instancePositions.instancePositions_deleted", 0);
     $DBLIB->where("(userInstances.userInstances_archived IS NULL OR userInstances.userInstances_archived >= '" . date('Y-m-d H:i:s') . "')");
     return $DBLIB->getValue("userInstances", "COUNT(*)") > 0;
+  }
+  function instanceHasProjectCapacity($instanceid)
+  {
+    global $DBLIB;
+    $DBLIB->where("instances_id", $instanceid);
+    $projectCapacity = $DBLIB->getvalue("instances", "instances_projectLimit");
+
+    $DBLIB->where("projects.instances_id", $instanceid);
+    $DBLIB->where("projects.projects_deleted", 0);
+    $projectsUsed = $DBLIB->getValue("projects", "COUNT(projects.projects_id)");
+
+    if ($projectCapacity > 0 and $projectsUsed >= $projectCapacity)
+      return false;
+    return true;
+  }
+  function instanceHasAssetCapacity($instanceid)
+  {
+    global $DBLIB;
+    $DBLIB->where("instances_id", $instanceid);
+    $projectCapacity = $DBLIB->getvalue("instances", "instances_assetLimit");
+
+    $DBLIB->where("instances_id", $instanceid);
+    $DBLIB->where("assets_deleted", 0);
+    $assetUsed = $DBLIB->getValue("assets", "COUNT(assets_id)");
+
+    if ($projectCapacity > 0 and $assetUsed >= $projectCapacity)
+      return false;
+    return true;
   }
 }
