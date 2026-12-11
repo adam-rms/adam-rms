@@ -398,7 +398,7 @@ $configStructureArray = [
       },
       "name" => "Content Security Policy",
       "group" => "Security & Login",
-      "description" => "Whether to send a Content-Security-Policy header with every page response. Enabling this improves security but may block uploads to storage providers whose endpoints are not in the built-in allowlist (e.g. custom Backblaze B2 or MinIO endpoints). Disable if you experience network errors when uploading files.",
+      "description" => "Whether to send a Content-Security-Policy header with every page response. Enabling this improves security. Your file storage endpoints are allowed automatically; anything else your pages load from another site (such as an analytics script) must be listed in the extra sources setting below.",
       "required" => false,
       "maxlength" => 255,
       "minlength" => 5,
@@ -410,6 +410,31 @@ $configStructureArray = [
     "specialRequest" => false,
     "default" => "Disabled",
     "envFallback" => "CONFIG_CSP_ENABLED",
+  ],
+  "CSP_EXTRA_SOURCES" => [
+    "form" => [
+      "type" => "text",
+      "default" => function () {
+        return null;
+      },
+      "name" => "Content Security Policy extra sources",
+      "group" => "Security & Login",
+      "description" => "Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces. For example: https://analytics.example.com https://*.example.org",
+      "required" => false,
+      "maxlength" => 2000,
+      "minlength" => 0,
+      "options" => [],
+      "verifyMatch" => function ($value, $options) {
+        $sources = preg_split('/[\s,]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($sources as $source) {
+          if (!preg_match('/^((https?|wss?):\/\/)?(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(:\d{1,5})?$/', $source)) return ["valid" => false, "value" => null, "error" => "Each source must be a site address such as https://example.com or https://*.example.com"];
+        }
+        return ["valid" => true, "value" => implode(" ", $sources), "error" => ''];
+      }
+    ],
+    "specialRequest" => false,
+    "default" => null,
+    "envFallback" => "CONFIG_CSP_EXTRA_SOURCES",
   ],
   "AUTH_PROVIDERS_GOOGLE_KEYS_ID" => [
     "form" => [
