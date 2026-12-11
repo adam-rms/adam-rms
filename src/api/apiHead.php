@@ -38,7 +38,8 @@ if (getenv('DEV_MODE') == "true") {
     error_reporting(E_ERROR | E_PARSE);
     ini_set('display_errors', 1);
 } else {
-    error_reporting(0);
+    // Errors are logged rather than shown - see common/head.php
+    error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED & ~E_USER_DEPRECATED);
     ini_set('display_errors', 0);
 }
 

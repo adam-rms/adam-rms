@@ -59,11 +59,12 @@ class SMTPEmailHandler extends EmailHandler
       if ($sent) {
         return parent::logEmail($user, $subject, $body);
       } else {
-        trigger_error($mail->ErrorInfo, E_USER_ERROR);
+        // Logged, not raised as an error: a mail server that is down must not stop the page that tried to send
+        error_log("AdamRMS - SMTP email could not be sent: " . $mail->ErrorInfo);
       }
       return false;
     } catch (Exception $e) {
-      trigger_error($e, E_USER_ERROR);
+      error_log("AdamRMS - SMTP email could not be sent: " . $e->getMessage());
       return false;
     }
   }
