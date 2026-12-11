@@ -217,6 +217,14 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
 				background-color: #f998b1;
 			}
 
+			/*
+            Make disabled buttons easier to tell apart from ones that can be pressed (Bootstrap's default is .65)
+        */
+			.btn.disabled,
+			.btn:disabled {
+				opacity: .35;
+			}
+
 			/**
             Styles for Full Calendar when in dark mode
          */
