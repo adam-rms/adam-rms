@@ -23,7 +23,7 @@ Changes should be:
 - **Tested.** Every bug fix should come with an e2e test that fails before the fix and passes after it, and every new feature with tests for what it does (see Testing below).
 - **One issue or one module per PR**, so each change is easy to review.
 
-Take extra care with, and call out in the PR description, any change that touches authentication, billing/Stripe, instance scoping (multi-tenancy) or database migrations.
+Take extra care with, and call out in the PR description, any change that touches authentication, instance scoping (multi-tenancy) or database migrations.
 
 ## Technology Stack
 

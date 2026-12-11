@@ -279,21 +279,18 @@ If you are using an S3-compatible provider other than AWS (such as MinIO, Digita
 
 ---
 
-## Billing
+## Businesses
 
-Billing settings control how new instances (businesses) are created and whether Stripe billing integration is enabled.
+These settings control how new instances (businesses) are created.
 
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Allow all users to create new instances | `NEW_INSTANCE_ENABLED` | Select | `Enabled` | No | Whether users can create new instances themselves, or whether this must be done by an administrator. Options: `Enabled`, `Disabled`. |
-| Suspend new instances by default | `NEW_INSTANCE_SUSPENDED` | Select | `Do not suspend` | No | Whether newly created instances should be suspended by default. Useful for requiring administrator approval or a subscription before use. Options: `Do not suspend`, `Suspended`. |
-| Reason for suspending new instances | `NEW_INSTANCE_SUSPENDED_REASON_TYPE` | Select | `other` | No | What AdamRMS should prompt users to do when their new instance is suspended. Options: `noplan` (prompt to set up a plan), `billing` (prompt to fix a billing issue via Stripe), `other` (show custom text). |
-| Suspension reason for new instances | `NEW_INSTANCE_SUSPENDED_REASON` | Text | `as no subscription has been chosen.` | No | The reason shown to users when their new instance is suspended. Use this to explain what they need to do to get their instance activated. Max 180 characters. |
-| Stripe Key | `STRIPE_KEY` | Text | -- | No | The Stripe API key for billing support. Leave blank to disable Stripe billing. Requires permissions for billing portal, prices, sessions, and products. |
-| Stripe Webhook secret | `STRIPE_WEBHOOK_SECRET` | Text | -- | No | The secret key for verifying Stripe webhook events. |
+| Suspend new instances by default | `NEW_INSTANCE_SUSPENDED` | Select | `Do not suspend` | No | Whether newly created instances should be suspended by default. Useful for requiring a server administrator's approval before use: they enable each new instance from **Server > Businesses**. Options: `Do not suspend`, `Suspended`. |
+| Suspension reason for new instances | `NEW_INSTANCE_SUSPENDED_REASON` | Text | `until a server administrator has approved it.` | No | The reason shown to users when their new instance is suspended. Use this to explain what they need to do to get their instance activated. Max 180 characters. |
 
 :::note
-If you enable **Suspend new instances by default**, make sure you also configure the suspension reason type and message so that users understand what action they need to take.
+If you enable **Suspend new instances by default**, make sure you also set the suspension reason so that users understand why their new instance is suspended and who to ask.
 :::
 
 ---
