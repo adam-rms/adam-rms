@@ -3,7 +3,7 @@ import { dbQuery, expect, formData, test, type Session, type Tenant } from "../t
 
 /**
  * A crew vacancy counts the places it has filled. Places are filled by applying to a first-come-first-served
- * vacancy or by having an application accepted.
+ * vacancy or by having an application accepted, and are given back when that crew member is removed (issue #523).
  */
 
 const DATES = { start: "2036-08-01 09:00:00", end: "2036-08-02 18:00:00" };
@@ -42,8 +42,24 @@ function application(vacancyId: number) {
 
 const apply = (session: Session, t: Tenant, vacancyId: number) =>
   session.api("/api/projects/crew/crewRoles/apply.php", { instances_id: t.instanceId, formData: formData({ projectsVacantRoles_id: vacancyId }) });
+const unassign = (session: Session, t: Tenant, crewAssignmentId: number) =>
+  session.api("/api/projects/crew/unassign.php", { instances_id: t.instanceId, crewAssignments_id: crewAssignmentId });
 
-test("accepting an application fills a place", async ({ asA, tenants: { a } }) => {
+test("removing a crew member who took a first-come-first-served place gives the place back", async ({ asA, tenants: { a } }) => {
+  const vacancy = await newVacancy(asA, a, true);
+  expect((await apply(asA, a, vacancy.id)).json).toMatchObject({ result: true });
+  expect(slotsFilled(vacancy.id)).toBe(1);
+  const [crew] = crewOn(vacancy.project);
+  expect(crew).toMatchObject({ user: a.users.full.id, role: vacancy.name });
+
+  expect((await unassign(asA, a, crew.id)).json).toMatchObject({ result: true });
+  expect(crewOn(vacancy.project)).toEqual([]);
+  expect(slotsFilled(vacancy.id)).toBe(0);
+  // Their application no longer counts as successful, so it can't give the place back twice
+  expect(application(vacancy.id).status).toBe(2);
+});
+
+test("accepting an application fills a place, and removing that crew member gives it back", async ({ asA, tenants: { a } }) => {
   const vacancy = await newVacancy(asA, a, false);
   expect((await apply(asA, a, vacancy.id)).json).toMatchObject({ result: true });
   expect(slotsFilled(vacancy.id)).toBe(0);
@@ -55,4 +71,20 @@ test("accepting an application fills a place", async ({ asA, tenants: { a } }) =
   expect(slotsFilled(vacancy.id)).toBe(1);
   const [crew] = crewOn(vacancy.project);
   expect(crew).toMatchObject({ user: a.users.full.id, role: vacancy.name });
+
+  expect((await unassign(asA, a, crew.id)).json).toMatchObject({ result: true });
+  expect(slotsFilled(vacancy.id)).toBe(0);
+});
+
+test("removing crew who weren't recruited through a vacancy leaves its places alone", async ({ asA, tenants: { a } }) => {
+  const vacancy = await newVacancy(asA, a, true);
+  expect((await apply(asA, a, vacancy.id)).json).toMatchObject({ result: true });
+  // Someone else, added by hand to a role with the vacancy's name
+  dbQuery("INSERT INTO crewAssignments (projects_id, users_userid, crewAssignments_role, crewAssignments_deleted, crewAssignments_rank) VALUES (?, ?, ?, 0, 99)",
+    [vacancy.project, a.users.limited.id, vacancy.name]);
+  const byHand = crewOn(vacancy.project).find((crew) => crew.user === a.users.limited.id)!;
+
+  expect((await unassign(asA, a, byHand.id)).json).toMatchObject({ result: true });
+  expect(slotsFilled(vacancy.id)).toBe(1);
+  expect(application(vacancy.id).status).toBe(1);
 });
