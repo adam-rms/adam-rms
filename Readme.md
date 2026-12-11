@@ -41,7 +41,7 @@ The `main` branch is AdamRMS Open Source. The [`dash.adam-rms.com`](https://gith
 | Layer | Technology |
 |---|---|
 | **Backend** | PHP 8.3, Apache |
-| **Templating** | Twig v3.7 |
+| **Templating** | Twig v3.31 |
 | **Database** | MySQL 8.0 |
 | **File Storage** | Local folder, or AWS S3 (or S3-compatible) |
 | **Containerisation** | Docker (multi-arch: amd64, arm64) |

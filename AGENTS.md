@@ -29,9 +29,9 @@ Take extra care with, and call out in the PR description, any change that touche
 
 ### Backend
 
-- **PHP 8.3** (production runtime): Object-oriented patterns with some procedural code. Do not run on PHP 8.4 — Twig 3.7 compiles closure names that 8.4 formats differently, producing a parse error on logged-in pages
+- **PHP 8.3** (production runtime): Object-oriented patterns with some procedural code. PHP 8.4 is untested — Twig 3.7 failed on it (it compiled closure names that 8.4 formats differently, producing a parse error on logged-in pages). Twig 3.31 handles 8.4's closure names, but nothing here has been run on 8.4 since the upgrade, so run the e2e suite on it before relying on it
 - **MySQL Database**: Via custom `adam-rms/mysqli-database-class` wrapper
-- **Twig v3.7**: Templating engine for all views
+- **Twig v3.31**: Templating engine for all views
 - **Composer**: Dependency management
 
 ### Frontend (CDN-loaded, no build step)

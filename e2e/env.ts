@@ -3,7 +3,7 @@
  * Defaults match .devcontainer/docker-compose.yml and the CI MySQL service; override
  * any of them by setting the variable before running the tests.
  */
-/** Must match production (PHP 8.3) — Twig 3.7 produces invalid PHP on 8.4. */
+/** Must match production (PHP 8.3). PHP 8.4 is untested: Twig 3.7 produced invalid PHP on it, before the upgrade to 3.31. */
 export const PHP_BINARY = process.env.PHP_BINARY ?? "php";
 
 export const PORT = process.env.E2E_PORT ?? "8080";
