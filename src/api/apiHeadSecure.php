@@ -15,7 +15,7 @@ if (!$CONFIG['DEV']) {
 // As headSecure.php does for pages, refuse a suspended business everything except what the suspension page and the server admin pages need
 if ($AUTH->data['instance'] and $AUTH->data['instance']['instances_suspended'] == 1) {
     $apiPath = substr(realpath($_SERVER['SCRIPT_FILENAME']), strlen(__DIR__) + 1);
-    if (!preg_match('#^(instances/billing/|account/|server/|instances/(list|switch|addUserFromCode|addUserFromTrustedDomain|editInstanceServerAdmin|delete|unDelete|permanentlyDelete)\.php$|permissions/permissionsEditor\.php$|file/avatarGen\.php$)#', $apiPath)) {
+    if (!preg_match('#^(account/|server/|instances/(list|switch|addUserFromCode|addUserFromTrustedDomain|editInstanceServerAdmin|delete|unDelete|permanentlyDelete)\.php$|permissions/permissionsEditor\.php$|file/avatarGen\.php$)#', $apiPath)) {
         finish(false, ["code" => "INSTANCE-SUSPENDED", "message" => "This business is suspended"]);
     }
 }
@@ -35,3 +35,4 @@ $DBLIB->insert("analyticsEvents", [
     "analyticsEvents_action" => "API-CALL",
     "analyticsEvents_payload" => ($analyticsPayload !== null && strlen($analyticsPayload) > 65535) ? null : $analyticsPayload,
 ]);
+if (mt_rand(1, 1000) === 1) $bCMS->pruneAnalyticsEvents(); // Every so often, clear out a batch of events older than the retention period so the table can't grow without limit

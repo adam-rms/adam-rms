@@ -28,7 +28,6 @@ export const businessPages: PageCase[] = [
   { url: () => "/cms/list.php" },
   { url: (t) => `/cms/log.php?p=${t.cmsPageId}` },
   { url: (t) => `/cms/stats.php?p=${t.cmsPageId}` },
-  { url: () => "/instances/billing.php" },
   { url: () => "/instances/calendar.php" },
   { url: () => "/instances/calendarSettings.php" },
   { url: () => "/instances/configuration/asset-status.php" },

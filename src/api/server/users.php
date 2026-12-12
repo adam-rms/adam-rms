@@ -88,7 +88,7 @@ if (count($userIds) > 0) {
     $DBLIB->where("instances.instances_deleted", 0);
     $DBLIB->join("instancePositions", "userInstances.instancePositions_id=instancePositions.instancePositions_id", "LEFT");
     $DBLIB->join("instances", "instancePositions.instances_id=instances.instances_id", "LEFT");
-    $allInstances = $DBLIB->get("userInstances", null, ["userInstances.users_userid", "instances.instances_name", "instances.instances_planName", "userInstances.userInstances_label", "userInstances.userInstances_archived", "instancePositions.instancePositions_displayName"]);
+    $allInstances = $DBLIB->get("userInstances", null, ["userInstances.users_userid", "instances.instances_name", "userInstances.userInstances_label", "userInstances.userInstances_archived", "instancePositions.instancePositions_displayName"]);
     if ($allInstances) {
         foreach ($allInstances as $inst) {
             $instancesByUser[$inst['users_userid']][] = $inst;

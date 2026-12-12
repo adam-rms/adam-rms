@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, GitHub Copilot, etc.) working in
 
 ## Project Overview
 
-AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It provides comprehensive asset management, project tracking, client management, and billing capabilities for rental businesses in the entertainment industry.
+AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. It provides comprehensive asset management, project tracking, client management, and invoicing capabilities for rental businesses in the entertainment industry.
 
 ## Branches: Open Source and Hosted
 
@@ -23,15 +23,15 @@ Changes should be:
 - **Tested.** Every bug fix should come with an e2e test that fails before the fix and passes after it, and every new feature with tests for what it does (see Testing below).
 - **One issue or one module per PR**, so each change is easy to review.
 
-Take extra care with, and call out in the PR description, any change that touches authentication, billing/Stripe, instance scoping (multi-tenancy) or database migrations.
+Take extra care with, and call out in the PR description, any change that touches authentication, instance scoping (multi-tenancy) or database migrations.
 
 ## Technology Stack
 
 ### Backend
 
-- **PHP 8.3** (production runtime): Object-oriented patterns with some procedural code. Do not run on PHP 8.4 — Twig 3.7 compiles closure names that 8.4 formats differently, producing a parse error on logged-in pages
+- **PHP 8.3** (production runtime): Object-oriented patterns with some procedural code. PHP 8.4 is untested — Twig 3.7 failed on it (it compiled closure names that 8.4 formats differently, producing a parse error on logged-in pages). Twig 3.31 handles 8.4's closure names, but nothing here has been run on 8.4 since the upgrade, so run the e2e suite on it before relying on it
 - **MySQL Database**: Via custom `adam-rms/mysqli-database-class` wrapper
-- **Twig v3.7**: Templating engine for all views
+- **Twig v3.31**: Templating engine for all views
 - **Composer**: Dependency management
 
 ### Frontend (CDN-loaded, no build step)
@@ -47,10 +47,10 @@ Take extra care with, and call out in the PR description, any change that touche
 - **Twig**: Template rendering (`twig/twig`, `twig/string-extra`)
 - **Money Handling**: `moneyphp/money` for currency operations
 - **Authentication**: `firebase/php-jwt`, `hybridauth/hybridauth`
-- **Email**: `sendgrid/sendgrid`, `mailgun/mailgun-php`, `phpmailer/phpmailer`, `wildbit/postmark-php`
-- **Cloud Services**: `aws/aws-sdk-php` for S3 file storage
+- **Email**: `phpmailer/phpmailer` (SMTP, the default), `sendgrid/sendgrid`, `mailgun/mailgun-php`, `wildbit/postmark-php`
+- **Cloud Services**: `aws/aws-sdk-php` for S3 file storage. Composer removes every AWS service not listed under `extra` in `composer.json` (S3 and CloudFront), so add a service there before using it
 - **PDF/Excel**: `phpoffice/phpspreadsheet` for exports
-- **Error Tracking**: `sentry/sdk` for production error monitoring
+- **Error Tracking**: `sentry/sdk`, used only if the administrator configures a DSN
 - **Database Migrations**: `robmorgan/phinx`
 
 ### Website & Documentation
@@ -289,7 +289,7 @@ $formatted = apiMoney($amount); // Returns formatted currency string
 ### Error Handling
 
 - **Development**: `DEV_MODE=true` shows detailed errors
-- **Production**: Errors are logged to Sentry, minimal details exposed to users
+- **Production**: Minimal details are exposed to users; errors are sent to Sentry only if the administrator has configured a DSN
 - **API Errors**: Always return structured error responses via `finish()`
 
 ### Headers
@@ -356,11 +356,12 @@ final class AddFeatureColumn extends AbstractMigration
 - **Environment variables**: `DB_HOSTNAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, `DB_PORT`, `DEV_MODE`
 - **Database config**: Runtime config stored in `config` table (`config_key`/`config_value`), loaded via `Config` class in `src/common/libs/Config/Config.php`
 - Config structure defined in `src/common/libs/Config/configStructureArray.php`
+- **Content-Security-Policy**: built in `src/common/head.php` and sent only when `CSP_ENABLED` is `Enabled`. File storage hosts are taken from the S3 config, and administrators add others with `CSP_EXTRA_SOURCES`. If a page starts loading from a new outside host, add it there; never allow a host only a hosted service would use
 
 ## Testing & Quality
 
 - **E2E tests**: Playwright (TypeScript) in `e2e/`, run on every PR by `.github/workflows/e2e-tests.yml`. There are no unit tests.
-- **GitHub Actions**: E2E tests (`e2e-tests.yml`), Docker builds (`dockerBuild.yml`), API docs generation (`generateApiDocs.yaml`), and documentation sync (`syncDocsToAISearch.yml`)
+- **GitHub Actions**: E2E tests (`e2e-tests.yml`), Docker builds (`dockerBuild.yml`), API docs generation (`generateApiDocs.yaml`), a check of the PHP dependencies for security advisories (`composer-audit.yml`), and documentation sync (`syncDocsToAISearch.yml`)
 
 ### Running the E2E tests
 
@@ -388,7 +389,7 @@ npm test                          # set PHP_BINARY=php8.3 if `php` on your PATH 
 - Tests share one database and run serially; create the data each test needs rather than relying on what an earlier test left behind.
 - Multi-tenancy and permissions: `e2e/tenants.ts` gives a `test` with two seeded businesses, A and B (`e2e/setup/tenants.php`), logged-in HTTP sessions for their users, a user who belongs to both (`sharedUser`), and DB snapshots. Add cases to the tables in `authenticated/tenant-isolation.spec.ts` and `authenticated/permissions.spec.ts`.
 - Every page and API endpoint has at least one test. When you add one, add a test for it too, including tenant-isolation and permission cases if it takes record IDs or checks a permission.
-- **OpenAPI docs**: Auto-generated from `@OA\` annotations in PHP files via `zircote/swagger-php`
+- **OpenAPI docs**: Auto-generated from `@OA\` annotations in PHP files via `zircote/swagger-php` (a dev dependency: it isn't in the Docker image)
 - **License**: AGPLv3 - all changes must remain open source
 
 ## Development Environment

@@ -288,7 +288,7 @@ class bCMS
 
 
     // File visibility is based on their type (stored as s3files_meta_type).
-    // @see https://adam-rms.com/docs/v1/contributor/files for full file types 
+    // @see https://open-source.adam-rms.com/docs/v1/contributor/files for full file types 
     // This list is also used to populate the files deletion suggestor
     // A file that requiresInstance is one that requires the user to have the same instance as the file to view that file
     // A file that is secure requires an authenticated user to view it.
@@ -427,6 +427,52 @@ class bCMS
     } else {
       return "Version Unknown";
     }
+  }
+  function instanceLimitReachedMessage($instanceid, $type)
+  { //What to tell someone who has hit a limit a server administrator set for the business. $type is user, asset or project
+    global $DBLIB;
+    $DBLIB->where("instances_id", $instanceid);
+    $limit = $DBLIB->getValue("instances", "instances_" . $type . "Limit");
+    return "This business has reached its limit of " . $limit . " " . $type . ($limit == 1 ? "" : "s") . " set by your server administrator.";
+  }
+  /**
+   * Delete page view and API call events (analyticsEvents) older than the ANALYTICS_RETENTION_DAYS config value.
+   * At most $limit rows go in one call, oldest first, so it is cheap enough to run from an ordinary request.
+   * @return int The number of events deleted
+   */
+  function pruneAnalyticsEvents($limit = 5000)
+  {
+    global $DBLIB, $CONFIG;
+    $days = is_numeric($CONFIG['ANALYTICS_RETENTION_DAYS'] ?? null) ? intval($CONFIG['ANALYTICS_RETENTION_DAYS']) : 90; // Left blank means the default
+    if ($days < 1) return 0; // 0 keeps events forever
+    $cutoff = date("Y-m-d H:i:s", time() - ($days * 86400));
+    try {
+      // Events are added in time order, so if the first one is recent enough there is nothing to delete, and this avoids searching the whole table
+      $DBLIB->orderBy("analyticsEvents_id", "ASC");
+      $oldest = $DBLIB->getOne("analyticsEvents", ["analyticsEvents_timestamp"]);
+      if (!$oldest or $oldest['analyticsEvents_timestamp'] >= $cutoff) return 0;
+      // Only the oldest $limit events are looked at: the timestamp has no index, so searching by it alone reads (and locks) the whole table whenever fewer than $limit events have expired
+      $firstKept = $DBLIB->rawQuery("SELECT MIN(analyticsEvents_id) AS id FROM (SELECT analyticsEvents_id, analyticsEvents_timestamp FROM analyticsEvents ORDER BY analyticsEvents_id ASC LIMIT " . intval($limit) . ") AS oldest WHERE analyticsEvents_timestamp >= ?", [$cutoff])[0]['id'] ?? null;
+      if ($firstKept !== null) $DBLIB->where("analyticsEvents_id", $firstKept, "<");
+      else $DBLIB->where("analyticsEvents_timestamp", $cutoff, "<"); // Every one of them has expired
+      $DBLIB->orderBy("analyticsEvents_id", "ASC");
+      $DBLIB->delete("analyticsEvents", intval($limit));
+      return max(0, (int) $DBLIB->count);
+    } catch (Exception $e) {
+      $this->resetDatabaseQuery();
+      return 0; // Housekeeping must never break the request it happens to run in
+    }
+  }
+  /**
+   * The database class only clears the conditions of the query it was building once that query has succeeded, so
+   * after catching a failed query call this, or the next query is built with the failed one's conditions and fails too.
+   */
+  function resetDatabaseQuery()
+  {
+    global $DBLIB;
+    (function () {
+      $this->reset();
+    })->call($DBLIB);
   }
   function instanceHasUserCapacity($instanceid)
   {

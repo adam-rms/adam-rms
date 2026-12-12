@@ -33,7 +33,6 @@ The `main` branch is AdamRMS Open Source. The [`dash.adam-rms.com`](https://gith
 - **CMS** — Built-in content management for custom dashboard pages
 - **Search** — Global search across projects, clients, locations, users, and CMS pages
 - **File Storage** — documents and images kept on the server, or in S3-compatible cloud storage
-- **Billing Integration** — Stripe integration for subscription management
 - **Email Providers** — Pluggable email via SendGrid, Mailgun, Postmark, or SMTP
 - **API** — RESTful JSON API with [OpenAPI documentation](https://open-source.adam-rms.com/api)
 
@@ -42,7 +41,7 @@ The `main` branch is AdamRMS Open Source. The [`dash.adam-rms.com`](https://gith
 | Layer | Technology |
 |---|---|
 | **Backend** | PHP 8.3, Apache |
-| **Templating** | Twig v3.7 |
+| **Templating** | Twig v3.31 |
 | **Database** | MySQL 8.0 |
 | **File Storage** | Local folder, or AWS S3 (or S3-compatible) |
 | **Containerisation** | Docker (multi-arch: amd64, arm64) |

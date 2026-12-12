@@ -446,7 +446,7 @@
                                 {% for project in user.crewAssignments %}
                                     <tr>
                                         <td>
-                                            <a href="{{ CONFIG.ROOTURL }}/project/?id={{ project.projects_id }}">{{ project.clients_name ? project.clients_name ~ " - " }}{{ project.projects_name }}</a>
+                                            <a href="{{ CONFIG.ROOTURL }}/project/?id={{ project.projects_id }}">{{ project.clients_name ? project.clients_name ~ " - " }}{{ project.parentProjects_name ? project.parentProjects_name ~ " - " }}{{ project.projects_name }}</a>
                                         </td>
                                         <td>
                                             {{ project.projects_dates_use_start|date("M Y") }}

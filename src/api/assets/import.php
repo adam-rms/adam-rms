@@ -73,6 +73,14 @@ function formatMoney(float $value): string
 
 //Loop through the CSV file and import each row
 //From this point, finish() is not used to return errors, instead the script will 
+// The asset limit a server administrator may have set (0 is unlimited): read it once, rather than counting the whole inventory for every row
+$DBLIB->where("instances_id", $instances_id);
+$assetLimit = intval($DBLIB->getValue("instances", "instances_assetLimit"));
+if ($assetLimit > 0) {
+    $DBLIB->where("instances_id", $instances_id);
+    $DBLIB->where("assets_deleted", 0);
+    $assetsRemaining = $assetLimit - intval($DBLIB->getValue("assets", "COUNT(assets_id)"));
+}
 // continue and return a list of successfully added and failed assets
 for ($i = 1; $i < count($csv); $i++) {
     $row = $csv[$i];
@@ -101,6 +109,11 @@ for ($i = 1; $i < count($csv); $i++) {
             continue; 
         }
     } else $row[9] = generateNewTag();
+
+    if ($assetLimit > 0 and $assetsRemaining <= 0) {
+        array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => $bCMS->instanceLimitReachedMessage($instances_id, "asset")]);
+        continue;
+    }
     
     //Asset Type
     if (!isset($row[0]) or $row[0] == null) {
@@ -210,17 +223,19 @@ for ($i = 1; $i < count($csv); $i++) {
         "asset_definableFields_8" => $row[33],
         "asset_definableFields_9" => $row[34],
         "asset_definableFields_10" => $row[35],
-        "assets_dayRate" => $row[12] != "" ? floatval(sanitizeNumericString($row[12])) : null,
-        "assets_weekRate" => $row[13] != "" ? floatval(sanitizeNumericString($row[13])) : null,
-        "assets_value" => $row[14] != "" ? floatval(sanitizeNumericString($row[14])) : null,
+        "assets_dayRate" => $row[12] != "" ? formatMoney(floatval(sanitizeNumericString($row[12]))) : null,
+        "assets_weekRate" => $row[13] != "" ? formatMoney(floatval(sanitizeNumericString($row[13]))) : null,
+        "assets_value" => $row[14] != "" ? formatMoney(floatval(sanitizeNumericString($row[14]))) : null,
         "assets_mass" => $row[15] != "" ? floatval(sanitizeNumericString($row[15])) : null,
     ];
 
     try {
         $asset['assets_id'] = $DBLIB->insert("assets", $asset);
         $asset['row'] = $i; //Add Row ID to asset array for logging output
-        if ($asset['assets_id']) array_push($successfulAssets, $asset);
-        else array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => "Unknown error"]);
+        if ($asset['assets_id']) {
+            array_push($successfulAssets, $asset);
+            if ($assetLimit > 0) $assetsRemaining--;
+        } else array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => "Unknown error"]);
     } catch (Exception $e) {
         $asset['row'] = $i; //Add Row ID to asset array for logging output
         array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => "Database error: " . $e->getMessage()]);

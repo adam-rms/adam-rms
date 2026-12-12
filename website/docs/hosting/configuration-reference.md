@@ -45,7 +45,7 @@ The **Root URL** is critically important. If it is misconfigured, it will preven
 Email settings control whether and how AdamRMS sends emails to users. When email is enabled, users will also be required to verify their email addresses on signup.
 
 :::tip
-You will need to configure an email provider before enabling email sending. AdamRMS supports Sendgrid, Mailgun, Postmark, and SMTP. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email).
+You will need to configure an email provider before enabling email sending. AdamRMS supports SMTP, Sendgrid, Mailgun, Postmark and Cloudflare. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email).
 :::
 
 ### Core Email Settings
@@ -53,7 +53,7 @@ You will need to configure an email provider before enabling email sending. Adam
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Email sending | `EMAILS_ENABLED` | Select | `Disabled` | No | Whether AdamRMS should send emails to users. If enabled, a provider must be configured below. |
-| Email provider | `EMAILS_PROVIDER` | Select | `Sendgrid` | No | Which provider AdamRMS should use to send emails. Options: `Sendgrid`, `Mailgun`, `Postmark`, `SMTP`. Ignored if email sending is disabled. |
+| Email provider | `EMAILS_PROVIDER` | Select | `SMTP` | No | Which provider AdamRMS should use to send emails. Options: `Sendgrid`, `Mailgun`, `Postmark`, `SMTP`, `Cloudflare`. Ignored if email sending is disabled. |
 | From email address | `EMAILS_FROMEMAIL` | Email | `adamrms@example.com` | No | The email address to send emails from. Must be a valid email address. |
 | Email Service API key | `EMAILS_PROVIDERS_APIKEY` | Secret | -- | No | The API key to use if Sendgrid, Mailgun, or Postmark is selected as the provider. |
 | Email Footer | `EMAILS_FOOTER` | Text | AdamRMS default footer | No | Footer text appended to all outgoing emails. |
@@ -121,14 +121,17 @@ Settings that control user signup and authentication security.
 | User Signup | `AUTH_SIGNUP_ENABLED` | Select | `Enabled` | Yes | Whether new users can create an account. Disabling this means new users cannot sign up themselves. Options: `Enabled`, `Disabled`. |
 | JWT Key | `AUTH_JWTKey` | Secret | Auto-generated (64 characters) | Yes | The key used for signing JWTs. Must be exactly 64 uppercase alphanumeric characters. If you are setting up AdamRMS for the first time, the generated default value will be fine. |
 | Next password hashing algorithm | `AUTH_NEXTHASH` | Select | `sha256` | No | The hashing algorithm to use for new passwords. Options: `sha256`, `sha512`. Changing this will not require users to change their passwords; the new algorithm is applied the next time a user changes their password. |
-| Content Security Policy | `CSP_ENABLED` | Select | `Disabled` | No | Whether to send a `Content-Security-Policy` header with every page response. Enabling this improves security but may block uploads to storage providers whose endpoints are not in the built-in allowlist (e.g. custom Backblaze B2 or MinIO endpoints). Disable if you experience network errors when uploading files. Options: `Enabled`, `Disabled`. |
+| Content Security Policy | `CSP_ENABLED` | Select | `Disabled` | No | Whether to send a `Content-Security-Policy` header with every page response. Enabling this improves security. Your file storage endpoints are allowed automatically; anything else your pages load from another site must be listed in the extra sources setting. Options: `Enabled`, `Disabled`. |
+| Content Security Policy extra sources | `CSP_EXTRA_SOURCES` | Text | -- | No | Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces. For example: `https://analytics.example.com https://*.example.org`. Max 400 characters. |
 
 :::note
 **Changing the JWT Key will invalidate all existing user sessions.** Users will need to log in again. Only change this if you have a specific reason to do so, such as a suspected security compromise.
 :::
 
 :::tip
-If you are using a custom S3-compatible storage provider such as Backblaze B2 or MinIO and are seeing network errors when uploading files, ensure **Content Security Policy** is set to `Disabled` (the default).
+When the Content Security Policy is enabled, browsers may only load from this installation, the CDNs AdamRMS itself uses (`cdnjs.cloudflare.com`, Google Fonts), YouTube (for training modules) and your file storage. The storage addresses are worked out from the **File Storage** settings (the browser endpoint, with and without the bucket name in front, the CDN endpoint if enabled and the Cloudflare image transform domain), so MinIO, Backblaze B2, Cloudflare R2 and other S3-compatible providers work without extra setup.
+
+If you add something that loads from another site, such as a tracker in **Analytics Tracking Links**, list that site in **Content Security Policy extra sources**. Each entry is a host, optionally with a scheme, a leading `*.` and a port; paths aren't accepted.
 :::
 
 | Setting | Validation | Env Fallback |
@@ -137,6 +140,7 @@ If you are using a custom S3-compatible storage provider such as Backblaze B2 or
 | JWT Key | Exactly 64 characters, uppercase letters and digits only (`A-Z`, `0-9`) | `CONFIG_AUTH_JWTKey` |
 | Next password hashing algorithm | Must be `sha256` or `sha512` | -- |
 | Content Security Policy | Must be `Enabled` or `Disabled` | `CONFIG_CSP_ENABLED` |
+| Content Security Policy extra sources | Each entry must be a site address such as `https://example.com` or `https://*.example.com` | `CONFIG_CSP_EXTRA_SOURCES` |
 
 ---
 
@@ -188,6 +192,7 @@ Settings to customise the appearance and branding of your AdamRMS installation.
 | Support URL | `LINKS_SUPPORTURL` | URL | `https://open-source.adam-rms.com/support/` | No | The URL for links to the support page. |
 | Terms of service URL | `LINKS_TERMSOFSERVICEURL` | URL | -- | No | The URL to the terms of service page, linked from the login page. If not set, the link will not be shown. |
 | Analytics Tracking Links | `FOOTER_ANALYTICS` | Text | -- | No | Code to insert into the footer of all pages, such as a Google Analytics tracking snippet. |
+| Days to keep page view history | `ANALYTICS_RETENTION_DAYS` | Number | `90` | No | Every page view and API call is recorded for the server analytics pages. Records older than this many days are deleted automatically, a few thousand at a time. Set to `0` to keep them forever. An installation that already had older history when it was upgraded keeps everything (`0`) until you set this. |
 
 | Setting | Env Fallback |
 |---------|--------------|
@@ -196,6 +201,7 @@ Settings to customise the appearance and branding of your AdamRMS installation.
 | Support URL | -- |
 | Terms of service URL | -- |
 | Analytics Tracking Links | -- |
+| Days to keep page view history | `CONFIG_ANALYTICS_RETENTION_DAYS` |
 
 :::tip
 If you are running AdamRMS as a white-label product for your organisation, set the **Whitelabel project name override** to your preferred name. This name will appear throughout the interface in place of "AdamRMS".
@@ -279,28 +285,25 @@ If you are using an S3-compatible provider other than AWS (such as MinIO, Digita
 
 ---
 
-## Billing
+## Businesses
 
-Billing settings control how new instances (businesses) are created and whether Stripe billing integration is enabled.
+These settings control how new instances (businesses) are created.
 
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Allow all users to create new instances | `NEW_INSTANCE_ENABLED` | Select | `Enabled` | No | Whether users can create new instances themselves, or whether this must be done by an administrator. Options: `Enabled`, `Disabled`. |
-| Suspend new instances by default | `NEW_INSTANCE_SUSPENDED` | Select | `Do not suspend` | No | Whether newly created instances should be suspended by default. Useful for requiring administrator approval or a subscription before use. Options: `Do not suspend`, `Suspended`. |
-| Reason for suspending new instances | `NEW_INSTANCE_SUSPENDED_REASON_TYPE` | Select | `other` | No | What AdamRMS should prompt users to do when their new instance is suspended. Options: `noplan` (prompt to set up a plan), `billing` (prompt to fix a billing issue via Stripe), `other` (show custom text). |
-| Suspension reason for new instances | `NEW_INSTANCE_SUSPENDED_REASON` | Text | `as no subscription has been chosen.` | No | The reason shown to users when their new instance is suspended. Use this to explain what they need to do to get their instance activated. Max 180 characters. |
-| Stripe Key | `STRIPE_KEY` | Text | -- | No | The Stripe API key for billing support. Leave blank to disable Stripe billing. Requires permissions for billing portal, prices, sessions, and products. |
-| Stripe Webhook secret | `STRIPE_WEBHOOK_SECRET` | Text | -- | No | The secret key for verifying Stripe webhook events. |
+| Suspend new instances by default | `NEW_INSTANCE_SUSPENDED` | Select | `Do not suspend` | No | Whether newly created instances should be suspended by default. Useful for requiring a server administrator's approval before use: they enable each new instance from **Server > Businesses**. Options: `Do not suspend`, `Suspended`. |
+| Suspension reason for new instances | `NEW_INSTANCE_SUSPENDED_REASON` | Text | `until a server administrator has approved it.` | No | The reason shown to users when their new instance is suspended. Use this to explain what they need to do to get their instance activated. Max 180 characters. |
 
 :::note
-If you enable **Suspend new instances by default**, make sure you also configure the suspension reason type and message so that users understand what action they need to take.
+If you enable **Suspend new instances by default**, make sure you also set the suspension reason so that users understand why their new instance is suspended and who to ask.
 :::
 
 ---
 
 ## Telemetry
 
-Telemetry settings control what information is sent to the Bithell Studios telemetry server. Telemetry helps the development team understand how AdamRMS is being used. For more details, see the [telemetry privacy policy](https://telemetry.bithell.studio/privacy-and-security).
+Telemetry settings control what information is sent to the Bithell Studios telemetry server. Telemetry helps the development team understand how AdamRMS is being used. It is sent when someone logs in, at most once a day, and a telemetry server that can't be reached doesn't stop the login. For more details, see the [telemetry privacy policy](https://telemetry.bithell.studio/privacy-and-security).
 
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
@@ -332,6 +335,7 @@ Many configuration values can be set via environment variables as a fallback whe
 | `AUTH_SIGNUP_ENABLED` | `CONFIG_SIGNUP_ENABLED` |
 | `AUTH_JWTKey` | `CONFIG_AUTH_JWTKey` |
 | `PROJECT_NAME` | `CONFIG_PROJECT_NAME` |
+| `ANALYTICS_RETENTION_DAYS` | `CONFIG_ANALYTICS_RETENTION_DAYS` |
 | `FILES_ENABLED` | `CONFIG_FILES_ENABLED` |
 | `FILES_STORAGE_DRIVER` | `CONFIG_FILES_STORAGE_DRIVER` |
 | `FILES_LOCAL_PATH` | `CONFIG_FILES_LOCAL_PATH` |

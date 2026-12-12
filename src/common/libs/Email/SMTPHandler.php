@@ -12,6 +12,12 @@ class SMTPEmailHandler extends EmailHandler
   public static function sendEmail($user, $subject, $body): bool
   {
     global $CONFIG, $CONFIGCLASS;
+
+    if ($CONFIGCLASS->get('EMAILS_SMTP_SERVER') == false) {
+      trigger_error("Email Provider is SMTP, but SMTP server not set", E_USER_WARNING);
+      return true;
+    }
+
     $emailFromDomain = parent::domainFromEmail($CONFIGCLASS->get('EMAILS_FROMEMAIL'));
     try {
       $mail = new PHPMailer(true);
@@ -21,6 +27,9 @@ class SMTPEmailHandler extends EmailHandler
 
       //Server settings
       $mail->isSMTP();
+      // PHPMailer waits up to 5 minutes for a server that doesn't answer, for each email, holding up the page that is sending
+      $mail->Timeout = 15;
+      $mail->getSMTPInstance()->Timelimit = 15;
       $mail->Host = $CONFIGCLASS->get('EMAILS_SMTP_SERVER');
       $mail->Port = $CONFIGCLASS->get('EMAILS_SMTP_PORT');
       if ($CONFIGCLASS->get('EMAILS_SMTP_USERNAME') && $CONFIGCLASS->get('EMAILS_SMTP_PASSWORD')) {
@@ -53,11 +62,12 @@ class SMTPEmailHandler extends EmailHandler
       if ($sent) {
         return parent::logEmail($user, $subject, $body);
       } else {
-        trigger_error($mail->ErrorInfo, E_USER_ERROR);
+        // Logged, not raised as an error: a mail server that is down must not stop the page that tried to send
+        error_log("AdamRMS - SMTP email could not be sent: " . $mail->ErrorInfo);
       }
       return false;
     } catch (Exception $e) {
-      trigger_error($e, E_USER_ERROR);
+      error_log("AdamRMS - SMTP email could not be sent: " . $e->getMessage());
       return false;
     }
   }

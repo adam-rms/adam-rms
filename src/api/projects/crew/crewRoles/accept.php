@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../apiHeadSecure.php';
 
-if (!$AUTH->instancePermissionCheck("PROJECTS:PROJECT_CREW:VIEW:VIEW_AND_APPLY_FOR_CREW_ROLES")) die("404");
+if (!$AUTH->instancePermissionCheck("PROJECTS:PROJECT_CREW:EDIT:CREW_RECRUITMENT")) die("404"); //The permission the applications page needs: applying for a role doesn't let you decide applications
 
 $DBLIB->where("projectsVacantRoles.projectsVacantRoles_deleted",0);
 $DBLIB->where("projects.instances_id", $AUTH->data['instance']['instances_id']);
@@ -11,22 +11,25 @@ $DBLIB->join("projectsVacantRoles","projectsVacantRolesApplications.projectsVaca
 $DBLIB->join("projects","projectsVacantRoles.projects_id=projects.projects_id","LEFT");
 $DBLIB->join("users","projectsVacantRolesApplications.users_userid=users.users_userid","LEFT");
 $DBLIB->where("projectsVacantRolesApplications.projectsVacantRolesApplications_deleted",0);
+$DBLIB->where("projectsVacantRolesApplications.projectsVacantRolesApplications_withdrawn",0);
+$DBLIB->where("projectsVacantRolesApplications.projectsVacantRolesApplications_status",0); //Only an application still waiting for a decision, so one can't be accepted twice (filling two places) or rejected after it was accepted
 $DBLIB->where("projectsVacantRolesApplications_id",$_POST["projectsVacantRolesApplications_id"]);
-$application = $DBLIB->getOne("projectsVacantRolesApplications", ["projectsVacantRolesApplications_id","projects_name","projects.projects_id","projectsVacantRoles_name","users.users_userid","projectsVacantRoles_name","projectsVacantRoles_slotsFilled"]);
+$application = $DBLIB->getOne("projectsVacantRolesApplications", ["projectsVacantRolesApplications_id","projects_name","projects.projects_id","projectsVacantRoles_name","users.users_userid","projectsVacantRoles.projectsVacantRoles_id","projectsVacantRoles_slotsFilled"]);
 if (!$application) finish(false,["message"=>"Application not found"]);
 if (!$bCMS->userIsInInstance($application['users_userid'], $AUTH->data['instance']['instances_id'])) finish(false, ["message"=>"This user is no longer in the business"]);
 
 $insert = $DBLIB->insert("crewAssignments", [
     "projects_id" => $application["projects_id"],
     "users_userid" => $application['users_userid'],
-    "crewAssignments_role" => $application['projectsVacantRoles_name']
+    "crewAssignments_role" => $application['projectsVacantRoles_name'],
+    "projectsVacantRolesApplications_id" => $application['projectsVacantRolesApplications_id']
 ]);
 if (!$insert) finish(false, ["message"=>"Could not assign this user to the role"]);
 
 $bCMS->auditLog("ASSIGN-CREW", "crewAssignments", "Assign via vacancy application success", $AUTH->data['users_userid'],$application['users_userid'], $application['projects_id']);
 
 $DBLIB->where("projectsVacantRoles_id",$application['projectsVacantRoles_id']);
-$DBLIB->update("projectsVacantRoles",["projectsVacantRoles_slotsFilled"=>$application['projectsVacantRoles_slotsFilled']+1],1);
+$DBLIB->update("projectsVacantRoles",["projectsVacantRoles_slotsFilled"=>$DBLIB->inc(1)],1);
 
 $DBLIB->where("projectsVacantRolesApplications_id",$application["projectsVacantRolesApplications_id"]);
 $DBLIB->update("projectsVacantRolesApplications",["projectsVacantRolesApplications_status"=>1]);
@@ -39,7 +42,7 @@ finish(true);
  *     path="/projects/crew/crewRoles/accept.php", 
  *     summary="Accept Vacant Role Application", 
  *     description="Accept a vacant role application  
-Requires Instance Permission PROJECTS:PROJECT_CREW:VIEW:VIEW_AND_APPLY_FOR_CREW_ROLES
+Requires Instance Permission PROJECTS:PROJECT_CREW:EDIT:CREW_RECRUITMENT
 ", 
  *     operationId="acceptVacantRoleApplication", 
  *     tags={"recruitment"}, 

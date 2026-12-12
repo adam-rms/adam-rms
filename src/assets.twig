@@ -281,7 +281,7 @@
                                                                             <th>Cost/week</th>
                                                                             <th style="width:1%"><i class="fas fa-flag"></i></th>
                                                                             <th style="width:30px;">
-                                                                                <button class="btn btn-success addToBasketAssetTypeButton" {% if asset.countAvailable < 1 %} disabled {% endif %}" title "Add all of this asset type to the project" data-assetTypeId="{{ asset.assetTypes_id }}"><i class="fas fa-dolly"></i></button>
+                                                                                <button class="btn btn-success addToBasketAssetTypeButton" {% if asset.countAvailable < 1 %} disabled {% endif %} title="Add all of these assets to the project" data-assetTypeId="{{ asset.assetTypes_id }}"><i class="fas fa-dolly"></i></button>
                                                                             </th>
                                                                         </tr>
                                                                         {% for thisasset in asset.tags %}
@@ -637,7 +637,9 @@ $(document).ready(function () {
     $(".addToBasketAssetTypeButton").click(function () {
         const thisButton = $(this);
         var assetTypeId = thisButton.data("assettypeid");
-        ajaxcall("projects/assets/assign.php", {"assetTypes_id":assetTypeId,"projects_id":"{{ searchResults.SEARCH.PROJECT_ID }}"}, function (data) {
+        //Only the assets of this type that the search found, which may not be all of them
+        var assetIds = $(".addToBasketAssetButton[data-assettypeid=" + assetTypeId + "]").map(function() { return $(this).data("assetid"); }).get();
+        ajaxcall("projects/assets/assign.php", {"assetTypes_id":assetTypeId,"assets_ids":assetIds.join(","),"projects_id":"{{ searchResults.SEARCH.PROJECT_ID }}"}, function (data) {
             var failedIds = (data.response && data.response.failed ? data.response.failed : []).map(function(f) { return f.assets_id; });
             $(".addToBasketAssetButton[data-assettypeid=" + assetTypeId + "]").each(function() {
                 var assetId = $(this).data("assetid");

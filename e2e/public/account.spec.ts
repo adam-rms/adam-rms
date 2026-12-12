@@ -64,6 +64,21 @@ test.describe("password reset", () => {
     expect(codes()).toBe(before + 1);
   });
 
+  // A mail server that is down, or a wrong SMTP password, used to end the request with a fatal error and an empty
+  // response, on every action that sends an email
+  test("api/login/forgotPassword.php still answers when the SMTP server can't be reached", async ({ request }) => {
+    const { a } = tenants;
+    const settings = { EMAILS_ENABLED: "Enabled", EMAILS_PROVIDER: "SMTP", EMAILS_SMTP_SERVER: "127.0.0.1", EMAILS_SMTP_PORT: "1", EMAILS_SMTP_ENCRYPTION: "None" };
+    for (const [key, value] of Object.entries(settings)) dbQuery("REPLACE INTO config (config_key, config_value) VALUES (?, ?)", [key, value]);
+    try {
+      const response = await request.post("/api/login/forgotPassword.php", { form: { formInput: a.users.limited.email } });
+      expect(await response.text()).toBe(JSON.stringify({ result: true, response: true }));
+      expect(dbQuery("SELECT emailSent_id FROM emailSent WHERE users_userid = ?", [a.users.limited.id])).toEqual([]);
+    } finally {
+      for (const key of Object.keys(settings)) dbQuery("DELETE FROM config WHERE config_key = ?", [key]);
+    }
+  });
+
   test("api/account/passwordReset.php asks before resetting, then resets once", async ({ request }) => {
     const { a } = tenants;
     const code = newCode(a.users.limited.id);

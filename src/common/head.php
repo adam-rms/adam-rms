@@ -42,9 +42,12 @@ if (getenv('DEV_MODE') == "true") {
     ini_set('display_startup_errors', 1);
     error_reporting(E_ERROR | E_PARSE);
 } else {
+    // Never show errors to visitors, but do log them (to the web server's error log, which Docker shows in the
+    // container's log) and let Sentry see them. Warnings and notices are left out as they'd drown out real errors.
     ini_set('display_errors', 0);
     ini_set('display_startup_errors', 0);
-    error_reporting(0);
+    ini_set('log_errors', 1);
+    error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 }
 
 /* DATBASE CONNECTION */
@@ -285,7 +288,13 @@ require_once __DIR__ . '/libs/twigExtensions.php';
 
 // Try to open up a session cookie
 try {
-    session_set_cookie_params(43200); //12hours
+    session_set_cookie_params([
+        "lifetime" => 43200, //12hours
+        "path" => "/",
+        "httponly" => true, //Scripts have no need to read it
+        "samesite" => "Lax", //Not Strict: the cookie has to come back with the redirect from Google/Microsoft sign-in and with links in emails
+        "secure" => (!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== "off") or stripos((string) $CONFIG['ROOTURL'], "https://") === 0,
+    ]);
     session_start(); //Open up the session
 } catch (Exception $e) {
     //Do Nothing
@@ -301,53 +310,39 @@ $CSP = [
         ["value" => "'self'", "comment" => ""],
         ["value" => "'unsafe-inline'", "comment" => "We have loads of inline JS"],
         ["value" => "'unsafe-eval'", "comment" => ""],
-        ["value" => "https://*.adam-rms.com", "comment" => ""],
         ["value" => "https://cdnjs.cloudflare.com", "comment" => ""],
-        ["value" => "https://static.cloudflareinsights.com", "comment" => ""],
         ["value" => "https://www.youtube.com", "comment" => "Training modules allow youtube embed"],
-        ["value" => "https://*.ytimg.com", "comment" => "Training modules allow youtube embed"],
-        ["value" => "https://js.stripe.com", "comment" => "Stripe payment pricing table"]
+        ["value" => "https://*.ytimg.com", "comment" => "Training modules allow youtube embed"]
     ],
     "style-src" => [
         ["value" => "'unsafe-inline'", "comment" => "We have loads of inline CSS"],
         ["value" => "'self'", "comment" => ""],
-        ["value" => "https://*.adam-rms.com", "comment" => ""],
         ["value" => "https://cdnjs.cloudflare.com", "comment" => ""],
         ["value" => "https://fonts.googleapis.com", "comment" => "Google fonts is used extensivley"]
     ],
     "font-src" => [
         ["value" => "'self'", "comment" => ""],
         ["value" => "data:", "comment" => ""],
-        ["value" => "https://*.adam-rms.com", "comment" => ""],
         ["value" => "https://fonts.googleapis.com", "comment" => "Google fonts is used extensivley"],
         ["value" => "https://fonts.gstatic.com", "comment" => "Google fonts is used extensivley"],
         ["value" => "https://cdnjs.cloudflare.com", "comment" => "Libraries referenced in HTML"]
     ],
     "manifest-src" => [
-        ["value" => "'self'", "comment" => ""],
-        ["value" => "https://*.adam-rms.com", "comment" => "Show images on mobile devices like favicons"]
+        ["value" => "'self'", "comment" => ""]
     ],
     "img-src" => [
         ["value" => "'self'", "comment" => ""],
         ["value" => "data:", "comment" => ""],
         ["value" => "blob:", "comment" => ""],
-        ["value" => "https://*.adam-rms.com", "comment" => ""],
         ["value" => "https://cdnjs.cloudflare.com", "comment" => "Libraries referenced in HTML"],
-        ["value" => "https://cloudflareinsights.com", "comment" => ""],
         ["value" => "https://*.ytimg.com", "comment" => "Training modules allow youtube embed"]
     ],
     "connect-src" => [
         ["value" => "'self'", "comment" => ""],
-        ["value" => "https://*.adam-rms.com", "comment" => ""],
-        ["value" => "https://sentry.io", "comment" => ""],
-        ["value" => "https://cloudflareinsights.com", "comment" => ""],
-        ["value" => "https://*.amazonaws.com", "comment" => "To allow S3 uploads"],
-        ["value" => "https://*.r2.cloudflarestorage.com", "comment" => "Cloudflare R2 bucket uploads"],
         ["value" => "https://cdnjs.cloudflare.com", "comment" => "Browser fetches source maps from CDN scripts"],
     ],
     "frame-src" => [
-        ["value" => "https://www.youtube.com", "comment" => "Training modules allow youtube embed"],
-        ["value" => "https://js.stripe.com", "comment" => "Stripe payment pricing table"]
+        ["value" => "https://www.youtube.com", "comment" => "Training modules allow youtube embed"]
     ],
     "object-src" => [
         ["value" => "'self'", "comment" => ""],
@@ -361,15 +356,46 @@ $CSP = [
         ["value" => "'self'", "comment" => ""]
     ]
 ];
-if (!empty($CONFIG['ANALYTICS_CLARITY_PROJECT_ID'])) {
-    // https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-csp
-    $CSP['script-src'][] = ["value" => "https://*.clarity.ms", "comment" => "Microsoft Clarity analytics"];
-    $CSP['connect-src'][] = ["value" => "https://*.clarity.ms", "comment" => "Microsoft Clarity analytics"];
-    $CSP['connect-src'][] = ["value" => "https://c.bing.com", "comment" => "Microsoft Clarity telemetry"];
-    $CSP['img-src'][] = ["value" => "https://*.clarity.ms", "comment" => "Microsoft Clarity"];
-}
 
 if ($CONFIG['CSP_ENABLED'] === "Enabled") {
+    // The only values allowed into the header from config: a host, optionally with a scheme, a leading "*." and a port
+    $CSPSourcePattern = '/^((https?|wss?):\/\/)?(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(:\d{1,5})?$/';
+
+    // Browsers upload to and show files from the file storage, wherever this installation keeps it (AWS S3, MinIO, Backblaze B2, Cloudflare R2 etc.)
+    $CSPStorageSources = [];
+    $CSPStorageBucket = $CONFIGCLASS->get('AWS_S3_BUCKET');
+    if ($CSPStorageBucket) { //Whichever driver new uploads use, older files may still be in the bucket
+        $CSPStorageURLs = [$CONFIGCLASS->get('AWS_S3_BROWSER_ENDPOINT')];
+        if ($CONFIGCLASS->get('AWS_CLOUDFRONT_ENABLED') === 'Enabled') $CSPStorageURLs[] = $CONFIGCLASS->get('AWS_CLOUDFRONT_ENDPOINT');
+        foreach ($CSPStorageURLs as $index => $CSPStorageURL) {
+            $CSPStorageURL = parse_url((string) $CSPStorageURL);
+            if (!is_array($CSPStorageURL) or !isset($CSPStorageURL['scheme'], $CSPStorageURL['host'])) continue;
+            $CSPStoragePort = isset($CSPStorageURL['port']) ? ":" . $CSPStorageURL['port'] : "";
+            $CSPStorageSources[] = $CSPStorageURL['scheme'] . "://" . $CSPStorageURL['host'] . $CSPStoragePort;
+            // Unless path-style requests are on, the bucket is reached at a subdomain of the endpoint
+            if ($index === 0) $CSPStorageSources[] = $CSPStorageURL['scheme'] . "://" . $CSPStorageBucket . "." . $CSPStorageURL['host'] . $CSPStoragePort;
+        }
+    }
+    // Images can be resized through an image transform domain whichever storage driver holds them, Local included
+    $CSPTransformURL = parse_url((string) $CONFIGCLASS->get('CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN'));
+    if (is_array($CSPTransformURL) and isset($CSPTransformURL['scheme'], $CSPTransformURL['host'])) {
+        $CSPStorageSources[] = $CSPTransformURL['scheme'] . "://" . $CSPTransformURL['host'] . (isset($CSPTransformURL['port']) ? ":" . $CSPTransformURL['port'] : "");
+    }
+    foreach (array_unique($CSPStorageSources) as $CSPSource) {
+        if (!preg_match($CSPSourcePattern, $CSPSource)) continue;
+        foreach (["img-src", "connect-src"] as $CSPDirective) {
+            $CSP[$CSPDirective][] = ["value" => $CSPSource, "comment" => "File storage"];
+        }
+    }
+
+    // Extra sources the administrator has allowed, such as an analytics host
+    foreach (array_unique(preg_split('/[\s,]+/', (string) $CONFIG['CSP_EXTRA_SOURCES'], -1, PREG_SPLIT_NO_EMPTY)) as $CSPSource) {
+        if (!preg_match($CSPSourcePattern, $CSPSource)) continue;
+        foreach (["script-src", "style-src", "font-src", "img-src", "connect-src", "frame-src"] as $CSPDirective) {
+            $CSP[$CSPDirective][] = ["value" => $CSPSource, "comment" => "Set in config"];
+        }
+    }
+
     $CSPString = "Content-Security-Policy: ";
     foreach ($CSP as $key => $value) {
         $CSPString .= $key;

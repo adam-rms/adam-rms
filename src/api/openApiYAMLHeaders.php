@@ -9,9 +9,8 @@
  *  description="AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. This is the API listing for the v1 API, which is currently in Production and active development. You can find out more about AdamRMS at [https://open-source.adam-rms.com](https://open-source.adam-rms.com).",
  *  termsOfService="https://open-source.adam-rms.com/legal",
  *  @OA\Contact(
- *   name="AdamRMS Support",
- *   email="support@adam-rms.com",
- *   url="https://github.com/adam-rms",
+ *   name="AdamRMS on GitHub",
+ *   url="https://github.com/adam-rms/adam-rms",
  *  ),
  *  @OA\License(
  *   name="GNU Affero General Public License v3.0",
@@ -22,8 +21,13 @@
 
 /**
  * @OA\Server(
- *  description="Production",
- *  url="https://dash.adam-rms.com/api/",
+ *  description="Your AdamRMS installation",
+ *  url="https://{host}/api/",
+ *  @OA\ServerVariable(
+ *   serverVariable="host",
+ *   default="your-installation.example",
+ *   description="The address of your AdamRMS installation (its root URL, without https://)",
+ *  )
  * )
  */
 

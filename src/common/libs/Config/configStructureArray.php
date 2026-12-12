@@ -69,7 +69,7 @@ $configStructureArray = [
     "form" => [
       "type" => "select",
       "default" => function () {
-        return "Sendgrid";
+        return "SMTP";
       },
       "name" => "Email provider",
       "group" => "Email",
@@ -83,7 +83,7 @@ $configStructureArray = [
       }
     ],
     "specialRequest" => true,
-    "default" => "Sendgrid",
+    "default" => "SMTP",
     "envFallback" => "CONFIG_EMAILS_PROVIDER",
   ],
   "EMAILS_FROMEMAIL" => [
@@ -398,7 +398,7 @@ $configStructureArray = [
       },
       "name" => "Content Security Policy",
       "group" => "Security & Login",
-      "description" => "Whether to send a Content-Security-Policy header with every page response. Enabling this improves security but may block uploads to storage providers whose endpoints are not in the built-in allowlist (e.g. custom Backblaze B2 or MinIO endpoints). Disable if you experience network errors when uploading files.",
+      "description" => "Whether to send a Content-Security-Policy header with every page response. Enabling this improves security. Your file storage endpoints are allowed automatically; anything else your pages load from another site (such as an analytics script) must be listed in the extra sources setting below.",
       "required" => false,
       "maxlength" => 255,
       "minlength" => 5,
@@ -410,6 +410,31 @@ $configStructureArray = [
     "specialRequest" => false,
     "default" => "Disabled",
     "envFallback" => "CONFIG_CSP_ENABLED",
+  ],
+  "CSP_EXTRA_SOURCES" => [
+    "form" => [
+      "type" => "text",
+      "default" => function () {
+        return null;
+      },
+      "name" => "Content Security Policy extra sources",
+      "group" => "Security & Login",
+      "description" => "Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces (400 characters at most). For example: https://analytics.example.com https://*.example.org",
+      "required" => false,
+      "maxlength" => 400, // Each source goes into six directives of the header, and proxies limit how large a response's headers can be (nginx: 4k or 8k by default)
+      "minlength" => 0,
+      "options" => [],
+      "verifyMatch" => function ($value, $options) {
+        $sources = preg_split('/[\s,]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($sources as $source) {
+          if (!preg_match('/^((https?|wss?):\/\/)?(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(:\d{1,5})?$/', $source)) return ["valid" => false, "value" => null, "error" => "Each source must be a site address such as https://example.com or https://*.example.com"];
+        }
+        return ["valid" => true, "value" => implode(" ", $sources), "error" => ''];
+      }
+    ],
+    "specialRequest" => false,
+    "default" => null,
+    "envFallback" => "CONFIG_CSP_EXTRA_SOURCES",
   ],
   "AUTH_PROVIDERS_GOOGLE_KEYS_ID" => [
     "form" => [
@@ -632,26 +657,27 @@ $configStructureArray = [
     "default" => null,
     "envFallback" => false,
   ],
-  "ANALYTICS_CLARITY_PROJECT_ID" => [
+  "ANALYTICS_RETENTION_DAYS" => [
     "form" => [
-      "type" => "text",
+      "type" => "number",
       "default" => function () {
-        return null;
+        return 90;
       },
-      "name" => "Microsoft Clarity Project ID",
+      "name" => "Days to keep page view history",
       "group" => "Customisation",
-      "description" => "The Microsoft Clarity project ID to use for session recording and heatmaps. Leave blank to disable Clarity.",
+      "description" => "Every page view and API call is recorded for the server analytics pages. Records older than this many days are deleted automatically, a few thousand at a time. Set to 0 to keep them forever.",
       "required" => false,
-      "maxlength" => 64,
+      "maxlength" => 5,
       "minlength" => 0,
       "options" => [],
       "verifyMatch" => function ($value, $options) {
-        return ["valid" => true, "value" => $value, "error" => ''];
+        $valid = ctype_digit((string) $value);
+        return ["valid" => $valid, "value" => $valid ? intval($value) : "", "error" => $valid ? '' : "Must be a whole number of days, or 0 to keep records forever"];
       }
     ],
     "specialRequest" => false,
-    "default" => null,
-    "envFallback" => "bCMS__CLARITY_PROJECT_ID",
+    "default" => 90,
+    "envFallback" => "CONFIG_ANALYTICS_RETENTION_DAYS",
   ],
   "FILES_ENABLED" => [
     "form" => [
@@ -1016,7 +1042,7 @@ $configStructureArray = [
         return "Enabled";
       },
       "name" => "Allow all users to create new instances",
-      "group" => "Billing",
+      "group" => "Businesses",
       "description" => "Controls whether users are allowed to create new instances themselves, or whether this must be done by an administrator. ",
       "required" => false,
       "maxlength" => 8,
@@ -1037,8 +1063,8 @@ $configStructureArray = [
         return "Do not suspend";
       },
       "name" => "Suspend new instances by default",
-      "group" => "Billing",
-      "description" => "When a new instance is created, whether it should be suspended by default. This can be used to prevent new instances from being created until they have been reviewed by an administrator, or have started a free trial",
+      "group" => "Businesses",
+      "description" => "When a new instance is created, whether it should be suspended by default. This can be used to prevent new instances from being created until they have been reviewed by a server administrator",
       "required" => false,
       "maxlength" => 20,
       "minlength" => 1,
@@ -1051,35 +1077,14 @@ $configStructureArray = [
     "default" => "Do not suspend",
     "envFallback" => false,
   ],
-  "NEW_INSTANCE_SUSPENDED_REASON_TYPE" => [
-    "form" => [
-      "type" => "select",
-      "default" => function () {
-        return "other";
-      },
-      "name" => "Reason for suspending new instances",
-      "group" => "Billing",
-      "description" => "When a new instance is suspended using the option above, what should AdamRMS prompt the user to do? It could prompt them to setup a plan, or to fix a billing issue using the stripe APIs, or to do something else using the text below.",
-      "required" => false,
-      "maxlength" => 20,
-      "minlength" => 1,
-      "options" => ["noplan", "billing", "other"],
-      "verifyMatch" => function ($value, $options) {
-        return ["valid" => in_array($value, $options), "value" => $value, "error" => in_array($value, $options) ? '' : "Invalid option selected"];
-      }
-    ],
-    "specialRequest" => true,
-    "default" => "other",
-    "envFallback" => false,
-  ],
   "NEW_INSTANCE_SUSPENDED_REASON" => [
     "form" => [
       "type" => "text",
       "default" => function () {
-        return "as no subscription has been chosen.";
+        return "until a server administrator has approved it.";
       },
       "name" => "Suspension reason for new instances",
-      "group" => "Billing",
+      "group" => "Businesses",
       "description" => "When a new instance is suspended using the option above, what reason should be given to the user? This can be used to explain why their instance is suspended, and what they need to do to get it unsuspended.",
       "required" => false,
       "maxlength" => 180,
@@ -1091,48 +1096,6 @@ $configStructureArray = [
     ],
     "specialRequest" => true,
     "default" => "",
-    "envFallback" => false,
-  ],
-  "STRIPE_KEY" => [
-    "form" => [
-      "type" => "text",
-      "default" => function () {
-        return null;
-      },
-      "name" => "Stripe Key",
-      "group" => "Billing",
-      "description" => "The stripe key to use for stripe billing support. Leave blank to disable stripe billing. Requires permissions for billing portal, prices, sessions and products.",
-      "required" => false,
-      "maxlength" => 255,
-      "minlength" => 0,
-      "options" => [],
-      "verifyMatch" => function ($value, $options) {
-        return ["valid" => true, "value" => $value, "error" => ''];
-      }
-    ],
-    "specialRequest" => true,
-    "default" => false,
-    "envFallback" => false,
-  ],
-  "STRIPE_WEBHOOK_SECRET"  => [
-    "form" => [
-      "type" => "text",
-      "default" => function () {
-        return null;
-      },
-      "name" => "Stripe Webhook secret",
-      "group" => "Billing",
-      "description" => "The secret key to use for stripe webhooks.",
-      "required" => false,
-      "maxlength" => 255,
-      "minlength" => 0,
-      "options" => [],
-      "verifyMatch" => function ($value, $options) {
-        return ["valid" => true, "value" => $value, "error" => ''];
-      }
-    ],
-    "specialRequest" => true,
-    "default" => false,
     "envFallback" => false,
   ],
   "TELEMETRY_MODE" => [
@@ -1202,8 +1165,11 @@ $configStructureArray = [
     "form" => [
       "type" => "text",
       "default" => function () {
-        $client = new Hidehalo\Nanoid\Client();
-        return $client->generateId(21);
+        // A NanoID: 21 random characters from its 64 character alphabet
+        $alphabet = '_-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $id = '';
+        foreach (str_split(random_bytes(21)) as $byte) $id .= $alphabet[ord($byte) & 63];
+        return $id;
       },
       "name" => "Telemetry NanoID",
       "group" => "Telemetry",

@@ -8,7 +8,8 @@
 # Leverage bind mounts to composer.json and composer.lock to avoid having to copy 
 # them into this layer. Also leverage a cache mount to /tmp/cache so that 
 # subsequent builds don't have to re-download packages. Ignore platform requirements, 
-# as we resolve those in the next stage
+# as we resolve those in the next stage. Composer scripts must run here (no --no-scripts):
+# one of them removes the AWS services the app doesn't use, which is most of the SDK's size
 
 FROM composer:lts AS deps
 
@@ -17,7 +18,7 @@ WORKDIR /app
 RUN --mount=type=bind,source=composer.json,target=composer.json \
     --mount=type=bind,source=composer.lock,target=composer.lock \
     --mount=type=cache,target=/tmp/cache \
-    composer install --no-dev --no-interaction --ignore-platform-reqs
+    composer install --no-dev --no-interaction --ignore-platform-reqs --optimize-autoloader
 
 ################################################################################
 # PHP Build Stage
@@ -46,15 +47,14 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && docker-php-ext-install -j$(nproc) gd pdo pdo_mysql mysqli intl zip mbstring
+    && docker-php-ext-install -j$(nproc) gd pdo pdo_mysql mysqli intl zip mbstring opcache
 
-# Copy our php.ini file
+# Start from PHP's recommended production settings, then add our own (upload limits, OPcache and so on)
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY ./docker/php.ini "$PHP_INI_DIR/conf.d/zz-adamrms.ini"
 
-RUN echo "\npost_max_size=64M\n" >> "$PHP_INI_DIR/php.ini"
-RUN echo "memory_limit=256M\n" >> "$PHP_INI_DIR/php.ini"
-RUN echo "max_execution_time=600\n" >> "$PHP_INI_DIR/php.ini"
-RUN echo "sys_temp_dir=/tmp\n" >> "$PHP_INI_DIR/php.ini"
-RUN echo "upload_max_filesize=64M\n" >> "$PHP_INI_DIR/php.ini"
+# Apache settings
+COPY ./docker/apache.conf /etc/apache2/conf-enabled/zz-adamrms.conf
 
 # Set document root
 RUN sed -ri -e 's!/var/www/html!/var/www/html/src!g' /etc/apache2/sites-available/*.conf
@@ -79,6 +79,12 @@ VOLUME /var/www/html/storage
 
 # Switch to the base image non-privileged user that the app will run under.
 USER www-data
+
+# Healthy once Apache and PHP answer and the database can be reached. Before first-run setup is finished the setup
+# form is served instead of "OK", which still counts as healthy. A failed database connection is answered with a
+# 200 (src/common/head.php), so its message is checked for too.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=600s --retries=3 \
+    CMD ["php", "-r", "$r = @file_get_contents('http://127.0.0.1/api/onlineCheck.php'); exit($r !== false && !str_starts_with($r, 'Could not connect to database') ? 0 : 1);"]
 
 SHELL ["sh"]
 ENTRYPOINT ["/var/www/html/migrate.sh"]

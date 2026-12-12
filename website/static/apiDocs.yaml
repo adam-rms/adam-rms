@@ -4,17 +4,20 @@ info:
   description: 'AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast. This is the API listing for the v1 API, which is currently in Production and active development. You can find out more about AdamRMS at [https://open-source.adam-rms.com](https://open-source.adam-rms.com).'
   termsOfService: 'https://open-source.adam-rms.com/legal'
   contact:
-    name: 'AdamRMS Support'
-    url: 'https://github.com/adam-rms'
-    email: support@adam-rms.com
+    name: 'AdamRMS on GitHub'
+    url: 'https://github.com/adam-rms/adam-rms'
   license:
     name: 'GNU Affero General Public License v3.0'
     url: 'https://github.com/adam-rms/adam-rms/blob/main/LICENSE'
   version: v1
 servers:
   -
-    url: 'https://dash.adam-rms.com/api/'
-    description: Production
+    url: 'https://{host}/api/'
+    description: 'Your AdamRMS installation'
+    variables:
+      host:
+        default: your-installation.example
+        description: 'The address of your AdamRMS installation (its root URL, without https://)'
 paths:
   /account/acceptTOS.php:
     get:
@@ -3221,7 +3224,7 @@ paths:
       tags:
         - instances
       summary: 'Edit Instance Server Config'
-      description: 'Edit an instance as a server administrator. This is typically used for the instance plan, but you can pass any valid parameter from the database of the instance.'
+      description: 'Edit an instance as a server administrator. Sets the name, the server notes, whether the instance is suspended (and why), its storage limit, whether it can store files, and its limits on users, assets and projects.'
       operationId: editInstanceServerAdmin
       parameters:
         -
@@ -3234,9 +3237,33 @@ paths:
               instances_id:
                 description: 'The ID of the instance'
                 type: integer
-              instances_planName:
-                description: 'The instance plan name'
+              instances_name:
+                description: 'The instance name'
                 type: string
+              instances_serverNotes:
+                description: 'Notes only server administrators can see'
+                type: string
+              instances_suspended:
+                description: '1 to suspend the instance, 0 to enable it'
+                type: integer
+              instances_suspendedReason:
+                description: "The reason shown to the instance's users whilst it is suspended"
+                type: string
+              instances_storageLimit:
+                description: 'The storage limit in bytes, 0 is unlimited'
+                type: integer
+              instances_storageEnabled:
+                description: '1 if the instance can store files, 0 if not'
+                type: integer
+              instances_userLimit:
+                description: 'The most users the instance can have, 0 is unlimited'
+                type: integer
+              instances_assetLimit:
+                description: 'The most assets the instance can have, 0 is unlimited'
+                type: integer
+              instances_projectLimit:
+                description: 'The most projects the instance can have, 0 is unlimited'
+                type: integer
             type: object
       responses:
         '200':
@@ -5345,6 +5372,13 @@ paths:
           required: 'false'
           schema:
             type: number
+        -
+          name: assets_ids
+          in: query
+          description: 'Comma-separated Asset IDs: only these assets, of the ones the other parameters select, are assigned'
+          required: 'false'
+          schema:
+            type: string
       responses:
         '200':
           description: Success
@@ -6175,7 +6209,7 @@ paths:
       tags:
         - recruitment
       summary: 'Accept Vacant Role Application'
-      description: "Accept a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:VIEW:VIEW_AND_APPLY_FOR_CREW_ROLES\n"
+      description: "Accept a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:EDIT:CREW_RECRUITMENT\n"
       operationId: acceptVacantRoleApplication
       parameters:
         -
@@ -6314,7 +6348,7 @@ paths:
       tags:
         - recruitment
       summary: 'Reject Vacant Role Application'
-      description: "Reject a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:VIEW:VIEW_AND_APPLY_FOR_CREW_ROLES\n"
+      description: "Reject a vacant role application  \nRequires Instance Permission PROJECTS:PROJECT_CREW:EDIT:CREW_RECRUITMENT\n"
       operationId: rejectVacantRoleApplication
       parameters:
         -

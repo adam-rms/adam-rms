@@ -4,7 +4,7 @@ require_once __DIR__ . '/../common/headSecure.php';
 if (!$AUTH->instancePermissionCheck("PROJECTS:CREATE")) die($TWIG->render('404.twig', $PAGEDATA));
 $PAGEDATA['pageConfig'] = ["TITLE" => "New Project", "BREADCRUMB" => false];
 
-$PAGEDATA['NOCAPACITY'] = !$bCMS->instanceHasProjectCapacity($AUTH->data['instance']['instances_id']);
+$PAGEDATA['NOCAPACITY'] = $bCMS->instanceHasProjectCapacity($AUTH->data['instance']['instances_id']) ? false : $bCMS->instanceLimitReachedMessage($AUTH->data['instance']['instances_id'], "project");
 
 //Potential project types
 $DBLIB->where("projectsTypes_deleted", 0);
