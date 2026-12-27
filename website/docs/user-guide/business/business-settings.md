@@ -130,7 +130,7 @@ Each project status has the following properties:
 - **Description**: A short description of what the status means.
 - **Icon**: An icon to represent the status in lists and calendars.
 - **Colours**: Custom foreground and background colours for the status label.
-- **Release Assets?**: If enabled, assets assigned to projects with this status are released and become available for other projects. This also removes the project from calendars and releases assigned crew.
+- **Cancelled (release assets)?**: If enabled, assets assigned to projects with this status are released and become available for other projects. This also removes the project from calendars and releases assigned crew, so only use it for cancelled projects. Projects that have finished should have a status without it, or they disappear from calendars and from the crew's list of past projects. It can't be turned off once it has been saved.
 
 ## Asset Statuses
 ---

@@ -147,15 +147,15 @@
                                             {% if status.projectsStatuses_assetsReleased != true and status.project_count < 1 %}
                                                 <div class="input-group" style="margin-bottom: 5px;">
                                                     <div class="input-group-prepend">
-                                                        <span class="input-group-text">Release Assets?</span>
+                                                        <span class="input-group-text">Cancelled (release assets)?</span>
                                                     </div>
                                                     <input type="checkbox" class="form-control" name="projectsStatuses_assetsReleased"  aria-describedby="assetsReleased" {{status.projectsStatuses_assetsReleased ? "checked": ""}}>
-                                                    <small class="form-text text-muted">If a project's status is "release assets", then assets assigned to those projects can be used by other projects, the project doesn't show in calendars, and crew are released from the project. This is intended for projects that are cancelled.</small>
+                                                    <small class="form-text text-muted">If a project's status is "release assets", then assets assigned to those projects can be used by other projects, the project doesn't show in calendars, and crew are released from the project. <b class="text-danger">Only use this for cancelled projects.</b> Don't use it for projects that have finished: they would disappear from calendars and from the crew's list of past projects. It can't be turned off once it's saved.</small>
                                                 </div>
                                             {% else %}
                                                 <div class="input-group" style="margin-bottom: 5px;">
                                                     <div class="input-group-prepend">
-                                                        <span class="input-group-text">Release Assets?</span>
+                                                        <span class="input-group-text">Cancelled (release assets)?</span>
                                                     </div>
                                                     <input type="hidden" name="projectsStatuses_assetsReleased" value="{{status.projectsStatuses_assetsReleased ? "on": "off"}}">
                                                     <input type="checkbox" class="form-control" aria-describedby="assetsReleased" {{status.projectsStatuses_assetsReleased ? "checked": ""}} disabled>
@@ -220,10 +220,10 @@
                         </div>
                         <div class="input-group" style="margin-bottom: 5px;">
                             <div class="input-group-prepend">
-                                <span class="input-group-text">Release Assets?</span>
+                                <span class="input-group-text">Cancelled (release assets)?</span>
                             </div>
                             <input type="checkbox" class="form-control" name="projectsStatuses_assetsReleased"  aria-describedby="assetsReleased">
-                            <small class="form-text text-muted">If a project's status is "release assets", then assets assigned to those projects can be used by other projects, the project doesn't show in calendars, and crew are released from the project. This is intended for projects that are cancelled.</small>
+                            <small class="form-text text-muted">If a project's status is "release assets", then assets assigned to those projects can be used by other projects, the project doesn't show in calendars, and crew are released from the project. <b class="text-danger">Only use this for cancelled projects.</b> Don't use it for projects that have finished: they would disappear from calendars and from the crew's list of past projects. It can't be turned off once it's saved.</small>
                         </div>
                     </form>
                 </div>
