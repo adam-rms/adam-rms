@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures";
+import { test, expect, login } from "../fixtures";
 import { BASE_URL } from "../env";
 import { blockOtherSites } from "../offline";
 import { dbQuery, seedTenants, test as tenantTest } from "../tenants";
@@ -55,7 +55,7 @@ test("a logged-in page gets its libraries from this server, and works with every
     pace: "function",
     slick: "function",
     sweetAlert: "function",
-    moment: "2.24.0",
+    moment: "2.31.0",
     dateRangePicker: "function",
     select2: "function",
   });
@@ -129,3 +129,68 @@ tenantTest("a business's public vacancies page gets its libraries from this serv
   }
 });
 
+
+/**
+ * The libraries that single pages load. These tests use what AdamRMS uses of each, so that an upgrade which
+ * changes it is noticed.
+ */
+tenantTest.describe("the libraries that single pages load", () => {
+  tenantTest.beforeEach(async ({ page, tenants: { a, password } }) => {
+    await blockOtherSites(page.context());
+    await login(page, a.users.full.email, password);
+  });
+
+  tenantTest("DataTables sorts and searches the users table", async ({ page, tenants: { a } }) => {
+    await page.goto("/instances/users.php", { waitUntil: "load" });
+    expect(await page.evaluate(() => (window as any).jQuery.fn.dataTable.version)).toBe("1.13.11");
+    const rows = page.locator("#userTable tbody tr");
+    await expect(page.locator("#userTable_info")).toContainText("Showing 1 to");
+    const before = await rows.count();
+    expect(before).toBeGreaterThan(1);
+    await page.locator("#userTable_filter input").fill(a.users.full.email);
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText(a.users.full.email);
+    await page.locator("#userTable_filter input").fill("");
+    await expect(rows).toHaveCount(before);
+  });
+
+  tenantTest("jQuery UI makes the project statuses list sortable", async ({ page }) => {
+    await page.goto("/instances/projectStatuses.php", { waitUntil: "load" });
+    expect(await page.evaluate(() => (window as any).jQuery.ui.version)).toBe("1.14.2");
+    await expect(page.locator("#pageListSortable.ui-sortable")).toBeVisible();
+    const order = await page.evaluate(() => (window as any).jQuery("#pageListSortable").sortable("toArray", { attribute: "value" }));
+    expect(order.length).toBeGreaterThan(1);
+  });
+
+  tenantTest("Summernote edits a page's text, and its toolbar icons come from this server", async ({ page, tenants: { a } }) => {
+    const fonts: string[] = [];
+    page.on("response", (response) => {
+      if (/\/static-assets\/npm\/summernote\/.*\/font\//.test(response.url())) fonts.push(`${response.status()}`);
+    });
+    await page.goto(`/cms/edit.php?p=${a.cmsPageId}`, { waitUntil: "load" });
+    expect(await page.evaluate(() => (window as any).jQuery.summernote.version)).toBe("0.10.1");
+    expect(await page.evaluate(() => {
+      const $ = (window as any).jQuery;
+      $("#summernote").summernote("code", "<p>Hello <b>there</b></p>");
+      return $("#summernote").summernote("code");
+    })).toBe("<p>Hello <b>there</b></p>");
+    expect(await page.locator(".note-editor .note-toolbar button").count()).toBeGreaterThan(10);
+    await page.evaluate(() => document.fonts.load('16px "summernote"'));
+    expect(await page.evaluate(() => document.fonts.check('16px "summernote"'))).toBe(true);
+    expect(fonts).toEqual(["200"]);
+  });
+
+  tenantTest("Bootbox asks for a value and hands it back", async ({ page }) => {
+    await page.goto("/clients.php", { waitUntil: "load" });
+    await page.evaluate(() => {
+      (window as any).bootbox.prompt({ title: "Name of the thing", value: "first", callback: (result: string | null) => ((window as any).answer = result) });
+    });
+    const dialog = page.locator(".bootbox.modal");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Name of the thing");
+    await dialog.locator("input.bootbox-input").fill("second");
+    await dialog.getByRole("button", { name: "OK" }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).answer)).toBe("second");
+  });
+});

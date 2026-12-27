@@ -37,9 +37,9 @@ Take extra care with, and call out in the PR description, any change that touche
 ### Frontend (no build step)
 
 - **jQuery 3.8.0**, **Bootstrap 4.6.2** — loaded globally in `src/assets/template.twig`
-- **Select2 4.0.13**, **SweetAlert2 8.19.1**, **Bootbox.js 5.3.4** — loaded globally
-- **Moment.js 2.24.0**, **DaterangePicker 3.0.5** — loaded globally
-- **DataTables 1.10.21**, **FullCalendar 5.11.5** — loaded per-page via `htmlIncludes` block
+- **Select2 4.0.13**, **SweetAlert2 8.19.0**, **Bootbox.js 6.0.4** — loaded globally
+- **Moment.js 2.31.0**, **DaterangePicker 3.0.5** — loaded globally
+- **DataTables 1.13.11**, **FullCalendar 5.11.5** — loaded per-page via `htmlIncludes` block
 - Every library and font is served by AdamRMS itself from `src/static-assets/npm/<library>/<version>/`, so that a server with no internet connection works. Those files are committed copies of the npm packages in the root `package.json`: don't edit them, and to add or update one follow the steps at the top of `scripts/copy-front-end-libraries.mjs`. Nobody needs Node to run AdamRMS
 - Never load a script, stylesheet, font or image from a CDN or any other site: the Content Security Policy doesn't allow it, and the e2e tests fail a page that tries
 
