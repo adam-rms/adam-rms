@@ -34,13 +34,14 @@ Take extra care with, and call out in the PR description, any change that touche
 - **Twig v3.31**: Templating engine for all views
 - **Composer**: Dependency management
 
-### Frontend (CDN-loaded, no build step)
+### Frontend (no build step)
 
 - **jQuery 3.4.1**, **Bootstrap 4.4.1** — loaded globally in `src/assets/template.twig`
 - **Select2 4.0.13**, **SweetAlert2 8.19.1**, **Bootbox.js 5.3.4** — loaded globally
 - **Moment.js 2.24.0**, **DaterangePicker 3.0.5** — loaded globally
 - **DataTables 1.10.21**, **FullCalendar 5.11.5** — loaded per-page via `htmlIncludes` block
-- All loaded from CDN with SRI integrity hashes
+- The libraries `src/assets/template.twig` loads are served by AdamRMS itself from `src/static-assets/npm/<library>/<version>/`, so that a server with no internet connection works. Those files are committed copies of the npm packages in the root `package.json`: don't edit them, and to add or update one follow the steps at the top of `scripts/copy-front-end-libraries.mjs`. Nobody needs Node to run AdamRMS
+- Libraries loaded elsewhere (the login and public layouts, and per-page includes) still come from a CDN with SRI integrity hashes, and are being moved across. Don't add new CDN-loaded libraries
 
 ### Key Dependencies
 

@@ -1,0 +1,21 @@
+{
+  "name": "adam-rms-front-end-libraries",
+  "private": true,
+  "description": "The front-end libraries AdamRMS serves from src/static-assets/npm. Nothing here is needed to run AdamRMS: the files are committed. See scripts/copy-front-end-libraries.mjs.",
+  "scripts": {
+    "copy-libraries": "node scripts/copy-front-end-libraries.mjs"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "5.15.4",
+    "bootbox": "5.3.4",
+    "bootstrap": "4.4.1",
+    "daterangepicker": "3.0.5",
+    "jquery": "3.4.1",
+    "moment": "2.24.0",
+    "overlayscrollbars": "1.12.0",
+    "pace-js": "1.0.2",
+    "select2": "4.0.13",
+    "slick-carousel": "1.8.1",
+    "sweetalert2": "8.19.1"
+  }
+}

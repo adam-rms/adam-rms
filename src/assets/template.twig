@@ -11,22 +11,22 @@
 		<!-- CSS SECTION-->
 		<!--Include fonts-->
 		<link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet"> <link
-		rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+		rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/fontawesome-free/5.15.4/css/all.min.css"/>
 
 		<!-- Theme style -->
 		<link
 		rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/css/adminlte.min.css">
 
 		<!-- JS Scripts/Plugins-->
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/jquery/3.4.1/dist/jquery.min.js"></script>
 		<!-- Bootstrap 3.3.5 -->
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.4.1/js/bootstrap.bundle.min.js" integrity="sha256-OUFW7hFO0/r5aEGTQOz9F/aXQOt+TwqI1Z4fbVvww04=" crossorigin="anonymous"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/bootstrap/4.4.1/dist/js/bootstrap.bundle.min.js"></script>
 		<!--Bootbox -->
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/5.3.4/bootbox.min.js" integrity="sha256-uX1dPz3LieQG3DzdBTKHF4e1XzZyeeHTexV6lppnaAc=" crossorigin="anonymous"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/bootbox/5.3.4/dist/bootbox.min.js"></script>
 		<!--Scrollbars-->
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/overlayscrollbars/1.12.0/js/OverlayScrollbars.min.js" integrity="sha512-q5PymqHsbnrSSku455zVV6Q4WJ5FegIKtgfQbugb5D7Gbl6tsGPkG4upZlMDT10MBARZyBtmsIPPd6HMPyH9sw==" crossorigin="anonymous"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/overlayscrollbars/1.12.0/js/OverlayScrollbars.min.js"></script>
 		<link
-		rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/overlayscrollbars/1.12.0/css/OverlayScrollbars.min.css" integrity="sha512-fWgz39WeLATUXnAhIimPHnEUoSuZh5cgcOTteRFeVPW1opB0OPQ2/JwPAAWMDZtHy8IomUEOyaYJsOdCM9tcYg==" crossorigin="anonymous"/>
+		rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/overlayscrollbars/1.12.0/css/OverlayScrollbars.min.css"/>
 		<!--Pace Loader-->
 		<script>
 			window.paceOptions = {
@@ -46,23 +46,23 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
 }
 };
 		</script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/pace.min.js" integrity="sha256-EPrkNjGEmCWyazb3A/Epj+W7Qm2pB9vnfXw+X6LImPM=" crossorigin="anonymous"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/pace-js/1.0.2/pace.min.js"></script>
 		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/libs/pace/pace.css">
 
 
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css" integrity="sha512-yHknP1/AwR+yx26cB1y0cjvQUMvEa2PFzt1c9LlS4pRQ5NOTZFWbhBig+X9G9eYW/8m0/4OXNx8pxJ6z57x0dw==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css" integrity="sha512-17EgCFERpgZKcm0j0fEq1YCJuyAWdz9KUtv1EjVuaOz8pDnh/0nZxmU6BBXwaaxqoi9PQXnRWqlcDB027hgv9A==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js" integrity="sha512-XtmMtDEcNz2j7ekrtHvOVR4iwwaD6o/FUJe6+Zq+HgcCsk3kj4uSQQR8weQ2QVj1o0Pk6PwYLohm206ZzNfubg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/slick-carousel/1.8.1/slick/slick.css"/>
+		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/slick-carousel/1.8.1/slick/slick-theme.css"/>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/slick-carousel/1.8.1/slick/slick.min.js"></script>
 
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/8.19.1/sweetalert2.min.js" integrity="sha512-wKdazFGbrow0TxFpymoSlXoqpHt9SOXw94CYLZV+BTCbk6RH67FuaVTjMo2/rs0doYWEy8mdGbk0/mSSUOJG7A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/sweetalert2/8.19.1/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/libs/sweetalert2/sweetAlert2-bootstrap-4.min.css"/>
 
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.24.0/moment.min.js" integrity="sha256-4iQZ6BVL4qNKlQ27TExEhBN1HFPvAvAMbFavKKosSWQ=" crossorigin="anonymous"></script>
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-daterangepicker/3.0.5/daterangepicker.min.css" integrity="sha256-VVbO1uqtov1mU6f9qu/q+MfDmrqTfoba0rAE07szS20=" crossorigin="anonymous"/>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-daterangepicker/3.0.5/daterangepicker.min.js" integrity="sha256-zI6VVO07NPmVW11q3RQE42YbRmJIkkunrcQ9LEYxJsQ=" crossorigin="anonymous"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/moment/2.24.0/min/moment.min.js"></script>
+		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/daterangepicker/3.0.5/daterangepicker.css"/>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/daterangepicker/3.0.5/daterangepicker.js"></script>
 
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.full.min.js" integrity="sha512-RtZU3AyMVArmHLiW0suEZ9McadTdegwbgtiQl5Qqo9kunkVg1ofwueXD8/8wv3Af8jkME3DDe3yLfR8HSJfT2g==" crossorigin="anonymous"></script>
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" integrity="sha512-nMNlpuaDPrqlEls3IX/Q56H36qvBASwb3ipuo3MxeWbsQB1881ox0cRv7UPTgBlriqoynt35KjEwgGUeUXIPnw==" crossorigin="anonymous"/>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/select2/4.0.13/dist/js/select2.full.min.js"></script>
+		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/select2/4.0.13/dist/css/select2.min.css"/>
 		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/libs/select2-bootstrap4/select2-bootstrap4.min.css"/>
 		<style>
 			.select2-selection--multiple {

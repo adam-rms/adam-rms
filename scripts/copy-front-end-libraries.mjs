@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/**
+ * Copies the front-end libraries the app's pages load out of node_modules and into
+ * src/static-assets/npm/<library>/<version>/, where the app serves them itself.
+ *
+ * The copies are committed, because AdamRMS has no build step: a bare metal install is a git clone
+ * and `composer install`, and nobody running AdamRMS needs Node. package.json is there so the
+ * versions are written down in one place that Dependabot and `npm audit` can read.
+ *
+ * To add or update a library:
+ *   1. change its version in package.json (or add it, and list its files below)
+ *   2. npm install --ignore-scripts
+ *   3. npm run copy-libraries
+ *   4. update the version in the paths of the templates that load it
+ *   5. commit package.json, package-lock.json and src/static-assets/npm
+ *
+ * The version is in each path so that a file at a given URL never changes, and browsers can keep it
+ * for as long as they like.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const destination = path.join(root, "src", "static-assets", "npm");
+
+// Each library keeps its own folder layout, so that the relative paths its CSS uses for fonts and
+// images still work. A name ending in / copies the whole folder.
+const libraries = {
+  // Every browser that can run the app takes the .woff2 fonts, so the older formats aren't copied
+  "@fortawesome/fontawesome-free": [
+    "css/all.min.css",
+    "webfonts/fa-brands-400.woff2",
+    "webfonts/fa-regular-400.woff2",
+    "webfonts/fa-solid-900.woff2",
+  ],
+  bootbox: ["dist/bootbox.min.js"],
+  bootstrap: ["dist/js/bootstrap.bundle.min.js"],
+  daterangepicker: ["daterangepicker.js", "daterangepicker.css"],
+  jquery: ["dist/jquery.min.js"],
+  moment: ["min/moment.min.js"],
+  overlayscrollbars: ["js/OverlayScrollbars.min.js", "css/OverlayScrollbars.min.css"],
+  "pace-js": ["pace.min.js"],
+  select2: ["dist/js/select2.full.min.js", "dist/css/select2.min.css"],
+  "slick-carousel": ["slick/slick.min.js", "slick/slick.css", "slick/slick-theme.css", "slick/ajax-loader.gif", "slick/fonts/"],
+  sweetalert2: ["dist/sweetalert2.min.js"],
+};
+
+const licenceFile = /^(licen[cs]e|copying)(\.|$)/i;
+// The .map files aren't copied, so a pointer to one would send the browser's developer tools to a 404
+const sourceMapComment = /\n?(\/\/[#@] sourceMappingURL=\S+|\/\*[#@] sourceMappingURL=\S+ \*\/)\s*$/;
+
+function copy(from, to) {
+  if (fs.statSync(from).isDirectory()) {
+    for (const entry of fs.readdirSync(from).sort()) copy(path.join(from, entry), path.join(to, entry));
+    return;
+  }
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  if (/\.(js|css)$/.test(from)) {
+    fs.writeFileSync(to, fs.readFileSync(from, "utf8").replace(sourceMapComment, "\n"));
+  } else {
+    fs.copyFileSync(from, to);
+  }
+}
+
+fs.rmSync(destination, { recursive: true, force: true });
+for (const [name, files] of Object.entries(libraries)) {
+  const source = path.join(root, "node_modules", name);
+  if (!fs.existsSync(source)) {
+    console.error(`${name} isn't installed. Run "npm install --ignore-scripts" first.`);
+    process.exit(1);
+  }
+  const { version } = JSON.parse(fs.readFileSync(path.join(source, "package.json"), "utf8"));
+  // @fortawesome/fontawesome-free is served from fontawesome-free/
+  const target = path.join(destination, name.split("/").pop(), version);
+  for (const file of files) copy(path.join(source, file), path.join(target, file));
+  for (const entry of fs.readdirSync(source)) {
+    if (licenceFile.test(entry)) copy(path.join(source, entry), path.join(target, entry));
+  }
+  console.log(`${name} ${version}`);
+}

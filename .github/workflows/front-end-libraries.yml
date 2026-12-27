@@ -1,0 +1,51 @@
+name: Front-end libraries
+
+# Checks that the libraries committed in src/static-assets/npm are the ones package-lock.json names,
+# untouched. They are committed because AdamRMS has no build step (see scripts/copy-front-end-libraries.mjs)
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/copy-front-end-libraries.mjs"
+      - "src/static-assets/npm/**"
+      - ".github/workflows/front-end-libraries.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Committed copies match package-lock.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install the libraries
+        run: npm ci --ignore-scripts
+
+      - name: Copy them into src/static-assets/npm
+        run: npm run copy-libraries
+
+      - name: Check nothing changed
+        run: |
+          if [ -n "$(git status --porcelain -- src/static-assets/npm)" ]; then
+            git status --short -- src/static-assets/npm
+            echo "::error::src/static-assets/npm doesn't match package-lock.json. Run 'npm install --ignore-scripts && npm run copy-libraries', update the version in the templates' paths, and commit the result."
+            exit 1
+          fi
