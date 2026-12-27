@@ -3,71 +3,84 @@ sidebar_position: 1
 title: Self-Hosting
 ---
 
-import Tabs from "@theme/Tabs";
-import TabItem from "@theme/TabItem";
-
 # Self-Hosting AdamRMS
 
 :::info Looking for hosted AdamRMS?
 This guide is for running the open source edition of AdamRMS on your own server. If you want a hosted account instead, create one at [adam-rms.com](https://adam-rms.com).
 :::
 
-The AdamRMS dashboard is packaged as a Docker image, which is stored in the GitHub Image repository. We recommend you deploy this on managed infrastructure (such as AWS or DigitalOcean), but this guide will be generic, and not make use of platform-specific tools where possible.
+AdamRMS runs anywhere that can run a Docker container and a MySQL database: a rented cloud server, a NAS in the stores, a mini PC under a desk, or a Kubernetes cluster. Pick where you want to run it below, and each guide takes you from nothing to a working install.
 
-:::note Before you start
-This guide assumes you have a good understanding of deploying web infrastructure, and it will not give specific commands, or guidance for how to manage areas such as DNS.
+## Choose how to install
+
+### On a server
+
+| Where | How | Guide |
+|---|---|---|
+| **Any Linux server or VM** (Ubuntu, Debian...) | One script: installs Docker, AdamRMS, a database and HTTPS | [Install script](./install/script) |
+| **A new cloud server** (DigitalOcean, Hetzner, AWS, Vultr, Linode, Oracle...) | Paste one file when creating the server and it installs itself | [Cloud servers](./platforms/cloud-server) |
+| **A machine that already has Docker** (including Windows and macOS) | Docker Compose | [Docker Compose](./install/docker-compose) |
+| **Proxmox** | A Debian or Ubuntu VM, then the install script | [Install script](./install/script#proxmox) |
+| **A server without Docker** | PHP, MySQL and Apache or nginx, set up by hand | [Installing without Docker](./bare-metal) |
+
+### On a NAS or home server
+
+| Where | How | Guide |
+|---|---|---|
+| **Synology** | Container Manager project | [Synology](./platforms/synology) |
+| **QNAP** | Container Station application | [QNAP](./platforms/qnap) |
+| **TrueNAS** | Install via YAML | [TrueNAS](./platforms/truenas) |
+| **Unraid** | Docker template | [Unraid](./platforms/unraid) |
+| **CasaOS and ZimaOS** | Custom app | [CasaOS](./platforms/casaos) |
+
+### On a server management panel
+
+| Where | How | Guide |
+|---|---|---|
+| **Coolify** | Docker Compose service, with the domain and passwords filled in for you | [Coolify](./platforms/coolify) |
+| **Dokploy** | Compose template | [Dokploy](./platforms/dokploy) |
+| **CapRover** | One-click app | [CapRover](./platforms/caprover) |
+| **Portainer** (and Dockge, Komodo, OpenMediaVault) | Stack from the AdamRMS repository | [Portainer](./platforms/portainer) |
+
+### On a hosted platform
+
+| Where | How | Guide |
+|---|---|---|
+| **DigitalOcean** | A Droplet that installs itself, or App Platform | [DigitalOcean](./platforms/digitalocean) |
+| **Render** | Blueprint | [Render](./platforms/render) |
+| **Railway** | A MySQL service and the AdamRMS image | [Railway](./platforms/railway) |
+| **Kubernetes** | Helm chart | [Kubernetes](./platforms/kubernetes) |
+
+Not sure? For a business that wants AdamRMS reachable from anywhere, rent a small cloud server and use the [install script](./install/script): it is the route with the fewest steps, and it sets up HTTPS for you. To keep everything on your own premises, use the guide for your NAS.
+
+Every installer is a file in the [`deploy` folder of the repository](https://github.com/adam-rms/adam-rms/tree/main/deploy). If your platform isn't listed, anything that runs Docker Compose can use the [Docker Compose](./install/docker-compose) files, and [contributions of new installers](https://github.com/adam-rms/adam-rms/tree/main/deploy#adding-an-installer) are welcome.
+
+## What you need
+
+- **A machine** with a 64-bit Intel/AMD or ARM processor, 2GB of memory and 10GB of disk. A Raspberry Pi 4 or 5 with a 64-bit operating system works.
+- **A domain name**, such as `rms.example.com`, if AdamRMS should be reachable from outside your building. This is what makes HTTPS possible, and some features need HTTPS: browsers only allow [camera barcode scanning](./install/https) over HTTPS, and Google and Microsoft sign-in only return to an `https` address.
+- **Somewhere to send email from**, if you want AdamRMS to send notifications and password resets. Any SMTP mailbox will do, and it can be [set up later](./email).
+
+## What gets installed
+
+Every installer sets up the same three things:
+
+- **AdamRMS**, from its [Docker image](https://github.com/adam-rms/adam-rms/pkgs/container/adam-rms) `ghcr.io/adam-rms/adam-rms`. It contains the PHP application and the Apache web server, and listens on port 80 over plain `http`.
+- **A MySQL database**, which holds everything except uploaded files. MariaDB works too.
+- **Somewhere to keep uploaded files**: a folder or volume on the server, or [S3-compatible storage](./s3-storage).
+
+Most also set up HTTPS, either with a certificate from Let's Encrypt or through the platform's own proxy.
+
+## After installing
+
+:::warning Change the default password
+A new installation has one user, with the username `username` and the password `password!`. It has full access to everything, so log in and change its password straight away.
 :::
 
-:::info
-AdamRMS is distributed under the [GNU Affero General Public License v3.0](https://github.com/adam-rms/adam-rms/blob/main/LICENSE) and therefore is provided "AS IS".  
-The documentation on this page is delivered as guidance and advice, and it is believed to be correct and working at the time of writing. Any comments are greatly appreciated, and should be [submitted as an issue.](https://github.com/adam-rms/adam-rms/issues/new?assignees=&labels=documentation&projects=&title=%5BDocs+Issue%5D+%3Ctitle%3E)
-:::
+[After installing](./after-install) covers the first login and the settings worth changing on day one. Then set up [backups](./backups) before you put real data in, and read [upgrading](./upgrading) so that you know how to move to new versions.
 
-## What You need
+## Licence and support
 
-- A Domain AdamRMS will be deployed to - eg. `rms.example.com`
-- [The AdamRMS docker image](https://github.com/adam-rms/adam-rms/pkgs/container/adam-rms)
-- A MySQL or MariaDB Database
+AdamRMS is distributed under the [GNU Affero General Public License v3.0](https://github.com/adam-rms/adam-rms/blob/main/LICENSE), and is provided "as is". It is supported by its community: ask questions in [GitHub Discussions](https://github.com/adam-rms/adam-rms/discussions), and report problems with these guides [as an issue](https://github.com/adam-rms/adam-rms/issues/new?assignees=&labels=documentation&projects=&title=%5BDocs+Issue%5D+%3Ctitle%3E).
 
-### Optional Features you can setup later on
-
-- [File storage](./s3-storage) - if you want to store images & files, in a folder on the server or in S3-compatible storage
-- [A SendGrid account](./email) - for emails
-- [Developer Google and Microsoft accounts](./auth) - for Advanced sign-in options
-- [Sentry](./sentry) - for error logging
-
-## The Container
-
-The container is based on the PHP Apache2 image, and requires a number of environment variables to be set.
-
-- `DB_HOSTNAME` the hostname of the database that the docker container can reach
-- `DB_DATABASE` the name of the database
-- `DB_USERNAME` the username that the container will use to connect to the database
-- `DB_PASSWORD` the password for the database user
-- `DB_PORT` the port that the database is listening on, will default to `3306`
-
-The Docker image of AdamRMS can be found in the project's [GitHub package repository](https://github.com/adam-rms/adam-rms/pkgs/container/adam-rms), and you can pull it by running:
-
-```sh
-docker pull ghcr.io/adam-rms/adam-rms:latest
-```
-
-A MySQL-compatible database is required by the docker image, and we know of success with both MySQL and MariaDB deployments. As with all projects, we recommend you follow security best practices when it comes to your database, as this will be the main store of user data.
-
-Database migrations are applied each time the docker image is run, and so updates will be automatically applied. The container waits up to 60 seconds for the database to accept connections before it does so (set `DB_WAIT_SECONDS` to change this), and stops with the reason in its log if the database can't be reached or a migration fails. Back up your database before moving to a new version.
-
-AdamRMS listens on port 80 inside the container, over plain `http`. Put a reverse proxy that provides HTTPS in front of it: among other things, browsers only allow camera barcode scanning over HTTPS.
-
-PHP errors are written to the container's log (`docker logs`), and never shown to visitors. The image has a health check, which reports the container as healthy once it is answering requests and can reach the database.
-
-## Docker Compose
-
-We have provided a [simple docker-compose file](./minimal-docker-compose) that will start the AdamRMS container and a MySQL container. This is a good starting point for trying AdamRMS out. For production, use the [docker-compose file with HTTPS](./production-docker-compose), which adds a reverse proxy that obtains a certificate for your domain. The [advanced docker-compose file](./advanced-docker-compose) is an example of a larger setup, with a Cloudflare tunnel, monitoring and database backups.
-
-## Without Docker
-
-AdamRMS can also be [installed directly on a server](./bare-metal) with PHP 8.3, MySQL and Apache or nginx.
-
-:::warning
-A new installation of AdamRMS will, by default, create a new user with the username `username` and the password `password!`. This user will have full access to the system, and so you must login to this account and change the password as soon as possible.
-:::
+Guides marked **not yet confirmed** were written from the platform's documentation and have not been run on the live platform by the maintainers. If you use one, please tell us how it went.

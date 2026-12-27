@@ -1,0 +1,88 @@
+# AdamRMS with Docker Compose: AdamRMS, a MySQL database and (optionally) HTTPS.
+#
+# Settings come from a .env file next to this file - copy .env.example to .env and fill it in.
+# Guide: https://open-source.adam-rms.com/docs/v1/hosting/install/docker-compose
+
+name: adamrms
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=adamrms
+      - MYSQL_USER=adamrms
+      - MYSQL_PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in the .env file}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so that it only passes once the database is ready for AdamRMS to connect to
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  adamrms:
+    image: ghcr.io/adam-rms/adam-rms:${ADAMRMS_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The exact address people open AdamRMS at, from .env. Left out, AdamRMS asks for it the first time it is opened
+      - CONFIG_ROOTURL
+      - DB_HOSTNAME=db
+      - DB_PORT=3306
+      - DB_DATABASE=adamrms
+      - DB_USERNAME=adamrms
+      - DB_PASSWORD=${DB_PASSWORD}
+      # Keep uploaded files in the adamrms_files volume
+      - CONFIG_FILES_ENABLED=Enabled
+      - CONFIG_FILES_STORAGE_DRIVER=Local
+    env_file:
+      # Optional: a file called adamrms.env next to this one, for any other AdamRMS settings (CONFIG_...)
+      - path: adamrms.env
+        required: false
+    volumes:
+      - adamrms_files:/var/www/html/storage
+    ports:
+      # Plain http, for your own reverse proxy or for trying AdamRMS out. Only this machine can reach it
+      # unless you set HTTP_BIND=0.0.0.0 in .env
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+
+  # HTTPS, with a certificate from Let's Encrypt that renews itself. Only started when .env has COMPOSE_PROFILES=https
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - adamrms
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+configs:
+  caddyfile:
+    content: |
+      ${DOMAIN:-localhost} {
+      	encode gzip
+      	request_body {
+      		max_size 64MB
+      	}
+      	reverse_proxy adamrms:80
+      }
+
+volumes:
+  db_data: {}
+  adamrms_files: {}
+  caddy_data: {}
+  caddy_config: {}

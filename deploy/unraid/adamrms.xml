@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+  AdamRMS template for Unraid's Docker tab. AdamRMS needs a MySQL or MariaDB database as well: install one from
+  Community Applications first, and create a database and user called adamrms in it.
+
+  Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/unraid
+-->
+<Container version="2">
+  <Name>AdamRMS</Name>
+  <Repository>ghcr.io/adam-rms/adam-rms:latest</Repository>
+  <Registry>https://github.com/adam-rms/adam-rms/pkgs/container/adam-rms</Registry>
+  <Network>bridge</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/adam-rms/adam-rms/discussions</Support>
+  <Project>https://open-source.adam-rms.com</Project>
+  <ReadMe>https://open-source.adam-rms.com/docs/v1/hosting/platforms/unraid</ReadMe>
+  <Overview>AdamRMS is a free, open source rental management system for theatre, AV and broadcast. Track assets with barcodes, plan projects, manage crew and clients, and produce quotes and invoices. It needs a MySQL or MariaDB database, which is a separate container: install one first and create a database and user for AdamRMS. After installing, log in with the username "username" and the password "password!", and change that password straight away.</Overview>
+  <Category>Productivity: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:80]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/adam-rms/adam-rms/main/deploy/unraid/adamrms.xml</TemplateURL>
+  <Icon>https://open-source.adam-rms.com/img/logoicon.png</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <Requires>A MySQL or MariaDB container, with a database and user for AdamRMS</Requires>
+  <Config Name="Web interface port" Target="80" Default="8089" Mode="tcp" Description="The port AdamRMS is reached on." Type="Port" Display="always" Required="true" Mask="false">8089</Config>
+  <Config Name="Uploaded files" Target="/var/www/html/storage" Default="/mnt/user/appdata/adamrms/files" Mode="rw" Description="Where files and images uploaded to AdamRMS are kept. This folder must belong to user 33 (see the guide)." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/adamrms/files</Config>
+  <Config Name="Database host" Target="DB_HOSTNAME" Default="" Mode="" Description="Address of the MySQL or MariaDB server. Usually the IP address of your Unraid server." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="Database port" Target="DB_PORT" Default="3306" Mode="" Description="Port of the MySQL or MariaDB server." Type="Variable" Display="always" Required="true" Mask="false">3306</Config>
+  <Config Name="Database name" Target="DB_DATABASE" Default="adamrms" Mode="" Description="Name of the database you created for AdamRMS." Type="Variable" Display="always" Required="true" Mask="false">adamrms</Config>
+  <Config Name="Database user" Target="DB_USERNAME" Default="adamrms" Mode="" Description="Database user that owns that database." Type="Variable" Display="always" Required="true" Mask="false">adamrms</Config>
+  <Config Name="Database password" Target="DB_PASSWORD" Default="" Mode="" Description="Password of that database user." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Address (Root URL)" Target="CONFIG_ROOTURL" Default="" Mode="" Description="The exact address people open AdamRMS at, such as http://192.168.1.10:8089 or https://rms.example.com, with no trailing slash. Leave empty and AdamRMS asks for it the first time it is opened." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="File storage" Target="CONFIG_FILES_ENABLED" Default="Enabled" Mode="" Description="Lets people upload files and images." Type="Variable" Display="advanced" Required="false" Mask="false">Enabled</Config>
+  <Config Name="File storage driver" Target="CONFIG_FILES_STORAGE_DRIVER" Default="Local" Mode="" Description="Local keeps uploads in the Uploaded files folder. S3 keeps them in S3-compatible storage (see the AdamRMS file storage guide)." Type="Variable" Display="advanced" Required="false" Mask="false">Local</Config>
+  <Config Name="Database wait (seconds)" Target="DB_WAIT_SECONDS" Default="120" Mode="" Description="How long AdamRMS waits for the database when it starts." Type="Variable" Display="advanced" Required="false" Mask="false">120</Config>
+</Container>

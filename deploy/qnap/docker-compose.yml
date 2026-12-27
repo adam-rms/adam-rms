@@ -1,0 +1,84 @@
+# AdamRMS on a QNAP NAS (Container Station): AdamRMS, a MySQL database, and a nightly database backup.
+#
+# In Container Station go to Applications > Create, paste this file in, change the password below and press Create.
+# AdamRMS is then at http://YOUR-NAS-ADDRESS:8089
+#
+# Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/qnap
+
+x-settings:
+  # Change this to a long random password (letters and numbers only) before you start AdamRMS for the first time.
+  # It is only used between these containers. Changing it later does not change it in the database.
+  db_password: &db_password change-this-password
+
+services:
+  adamrms_db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: adamrms
+      MYSQL_USER: adamrms
+      MYSQL_PASSWORD: *db_password
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - adamrms_db:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so that it only passes once the database is ready for AdamRMS to connect to
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u adamrms -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  adamrms:
+    image: ghcr.io/adam-rms/adam-rms:latest
+    restart: unless-stopped
+    depends_on:
+      adamrms_db:
+        condition: service_healthy
+    environment:
+      DB_HOSTNAME: adamrms_db
+      DB_PORT: 3306
+      DB_DATABASE: adamrms
+      DB_USERNAME: adamrms
+      DB_PASSWORD: *db_password
+      # Keep uploaded files on the NAS, in the adamrms_files volume
+      CONFIG_FILES_ENABLED: Enabled
+      CONFIG_FILES_STORAGE_DRIVER: Local
+      # Once you know the exact address people will open AdamRMS at, you can fix it here by removing the # below.
+      # Until then, AdamRMS asks for it the first time it is opened.
+      #CONFIG_ROOTURL: https://rms.example.com
+    volumes:
+      - adamrms_files:/var/www/html/storage
+    ports:
+      # AdamRMS is on port 8089 of the NAS (8080 is used by QTS itself). Change the 8089 if something else uses it
+      - "8089:80"
+
+  # Saves a copy of the database every night, and deletes copies older than 14 days
+  adamrms_backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    depends_on:
+      adamrms_db:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: *db_password
+    volumes:
+      # The backups appear in the "Container" shared folder, under adamrms/backups
+      - /share/Container/adamrms/backups:/backups
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        while true; do
+          sleep 60
+          if mysqldump -h adamrms_db -u adamrms --single-transaction --routines --triggers --no-tablespaces adamrms | gzip > /backups/.in-progress; then
+            mv /backups/.in-progress "/backups/adamrms-$$(date +%Y%m%d-%H%M).sql.gz"
+            find /backups -name 'adamrms-*.sql.gz' -mtime +14 -delete
+          else
+            echo "AdamRMS database backup failed"
+          fi
+          sleep 86340
+        done
+
+volumes:
+  adamrms_db: {}
+  adamrms_files: {}

@@ -6,3 +6,7 @@
 /self-hosting /docs/v1/hosting/intro 302
 /api /api/adamrms-api 301
 /api-docs /api/adamrms-api 301
+/docs/v1/hosting/minimal-docker-compose /docs/v1/hosting/install/docker-compose 301
+/docs/v1/hosting/production-docker-compose /docs/v1/hosting/install/docker-compose 301
+/docs/v1/hosting/synology-docker-compose /docs/v1/hosting/platforms/synology 301
+/docs/v1/hosting/platforms/digital-ocean-app-platform /docs/v1/hosting/platforms/digitalocean 301

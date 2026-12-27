@@ -1,0 +1,126 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "adamrms.fullname" . }}
+  labels:
+    {{- include "adamrms.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  # One copy: AdamRMS changes the database's structure as it starts, and the files volume attaches to one node
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "adamrms.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        {{- include "adamrms.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: web
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        # The group of the user AdamRMS runs as (www-data), so that it can write to the files volume
+        fsGroup: 33
+        # AdamRMS listens on port 80 without running as root
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
+      containers:
+        - name: adamrms
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 33
+            runAsGroup: 33
+            allowPrivilegeEscalation: false
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            {{- with (include "adamrms.rootUrl" .) }}
+            - name: CONFIG_ROOTURL
+              value: {{ . | quote }}
+            {{- end }}
+            - name: DB_HOSTNAME
+              value: {{ ternary (printf "%s-mysql" (include "adamrms.fullname" .)) (.Values.externalDatabase.host | toString) .Values.mysql.enabled | required "Set externalDatabase.host, or leave mysql.enabled on" | quote }}
+            - name: DB_PORT
+              value: {{ ternary 3306 .Values.externalDatabase.port .Values.mysql.enabled | quote }}
+            - name: DB_DATABASE
+              value: {{ ternary "adamrms" .Values.externalDatabase.database .Values.mysql.enabled | quote }}
+            - name: DB_USERNAME
+              value: {{ ternary "adamrms" .Values.externalDatabase.username .Values.mysql.enabled | quote }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "adamrms.databaseSecretName" . }}
+                  key: {{ include "adamrms.databaseSecretKey" . }}
+            - name: DB_WAIT_SECONDS
+              value: {{ .Values.databaseWaitSeconds | quote }}
+            {{- if .Values.files.enabled }}
+            - name: CONFIG_FILES_ENABLED
+              value: Enabled
+            - name: CONFIG_FILES_STORAGE_DRIVER
+              value: {{ .Values.files.driver | quote }}
+            {{- end }}
+            {{- range $name, $value := .Values.config }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          # The first start creates the database's tables, which can take a few minutes on slow storage
+          startupProbe:
+            httpGet:
+              path: /api/onlineCheck.php
+              port: http
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /api/onlineCheck.php
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- if and .Values.files.enabled (eq .Values.files.driver "Local") }}
+          volumeMounts:
+            - name: files
+              mountPath: /var/www/html/storage
+          {{- end }}
+      {{- if and .Values.files.enabled (eq .Values.files.driver "Local") }}
+      volumes:
+        - name: files
+          persistentVolumeClaim:
+            claimName: {{ .Values.files.persistence.existingClaim | default (printf "%s-files" (include "adamrms.fullname" .)) }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

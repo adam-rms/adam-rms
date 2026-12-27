@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4.5
+sidebar_position: 2.6
 title: Installing without Docker
 ---
 
