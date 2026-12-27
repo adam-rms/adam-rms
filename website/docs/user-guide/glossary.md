@@ -13,7 +13,7 @@ A reference of key terms used throughout AdamRMS.
 A piece of equipment managed in AdamRMS. See [Assets](./assets/assets.md) for more details.
 
 ### Asset Tag
-A unique identifier assigned to each individual asset, either auto-generated (format `A-XXXX`) or manually entered. Used to distinguish between individual items of the same asset type.
+A unique identifier assigned to each individual asset, either auto-generated (`A-XXXX` by default) or manually entered. Used to distinguish between individual items of the same asset type.
 
 ### Asset Type
 A template describing a kind of equipment (e.g. "ETC Source Four Jr"). Asset types hold shared information like hire rates, value, manufacturer, and custom field definitions. Multiple individual assets can belong to the same asset type.

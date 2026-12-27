@@ -31,6 +31,25 @@ The Basic Settings page includes the following information:
 - Asset Statuses - used for asset dispatch
 - Calendar Settings - configure how calendars are displayed across the dashboard
 
+## Asset Tag Pattern
+---
+Assets added without a tag are given the next one in your business's asset tag pattern, which is set on the Barcodes settings page. The default is `A-{4}`, which gives `A-0001`, `A-0002` and so on.
+
+A pattern has one counter: a number from 1 to 18 in curly brackets, which is the fewest digits the counter has. Text before and after the counter is kept as it is.
+
+| Pattern | First tag |
+| ------- | --------- |
+| `A-{4}` | `A-0001` |
+| `E-{7}` | `E-0000001` |
+| `CABLE-{3}-LX` | `CABLE-001-LX` |
+
+The counter carries on from the highest tag in your business that already matches the pattern, and gets longer when it runs out of digits. Changing the pattern does not change existing tags, and you can still enter a tag by hand. Each business has its own counter, so an asset transferred to a business that already uses its tag is given a new one.
+
+:::note Permissions Required
+BUSINESS:BUSINESS_SETTINGS:VIEW
+BUSINESS:BUSINESS_SETTINGS:EDIT
+:::
+
 ## Calendar Settings
 ---
 Calendar settings allow you to customize how calendars are displayed across the AdamRMS dashboard.

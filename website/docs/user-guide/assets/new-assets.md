@@ -35,7 +35,7 @@ Each asset can have additional information:
 - Values for the asset type definable fields
 - [Asset Groups](./asset-groups.md)
 - Asset Tags
-  - Asset Tags can be auto-generated (will be A-XXXX) or entered manually.
+  - Asset Tags can be auto-generated (A-XXXX by default, or your business's own [asset tag pattern](../business/business-settings.md#asset-tag-pattern)) or entered manually.
   - See [Asset Barcodes](./asset-barcodes.md) for more information.
 
 You can add multiple assets at once, and the tags will be added sequentially.
