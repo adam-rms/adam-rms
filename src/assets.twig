@@ -638,7 +638,7 @@ $(document).ready(function () {
             $(".removeFromBasketAssetButton[data-assetid=" + assetId + "]").show();
             Toast.fire({
                 type: 'success',
-                title: 'Added to {{ searchResults.PROJECT.NAME }}'
+                title: 'Added to {{ searchResults.PROJECT.NAME|escape|escape("js") }}'
             });
         });
     });
@@ -659,7 +659,7 @@ $(document).ready(function () {
             thisButton.prop('disabled', true);
             Toast.fire({
                 type: 'success',
-                title: 'Added to {{ searchResults.PROJECT.NAME }}'
+                title: 'Added to {{ searchResults.PROJECT.NAME|escape|escape("js") }}'
             });
         });
     });
@@ -684,7 +684,7 @@ $(document).ready(function () {
                         $(".removeFromBasketAssetButton[data-assetid=" + assetId + "]").hide();
                         Toast.fire({
                             type: 'success',
-                            title: 'Removed from {{ searchResults.PROJECT.NAME }}'
+                            title: 'Removed from {{ searchResults.PROJECT.NAME|escape|escape("js") }}'
                         });
                     });
                 }

@@ -11,6 +11,16 @@ foreach ($_POST['formData'] as $item) {
 
 if (isset($array['instances_termsAndPayment'])) $array['instances_termsAndPayment'] = $bCMS->cleanString($array['instances_termsAndPayment']);
 if (isset($array['instances_quoteTerms'])) $array['instances_quoteTerms'] = $bCMS->cleanString($array['instances_quoteTerms']);
+if (isset($array['instances_weekStartDates'])) { //A JSON object of week start date => label, which the calendars read
+    $weekLabels = json_decode((string) $array['instances_weekStartDates'], true);
+    if (!is_array($weekLabels)) finish(false, ["code" => "PARAM-ERROR", "message" => "The week labels could not be read"]);
+    $cleanWeekLabels = [];
+    foreach ($weekLabels as $date => $label) {
+        if (!is_string($date) or !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) or !(is_string($label) or is_int($label) or is_float($label))) finish(false, ["code" => "PARAM-ERROR", "message" => "Each week label needs a date and some text"]);
+        $cleanWeekLabels[$date] = mb_substr((string) $label, 0, 100, 'UTF-8');
+    }
+    $array['instances_weekStartDates'] = json_encode((object) $cleanWeekLabels);
+}
 if (array_key_exists('instances_hideWeekRates', $array)) $array['instances_hideWeekRates'] = filter_var($array['instances_hideWeekRates'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
 if (isset($array['instances_assetTagPattern'])) { //Empty is null, which goes back to the default pattern
     if (!is_string($array['instances_assetTagPattern']) or mb_strlen($array['instances_assetTagPattern'], 'UTF-8') > 200 or !preg_match(ASSET_TAG_PATTERN_REGEX, $array['instances_assetTagPattern'], $matches) or mb_strlen($matches[1], 'UTF-8') + ASSET_TAG_COUNTER_MAX_LENGTH + mb_strlen($matches[3], 'UTF-8') > 200) {

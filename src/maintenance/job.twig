@@ -558,7 +558,7 @@
                         },
                         {% for status in jobStatuses %}
                         {
-                            text: '{{ status.maintenanceJobsStatuses_name }}',
+                            text: '{{ status.maintenanceJobsStatuses_name|escape("js") }}',
                             value: '{{ status.maintenanceJobsStatuses_id }}',
                         },
                         {% endfor %}

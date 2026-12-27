@@ -1331,7 +1331,7 @@
                         return input.text;
                     }
                     var $result = $(
-                        '<span><b>' + input.title + ' </b>' + input.text + '</span>'
+                        '<span><b>' + escapeHtml(input.title) + ' </b>' + escapeHtml(input.text) + '</span>'
                     );
                     return $result;
                 }
@@ -1568,14 +1568,14 @@
                 tokenSeparators: [','],
                 templateSelection: function(selection) {
                     if (selection.email) {
-                        return $.parseHTML(selection.text + (selection.clashes.length > 0 ? ' [CLASHES]' : '') + '</span>');
+                        return $.parseHTML('<span>' + escapeHtml(selection.text) + (selection.clashes.length > 0 ? ' [CLASHES]' : '') + '</span>');
                     } else {
-                        return $.parseHTML('<span style="color:#ff9100;">Name: ' + selection.text + '</span>');
+                        return $.parseHTML('<span style="color:#ff9100;">Name: ' + escapeHtml(selection.text) + '</span>');
                     }
                 },
                 templateResult: function(selection) {
                     if (selection.email) {
-                        return $.parseHTML(selection.text + ' (' + selection.email + ') ' + (selection.clashes.length > 0 ? '<span class="badge badge-danger">Clash with ' + selection.clashes + '</span>' : ''));
+                        return $.parseHTML('<span>' + escapeHtml(selection.text) + ' (' + escapeHtml(selection.email) + ') </span>' + (selection.clashes.length > 0 ? '<span class="badge badge-danger">Clash with ' + escapeHtml(selection.clashes) + '</span>' : ''));
                     } else {
                         return "Add name: " + selection.text;
                     }

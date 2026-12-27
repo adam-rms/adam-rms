@@ -225,7 +225,7 @@
                                             {% for thisasset in assets %}
                                             {% for assignment in thisasset.assignments %}
                                             {
-                                                title          : '{{ thisasset.assets_tag|aTag }}{% if USERDATA['instance']['calendarSettings'].showProjectStatus %} [{{ assignment.projectsStatuses_name|escape("js") }}]{% endif %} {{ assignment.projects_name }}',
+                                                title          : '{{ thisasset.assets_tag|aTag|escape("js") }}{% if USERDATA['instance']['calendarSettings'].showProjectStatus %} [{{ assignment.projectsStatuses_name|escape("js") }}]{% endif %} {{ assignment.projects_name|escape("js") }}',
                                                 start          : '{{ assignment.projects_dates_deliver_start|date("Y-m-d\\TH:i:s") }}',
                                                 end            : '{{ assignment.projects_dates_deliver_end|date("Y-m-d\\TH:i:s") }}',
                                                 url            : '{{CONFIG.ROOTURL}}/project/?id={{ assignment.projects_id }}',
@@ -986,7 +986,7 @@
                                             {% for thisasset in assets %}
                                                 {% for assignment in thisasset.assignments %}
                                                 {
-                                                    title          : '{% if USERDATA['instance']['calendarSettings'].showProjectStatus %}[{{ assignment.projectsStatuses_name }}] {% endif %}{{ assignment.projects_name }}',
+                                                    title          : '{% if USERDATA['instance']['calendarSettings'].showProjectStatus %}[{{ assignment.projectsStatuses_name|escape("js") }}] {% endif %}{{ assignment.projects_name|escape("js") }}',
                                                     start          : '{{ assignment.projects_dates_deliver_start|date("Y-m-d\\TH:i:s") }}',
                                                     end            : '{{ assignment.projects_dates_deliver_end|date("Y-m-d\\TH:i:s") }}',
                                                     url            : '{{CONFIG.ROOTURL}}/project/?id={{ assignment.projects_id }}',
@@ -2107,8 +2107,8 @@
                         inputOptions: [
                         {% for location in locations %}
                             {
-                                text: '{{ location.locations_name }}',
-                                value: '{{ location.locations_name }}'
+                                text: '{{ location.locations_name|escape("js") }}',
+                                value: '{{ location.locations_name|escape("js") }}'
                             },
                         {% endfor %}
                         ],
@@ -2207,7 +2207,7 @@
                             return input.text;
                         }
                         var $result = $(
-                            '<span><b>' + input.title + ' </b>' + input.text + '</span>'
+                            '<span><b>' + escapeHtml(input.title) + ' </b>' + escapeHtml(input.text) + '</span>'
                         );
                         return $result;
                     }

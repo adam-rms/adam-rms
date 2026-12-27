@@ -286,7 +286,7 @@
                 theme: "bootstrap4",
                 width: '100%',
                 templateResult: function (value) {
-                    var $span = $('<span class="badge badge-' + value.id + '">' + value.text + '</span>');
+                    var $span = $('<span class="badge badge-' + escapeHtml(value.id) + '">' + escapeHtml(value.text) + '</span>');
                     return $span;
                 }
             });
@@ -427,7 +427,7 @@
                 ajaxcall("cms/editPageContent.php", {"pageData": data,"cmsPages_id":"{{ PAGE.cmsPages_id }}","changelog":changelog}, function (response) {
                     //Add to revision list
                     lastSaveData = data;
-                    $("#revisionTableBody").prepend('<tr><td>v' + response.response.revision + '</td><td>{{ USERDATA.users_name1 ~ " " ~ USERDATA.users_name2 }}</td><td><i>Just now</i></td><td>' + changelog + '</td><td><div class="btn-group btn-group-sm" role="group"><a type="button" class="btn btn-default btn-sm" title="Preview" href="{{ CONFIG.ROOTURL }}/cms/?p={{ PAGE.cmsPages_id }}&r=' + response.response.revisionID + '" target="_blank"><i class="fas fa-external-link-alt"></i></a><button type="button" class="btn btn-warning btn-sm restoreRevisionButton" data-id="' + response.response.revisionID + '" title="Rollback to this change"><i class="fas fa-history"></i></button></div></td></tr>');
+                    $("#revisionTableBody").prepend('<tr><td>v' + response.response.revision + '</td><td>{{ (USERDATA.users_name1 ~ " " ~ USERDATA.users_name2)|escape|escape("js") }}</td><td><i>Just now</i></td><td>' + escapeHtml(changelog) + '</td><td><div class="btn-group btn-group-sm" role="group"><a type="button" class="btn btn-default btn-sm" title="Preview" href="{{ CONFIG.ROOTURL }}/cms/?p={{ PAGE.cmsPages_id }}&r=' + response.response.revisionID + '" target="_blank"><i class="fas fa-external-link-alt"></i></a><button type="button" class="btn btn-warning btn-sm restoreRevisionButton" data-id="' + response.response.revisionID + '" title="Rollback to this change"><i class="fas fa-history"></i></button></div></td></tr>');
                 });
             }
             function generateSave() {
