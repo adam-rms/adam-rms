@@ -340,6 +340,23 @@ test.describe("day rate multipliers", () => {
       }
     });
 
+    await test.step("payments added, edited and deleted leave the multiplied price alone", async () => {
+      await ok(api("/api/projects/newPayment.php", { formData: formData({
+        projects_id: byDates, payments_type: 2, payments_amount: "5.00", payments_quantity: 2,
+        payments_date: "2036-01-01", payments_reference: "", payments_method: "", payments_supplier: "", payments_comment: "",
+      }) }), "adding a sale");
+      const priceWithSales = (sales: number) => ({ ...priced(2000), sales, grandTotal: priced(2000).grandTotal + sales });
+      await expectFinances(asA, a, byDates, priceWithSales(1000));
+      const [{ id }] = dbQuery<{ id: number }>("SELECT MAX(payments_id) id FROM payments WHERE projects_id = ?", [byDates]);
+      await ok(api("/api/projects/updatePayment.php", { formData: formData({ payments_id: id, payments_amount: "7.00" }) }), "editing it");
+      await expectFinances(asA, a, byDates, priceWithSales(1400));
+      const page = (await asA.page(`/project/?id=${byDates}`)).body;
+      expect(page).toContain("3 days, charged as 2 day rates</small>");
+      expect(page).toContain("editPaymentButton");
+      await ok(api("/api/projects/deletePayment.php", { payments_id: id }), "deleting it");
+      await expectFinances(asA, a, byDates, priced(2000));
+    });
+
     await test.step("moving the dates uses the multiplier for the new length", async () => {
       await dates(byDates, 2);
       await expectFinances(asA, a, byDates, priced(1500));
