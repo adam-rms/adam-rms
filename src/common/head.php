@@ -313,14 +313,11 @@ $CSP = [
     "style-src" => [
         ["value" => "'unsafe-inline'", "comment" => "We have loads of inline CSS"],
         ["value" => "'self'", "comment" => ""],
-        ["value" => "https://cdnjs.cloudflare.com", "comment" => ""],
-        ["value" => "https://fonts.googleapis.com", "comment" => "Google fonts is used extensivley"]
+        ["value" => "https://cdnjs.cloudflare.com", "comment" => ""]
     ],
     "font-src" => [
         ["value" => "'self'", "comment" => ""],
         ["value" => "data:", "comment" => ""],
-        ["value" => "https://fonts.googleapis.com", "comment" => "Google fonts is used extensivley"],
-        ["value" => "https://fonts.gstatic.com", "comment" => "Google fonts is used extensivley"],
         ["value" => "https://cdnjs.cloudflare.com", "comment" => "Libraries referenced in HTML"]
     ],
     "manifest-src" => [

@@ -10,7 +10,10 @@
 
 		<!-- CSS SECTION-->
 		<!--Include fonts-->
-		<link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet"> <link
+		{% for style in ["300", "400", "400-italic", "700"] %}
+		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/source-sans-pro/5.2.5/{{ style }}.css"/>
+		{% endfor %}
+		<link
 		rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/fontawesome-free/5.15.4/css/all.min.css"/>
 
 		<!-- Theme style -->

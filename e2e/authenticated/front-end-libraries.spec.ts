@@ -2,7 +2,7 @@ import { test, expect } from "../fixtures";
 import { BASE_URL } from "../env";
 
 /**
- * The libraries every logged-in page uses (jQuery, Bootstrap, Font Awesome and so on, loaded by
+ * The libraries and the typeface every logged-in page uses (jQuery, Bootstrap, Font Awesome and so on, loaded by
  * src/assets/template.twig) come from this server, in src/static-assets/npm, so that a server on a network
  * with no internet connection still works.
  */
@@ -30,7 +30,7 @@ test("a logged-in page gets its libraries from this server, and works with every
 
   expect(errors).toEqual([]);
   expect(missing).toEqual([]);
-  expect(outside.filter((url) => new URL(url).hostname === "cdnjs.cloudflare.com")).toEqual([]);
+  expect(outside).toEqual([]);
 
   const loaded = await page.evaluate(() => {
     const w = window as any;
@@ -66,4 +66,11 @@ test("a logged-in page gets its libraries from this server, and works with every
   const icon = page.locator(".main-sidebar .nav-icon").first();
   expect(await icon.evaluate((element) => getComputedStyle(element, "::before").fontFamily)).toContain("Font Awesome 5");
   expect(await page.evaluate(() => document.fonts.check('900 16px "Font Awesome 5 Free"'))).toBe(true);
+
+  // So is the typeface, Source Sans Pro, which used to come from Google Fonts
+  expect(served.some((url) => /\/static-assets\/npm\/source-sans-pro\/[^/]+\/files\/source-sans-pro-latin-400-normal\.woff2$/.test(url))).toBe(true);
+  expect(await page.locator("body").evaluate((element) => getComputedStyle(element).fontFamily)).toMatch(/^"?Source Sans Pro"?,/);
+  for (const style of ["300", "400", "italic 400", "700"]) {
+    expect(await page.evaluate((font) => document.fonts.load(font).then((faces) => faces.length), `${style} 16px "Source Sans Pro"`), style).toBeGreaterThan(0);
+  }
 });

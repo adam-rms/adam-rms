@@ -44,6 +44,9 @@ test.describe("Content-Security-Policy", () => {
     setConfig({ CSP_ENABLED: "Enabled", AWS_S3_BUCKET: "", CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN: "" });
     const { header, directives } = await policy(request);
     for (const host of ["adam-rms.com", "stripe.com", "cloudflareinsights.com", "sentry.io", "clarity.ms", "amazonaws.com", "r2.cloudflarestorage.com"]) expect(header).not.toContain(host);
+    // The typeface is served from this installation, not Google Fonts
+    for (const host of ["fonts.googleapis.com", "fonts.gstatic.com"]) expect(header).not.toContain(host);
+    expect(directives["font-src"]).toEqual(["'self'", "data:", "https://cdnjs.cloudflare.com"]);
     expect(directives["default-src"]).toEqual(["'none'"]);
     expect(directives["script-src"]).toContain("https://cdnjs.cloudflare.com");
     expect(directives["frame-src"]).toEqual(["https://www.youtube.com"]);

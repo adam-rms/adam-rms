@@ -26,7 +26,20 @@ const destination = path.join(root, "src", "static-assets", "npm");
 
 // Each library keeps its own folder layout, so that the relative paths its CSS uses for fonts and
 // images still work. A name ending in / copies the whole folder.
+// The four styles the theme uses, in every alphabet the font has. Each stylesheet lists its alphabets
+// with the characters they cover, so a browser only fetches the ones a page needs
+const sourceSansStyles = ["300", "400", "400-italic", "700"];
+const sourceSansAlphabets = ["cyrillic", "cyrillic-ext", "greek", "greek-ext", "latin", "latin-ext", "vietnamese"];
+
 const libraries = {
+  // Version 6 of this package leaves most Cyrillic and Greek letters out of the character lists in
+  // its stylesheets, so check those before moving to it
+  "@fontsource/source-sans-pro": [
+    ...sourceSansStyles.map((style) => `${style}.css`),
+    ...sourceSansStyles.flatMap((style) =>
+      sourceSansAlphabets.map((alphabet) => `files/source-sans-pro-${alphabet}-${style.includes("-") ? style : `${style}-normal`}.woff2`),
+    ),
+  ],
   // Every browser that can run the app takes the .woff2 fonts, so the older formats aren't copied
   "@fortawesome/fontawesome-free": [
     "css/all.min.css",
@@ -71,7 +84,7 @@ for (const [name, files] of Object.entries(libraries)) {
     process.exit(1);
   }
   const { version } = JSON.parse(fs.readFileSync(path.join(source, "package.json"), "utf8"));
-  // @fortawesome/fontawesome-free is served from fontawesome-free/
+  // @fortawesome/fontawesome-free is served from fontawesome-free/, and so on
   const target = path.join(destination, name.split("/").pop(), version);
   for (const file of files) copy(path.join(source, file), path.join(target, file));
   for (const entry of fs.readdirSync(source)) {

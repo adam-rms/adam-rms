@@ -6,6 +6,7 @@
     "copy-libraries": "node scripts/copy-front-end-libraries.mjs"
   },
   "devDependencies": {
+    "@fontsource/source-sans-pro": "5.2.5",
     "@fortawesome/fontawesome-free": "5.15.4",
     "bootbox": "5.3.4",
     "bootstrap": "4.4.1",
