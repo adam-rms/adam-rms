@@ -1,4 +1,4 @@
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { BASE_URL } from "../env";
 import { login } from "../fixtures";
 import { documentSummary, expectFinances, type Finances } from "../projects";
@@ -515,7 +515,7 @@ test.describe("day rate multipliers", () => {
   });
 
   test("can be set from the business's pricing settings page", async ({ page, tenants: { a, password } }) => {
-    await cacheCdn(page.context());
+    await blockOtherSites(page.context());
     await login(page, a.users.full.email, password);
     await page.goto("/instances/configuration/pricing.php");
     await expect(page.locator("#noDayRateMultipliers")).toBeVisible();
