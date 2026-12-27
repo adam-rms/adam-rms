@@ -74,3 +74,14 @@ test("a logged-in page gets its libraries from this server, and works with every
     expect(await page.evaluate((font) => document.fonts.load(font).then((faces) => faces.length), `${style} 16px "Source Sans Pro"`), style).toBeGreaterThan(0);
   }
 });
+
+test("SweetAlert2 is a release without the code that blocks the page on some sites", async ({ page }) => {
+  // 8.19.1 to 11.22.3 block the page and play audio from another site for Russian-language browsers on .ru and .su
+  // addresses (GHSA-8jh9-wqpf-q52c). The app used to load 8.19.1
+  await page.goto("/clients.php", { waitUntil: "domcontentloaded" });
+  const src = await page.locator('script[src*="/sweetalert2/"]').getAttribute("src");
+  const script = await (await page.request.get(src!)).text();
+  expect(script).toContain("Swal");
+  expect(script).not.toContain("swal-initiation");
+  expect(script).not.toMatch(/createElement\("audio"\)/);
+});
