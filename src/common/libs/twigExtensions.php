@@ -214,6 +214,10 @@ $TWIG->addFilter(new \Twig\TwigFilter('moneyPositive', function ($variable) {
     if (!is_object($variable)) return ($variable > 0);
     return $variable->isPositive(); //False when 0
 }));
+$TWIG->addFunction(new \Twig\TwigFunction('csrfToken', function () {
+    global $AUTH;
+    return $AUTH->csrfToken();
+}));
 $TWIG->addFunction(new \Twig\TwigFunction('moneySymbol', function ($currency = false) {
     global $AUTH;
     $currencyCode = $currency ?: $AUTH->data['instance']['instances_config_currency'];

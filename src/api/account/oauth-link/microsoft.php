@@ -1,4 +1,5 @@
 <?php
+$CSRF_EXEMPT = true; //The provider sends the user back here with a link. Hybridauth checks its state parameter, which does the same job as the token
 require_once __DIR__ . '/../../apiHeadSecure.php';
 
 //Similar setup can be found in the link provider api endpoint

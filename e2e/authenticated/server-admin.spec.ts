@@ -116,10 +116,10 @@ test("a server admin can suspend, delete and change another user's settings", as
 test("a server admin can view the site as another user, and go back", async ({ playwright, tenants: { a } }) => {
   const request = await playwright.request.newContext({ baseURL: BASE_URL });
   const session = await newSession(request, TEST_USER.email, TEST_USER.password);
-  await session.request.post("/api/account/viewSiteAs.php", { form: { userid: a.users.limited.id }, maxRedirects: 0 });
+  await session.request.post("/api/account/viewSiteAs.php", { form: { userid: a.users.limited.id }, headers: session.headers, maxRedirects: 0 });
   // user.php with no ID shows the logged-in user's own account
   expect(mentions(await session.page("/user.php"), a.users.limited.email)).toBe(true);
-  await session.request.get("/api/account/viewSiteAs_terminate.php", { maxRedirects: 0 });
+  await session.request.post("/api/account/viewSiteAs_terminate.php", { headers: session.headers, maxRedirects: 0 });
   const back = await session.page("/user.php");
   expect(mentions(back, TEST_USER.email)).toBe(true);
   expect(mentions(back, a.users.limited.email)).toBe(false);

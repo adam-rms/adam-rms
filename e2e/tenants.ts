@@ -127,16 +127,22 @@ async function result(response: APIResponse): Promise<Result> {
 
 /** A logged-in HTTP session. The browser isn't needed to call the API or read a page's HTML, and this is much faster. */
 export class Session {
-  constructor(readonly request: APIRequestContext) {}
+  /** `csrfToken` is the one this session's pages are given, which the API refuses to do anything without */
+  constructor(readonly request: APIRequestContext, readonly csrfToken?: string) {}
+
+  /** For calls made with `request` directly */
+  get headers(): Record<string, string> {
+    return this.csrfToken ? { "X-CSRF-Token": this.csrfToken } : {};
+  }
 
   async api(endpoint: string, params: Params = {}, method: "POST" | "GET" = "POST") {
-    if (method === "GET") return result(await this.request.get(endpoint, { params: toForm(params) }));
-    return result(await this.request.post(endpoint, { form: toForm(params) }));
+    if (method === "GET") return result(await this.request.get(endpoint, { params: toForm(params), headers: this.headers }));
+    return result(await this.request.post(endpoint, { form: toForm(params), headers: this.headers }));
   }
 
   /** A multipart POST, for endpoints that take a file upload */
   async upload(endpoint: string, files: Record<string, { name: string; mimeType: string; buffer: Buffer }>) {
-    return result(await this.request.post(endpoint, { multipart: files }));
+    return result(await this.request.post(endpoint, { multipart: files, headers: this.headers }));
   }
 
   async page(url: string) {
@@ -147,8 +153,10 @@ export class Session {
 export async function newSession(request: APIRequestContext, email: string, password: string) {
   const login = await request.post("/api/login/login.php", { form: { formInput: email, password } });
   expect(await login.json(), `logging in as ${email}`).toMatchObject({ result: true });
-  return new Session(request);
+  return new Session(request, csrfTokenIn(await (await request.get("/")).text()));
 }
+
+export const csrfTokenIn = (html: string) => html.match(/csrfToken = "([0-9a-f]{64})"/)?.[1];
 
 /** True if the API reported success. Refusals are finish(false, ...) or a bare die("404") */
 export function succeeded(response: Result) {

@@ -22,6 +22,17 @@
 
 		<!-- JS Scripts/Plugins-->
 		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/jquery/3.8.0/dist/jquery.min.js"></script>
+		<script>
+			// The API refuses a request without this, so that another site can't make changes as the logged-in user (see api/apiHeadSecure.php)
+			var csrfToken = "{{ csrfToken() }}";
+			$.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+				if (!options.crossDomain) jqXHR.setRequestHeader("X-CSRF-Token", csrfToken);
+			});
+			$(document).ajaxError(function (event, jqXHR) {
+				// Not reloaded for them, so that they can copy anything they've typed first
+				if (jqXHR.responseJSON && jqXHR.responseJSON.error && jqXHR.responseJSON.error.code === "CSRF") bootbox.alert(jqXHR.responseJSON.error.message);
+			});
+		</script>
 		<!-- Bootstrap 3.3.5 -->
 		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/bootstrap/4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 		<!--Bootbox -->
@@ -154,6 +165,7 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
                     return false;
                     },
                     error: function (jqXHR, textStatus, errorThrown) {
+                    if (jqXHR.responseJSON && jqXHR.responseJSON.error && jqXHR.responseJSON.error.code === "CSRF") return; // Explained by the ajaxError handler above
                     console.log(jqXHR, textStatus, errorThrown);
                     console.log("Connection Error");
                     bootbox.alert(
@@ -289,7 +301,10 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
 					{% endif %}
 					{% if USERDATA.viewSiteAs != false %}
 						<li class="nav-item">
-							<a href="{{ CONFIG.ROOTURL }}/api/account/viewSiteAs_terminate.php" class="nav-link">Back to Admin</a>
+							<form method="post" action="{{ CONFIG.ROOTURL }}/api/account/viewSiteAs_terminate.php">
+								<input type="hidden" name="csrf_token" value="{{ csrfToken() }}">
+								<button type="submit" class="nav-link btn btn-link">Back to Admin</button>
+							</form>
 						</li>
 					{% else %}
 						<li class="nav-item">
