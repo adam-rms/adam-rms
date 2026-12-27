@@ -125,7 +125,7 @@ final class CustomProjectStatus extends AbstractMigration
             ->addColumn('projectsStatuses_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('projectsStatuses_name', 'string', [
                 'null' => false,
