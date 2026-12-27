@@ -58,7 +58,10 @@
                         background-color:{{ USERDATA.instance['instances_cableColours']|cableColourParse(asset['asset_definableFields_1'],false) }};
                         color:{{ USERDATA.instance['instances_cableColours']|cableColourParse(asset['asset_definableFields_1'],true) }};
                         padding:5px; writing-mode: vertical-rl;">
-                    {% if asset['asset_definableFields_1'] < 2 %}
+                    {% if '.' in asset['asset_definableFields_1'] %}
+                        {# Repeat longer text fewer times, so that the strip doesn't stretch the sticker #}
+                        {% set loopCount = max(1, 16 // (asset['asset_definableFields_1']|length)) %}
+                    {% elseif asset['asset_definableFields_1'] < 1 %}
                         {% set loopCount = 5 %}
                     {% elseif asset['asset_definableFields_1'] < 10 %}
                         {% set loopCount = 7 %}
