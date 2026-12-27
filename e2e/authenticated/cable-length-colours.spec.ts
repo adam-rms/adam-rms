@@ -1,0 +1,65 @@
+import { test as uiTest } from "../fixtures";
+import { newAsset } from "../projects";
+import { dbQuery, expect, formData, test, type Session, type Tenant } from "../tenants";
+
+const RED = { background: "#ff0000", text: "#ffffff" };
+const BLUE = { background: "#0000ff", text: "#ffffff" };
+const YELLOW = { background: "#ffff00", text: "#000000" };
+
+/** The colours and text of the length strip on the cable sticker of an asset that is `length` long, or null if it has no strip */
+async function strip(session: Session, t: Tenant, length: string) {
+  const asset = await newAsset(session, t);
+  const edited = await session.api("/api/assets/editAsset.php", { instances_id: t.instanceId, formData: formData({ assets_id: asset, asset_definableFields_1: length }) });
+  expect(edited.json, `setting the length to ${length}`).toMatchObject({ result: true });
+  const page = await session.page(`/maintenance/barcodePrint.php?ids=${asset}&groups=&barcodeType=CODE_128&numStickers=8cable&lengthMode=1&type=printout`);
+  expect(page.status).toBe(200);
+  const match = page.body.match(/<td style="\s*background-color:([^;]*);\s*color:([^;]*);[^"]*">([\s\S]*?)<\/td>/);
+  return match && { background: match[1], text: match[2], labels: match[3].replace(/&nbsp;/g, " ").trim().split(/\s+/) };
+}
+
+async function setColours(session: Session, t: Tenant, colours: Record<string, typeof RED>) {
+  const saved = await session.api("/api/instances/editInstance.php", { instances_id: t.instanceId, formData: formData({ instances_cableColours: JSON.stringify(colours) }) });
+  expect(saved.json, "saving the cable colours").toMatchObject({ result: true });
+}
+
+// Issue #925: only whole number lengths got a colour strip
+test("cable stickers have a colour strip for decimal lengths", async ({ asA, tenants: { a } }) => {
+  await setColours(asA, a, { "1": RED, "1.5": BLUE, "10": YELLOW });
+
+  expect(await strip(asA, a, "1.5")).toEqual({ ...BLUE, labels: Array(5).fill("1.5m") });
+  expect(await strip(asA, a, "1.50")).toMatchObject(BLUE);
+  // A length without its own colour gets the closest one's
+  expect(await strip(asA, a, "0.5")).toMatchObject(RED);
+  expect(await strip(asA, a, "12.25")).toEqual({ ...YELLOW, labels: Array(3).fill("12.25m") });
+
+  for (const notALength of ["1.", "1.5.2", "1.5m", "long"]) expect(await strip(asA, a, notALength), notALength).toBeNull();
+});
+
+test("cable stickers repeat whole number lengths to fill the strip", async ({ asA, tenants: { a } }) => {
+  await setColours(asA, a, { "1": RED, "10": YELLOW });
+  expect(await strip(asA, a, "1")).toEqual({ ...RED, labels: Array(7).fill("1m") });
+  expect(await strip(asA, a, "10")).toEqual({ ...YELLOW, labels: Array(6).fill("10m") });
+  expect(await strip(asA, a, "100")).toEqual({ ...YELLOW, labels: Array(4).fill("100m") });
+});
+
+test("cable stickers use the colour for length 0 when it's the closest", async ({ asA, tenants: { a } }) => {
+  await setColours(asA, a, { "0": BLUE, "10": YELLOW });
+  expect(await strip(asA, a, "0.5")).toMatchObject(BLUE);
+});
+
+uiTest("the barcode settings page saves a colour for a decimal length", async ({ page }) => {
+  await page.goto("/instances/configuration/barcodes.php", { waitUntil: "domcontentloaded" });
+  await page.locator("#addNewCableColourOption").click();
+  await page.locator("#cableColours input[data-type=length]").last().fill("2.75");
+  await page.locator("#cableColours input[data-type=colour]").last().evaluate((input: HTMLInputElement) => { input.value = "#0000ff"; });
+  const saved = page.waitForResponse((response) => response.url().includes("instances/editInstance.php"));
+  await page.locator("#cableColours button[type=submit]").click();
+  expect(await (await saved).json()).toMatchObject({ result: true });
+
+  const [{ colours }] = dbQuery<{ colours: string }>(
+    "SELECT instances_cableColours colours FROM instances WHERE instances_cableColours LIKE '%\"2.75\"%' ORDER BY instances_id LIMIT 1",
+  );
+  expect(JSON.parse(colours)["2.75"]).toEqual({ background: "#0000ff", text: "#ffffff" });
+  await page.goto("/instances/configuration/barcodes.php", { waitUntil: "domcontentloaded" });
+  expect(await page.locator("#cableColours input[data-type=length]").evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value))).toContain("2.75");
+});

@@ -13,6 +13,24 @@ SMTP is the default provider, and works with any mail server or relay you alread
 
 You will need an SMTP server that is accessible to AdamRMS. The domain name or ip address of the server should be provided in your installation's settings, alongside the port and optionally a username and password. If you don't provide a username and password, SMTP emails will be sent to your server without authentication
 
+## Setting up email with environment variables
+
+Every email setting can be given as an environment variable instead of on the configuration page, which keeps it with the rest of your deployment. A setting given this way is locked on the configuration page.
+
+| Setting | Environment variable | Value |
+|---------|----------------------|-------|
+| Email sending | `CONFIG_EMAILS_ENABLED` | `Enabled` |
+| Email provider | `CONFIG_EMAILS_PROVIDER` | `SMTP`, `Sendgrid`, `Mailgun`, `Postmark` or `Cloudflare` |
+| From email address | `CONFIG_EMAILS_FROMEMAIL` | The address emails are sent from |
+| SMTP server, port, username, password | `CONFIG_EMAILS_SMTP_SERVER`, `CONFIG_EMAILS_SMTP_PORT`, `CONFIG_EMAILS_SMTP_USERNAME`, `CONFIG_EMAILS_SMTP_PASSWORD` | For SMTP |
+| SMTP encryption type | `CONFIG_EMAILS_SMTP_ENCRYPTION` | `SSL` (the default), `TLS` or `None` |
+| Email Service API key | `CONFIG_EMAILS_PROVIDERS_APIKEY` | For Sendgrid, Mailgun, Postmark and Cloudflare |
+| Mailgun Server Location | `CONFIG_EMAILS_PROVIDERS_MAILGUN_LOCATION` | `US` or `EU` |
+
+To keep the password or API key out of your compose file, add `_FILE` to the variable's name and point it at a file, such as `CONFIG_EMAILS_SMTP_PASSWORD_FILE=/run/secrets/smtp_password`. There is a full example in the [Configuration Reference](./configuration-reference#example).
+
+The older names `bCMS__SendGridAPIKEY` (for the API key, whichever provider it is for) and `CONFIG_EMAILS_FROM_EMAIL` still work.
+
 ## [Sendgrid](https://sendgrid.com/en-us)
 
 For many deployments of AdamRMS the free tier provided by Sendgrid should be sufficient.

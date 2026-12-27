@@ -19,5 +19,11 @@ export const APP_ENV: Record<string, string> = {
   CONFIG_ROOTURL: BASE_URL,
 };
 
+/**
+ * The web server's environment. It is not given CONFIG_ROOTURL: an environment variable wins over the database,
+ * and tests change the Root URL by writing to the config table. setup/seed.php stores it in the database instead.
+ */
+export const { CONFIG_ROOTURL: _seededRootUrl, ...SERVER_ENV } = APP_ENV;
+
 /** Seeded by db/seeds/DefaultUserSeeder.php */
 export const TEST_USER = { email: "test@example.com", password: "password!" };

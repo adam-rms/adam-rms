@@ -83,6 +83,7 @@ if ($assetLimit > 0) {
 }
 // continue and return a list of successfully added and failed assets
 for ($i = 1; $i < count($csv); $i++) {
+    releaseNewTagLock($instances_id); //The last row is finished with, so let anyone else adding assets go in between rows
     $row = $csv[$i];
 
     // Strip slashes, trim, and ensure UTF-8 encoding for each value in the row.
@@ -108,7 +109,13 @@ for ($i = 1; $i < count($csv); $i++) {
             array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => "Asset with tag " . $row[9] . " already exists"]);
             continue; 
         }
-    } else $row[9] = generateNewTag();
+    } else {
+        $row[9] = generateNewTag($instances_id);
+        if ($row[9] === false) {
+            array_push($failedAssets, ["row" => $i, "tag" => null, "reason" => ASSET_TAG_GENERATION_FAILED_MESSAGE]);
+            continue;
+        }
+    }
 
     if ($assetLimit > 0 and $assetsRemaining <= 0) {
         array_push($failedAssets, ["row" => $i, "tag" => $row[9], "reason" => $bCMS->instanceLimitReachedMessage($instances_id, "asset")]);

@@ -13,6 +13,7 @@ if (isset($_POST['changingConfigUsingConfigFormTwig']) and $_POST['changingConfi
 }
 
 $PAGEDATA["form"] = $CONFIGCLASS->formArrayBuild();
+$PAGEDATA["environmentWarnings"] = $CONFIGCLASS->environmentWarnings();
 $PAGEDATA["errors"] = is_array($update) ? $update : [];
 
 echo $TWIG->render('server/config.twig', $PAGEDATA);

@@ -45,6 +45,7 @@ The container is based on the PHP Apache2 image, and requires a number of enviro
 - `DB_USERNAME` the username that the container will use to connect to the database
 - `DB_PASSWORD` the password for the database user
 - `DB_PORT` the port that the database is listening on, will default to `3306`
+- `CONFIG_ROOTURL` the exact address people will use to reach AdamRMS, such as `https://rms.example.com`, without a trailing slash. This one is not strictly required, but set it: see [Configuration](#configuration) below
 
 The Docker image of AdamRMS can be found in the project's [GitHub package repository](https://github.com/adam-rms/adam-rms/pkgs/container/adam-rms), and you can pull it by running:
 
@@ -59,6 +60,14 @@ Database migrations are applied each time the docker image is run, and so update
 AdamRMS listens on port 80 inside the container, over plain `http`. Put a reverse proxy that provides HTTPS in front of it: among other things, browsers only allow camera barcode scanning over HTTPS.
 
 PHP errors are written to the container's log (`docker logs`), and never shown to visitors. The image has a health check, which reports the container as healthy once it is answering requests and can reach the database.
+
+## Configuration
+
+Apart from the database details above, every setting can be given either on the configuration page inside AdamRMS or with an environment variable named `CONFIG_` followed by the setting's key. An environment variable always wins, and a setting it sets is locked on the configuration page. The [Configuration Reference](./configuration-reference) lists every setting and its variable, and explains how to keep secrets in files.
+
+On a new installation, AdamRMS generates its own JWT signing key. If `CONFIG_ROOTURL` is set, it then goes straight to the login page. If it is not, the first person to open the site is asked for the address in a setup form that anyone can submit, so always set `CONFIG_ROOTURL` on an installation others can reach. See [First-run setup](./configuration-reference#first-run-setup).
+
+Each time the container starts it logs which settings come from environment variables, and warns about any variable it can't use or doesn't recognise.
 
 ## Docker Compose
 

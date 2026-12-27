@@ -42,7 +42,7 @@ services:
       - CONFIG_AWS_S3_ENDPOINT_PATHSTYLE=Enabled
       - CONFIG_AWS_S3_REGION=devcontainer-east-1
       - CONFIG_AWS_CLOUDFRONT_ENDPOINT=http://localhost:8081/localtestingbucket
-      - CONFIG_EMAILS_ENABLED=true
+      - CONFIG_EMAILS_ENABLED=Disabled
       - CONFIG_EMAILS_PROVIDER=SMTP
       - CONFIG_EMAILS_FROM_EMAIL=adamrms@devcontainer.local
       - CONFIG_EMAILS_SMTP_SERVER=mailpit
