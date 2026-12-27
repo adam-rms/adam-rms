@@ -45,7 +45,7 @@ Asset types can optionally be shared across businesses (instances) in your AdamR
 
 Each individual asset has:
 
-- **Asset Tag** -- a unique identifier, either auto-generated (format `A-XXXX`) or manually entered
+- **Asset Tag** -- a unique identifier, either auto-generated (`A-XXXX` by default, or your business's own [asset tag pattern](../business/business-settings#asset-tag-pattern)) or manually entered
 - **Notes** -- free-text notes (e.g. purchase date, condition)
 - **Custom Field Values** -- values for the fields defined on the asset type
 - **Storage Location** -- where the asset is currently stored

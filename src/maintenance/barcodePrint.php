@@ -5,9 +5,13 @@ if (!$AUTH->instancePermissionCheck("ASSETS:ASSET_BARCODES:VIEW") or !isset($_GE
 $ids = explode(",", $_GET['ids']);
 $groups = explode(",", $_GET['groups']);
 $PAGEDATA['assets'] = [];
-function checkDuplicate($value, $type)
+function checkDuplicate($value, $type, $instancesId = null)
 {
     global $DBLIB;
+    if ($instancesId !== null) {
+        $DBLIB->join("assets", "assets.assets_id=assetsBarcodes.assets_id", "LEFT");
+        $DBLIB->where("assets.instances_id", $instancesId);
+    }
     $DBLIB->where("assetsBarcodes_value", $value);
     $DBLIB->where("assetsBarcodes_type", $type);
     $result = $DBLIB->getone("assetsBarcodes", ["assetsBarcodes_id"]);
@@ -42,7 +46,7 @@ foreach ($ids as $id) {
         $DBLIB->where("assetsBarcodes.assetsBarcodes_value", $asset['assets_tag']);
         $asset['barcode'] = $DBLIB->getone("assetsBarcodes");
         $tagUnusable = ($asset['assets_tag'] === null or $asset['assets_tag'] === '');
-        if (!$asset['barcode'] and ($tagUnusable or checkDuplicate($asset['assets_tag'], $barcodeType))) {
+        if (!$asset['barcode'] and ($tagUnusable or checkDuplicate($asset['assets_tag'], $barcodeType, $AUTH->data['instance']['instances_id']))) {
             //The tag can't be used as a barcode because the asset has none or something else already has it, so reuse the asset's newest barcode
             $DBLIB->orderBy("assetsBarcodes.assetsBarcodes_added", "DESC");
             $DBLIB->where("assetsBarcodes.assetsBarcodes_type", $barcodeType);
@@ -58,7 +62,7 @@ foreach ($ids as $id) {
                 "users_userid" => $AUTH->data['users_userid'],
                 "assetsBarcodes_added" => date("Y-m-d H:i:s")
             ];
-            while (checkDuplicate($assetBarcodeData["assetsBarcodes_value"], $assetBarcodeData["assetsBarcodes_type"])) {
+            while (checkDuplicate($assetBarcodeData["assetsBarcodes_value"], $assetBarcodeData["assetsBarcodes_type"], $AUTH->data['instance']['instances_id'])) {
                 $assetBarcodeData["assetsBarcodes_value"] = mt_rand(1000, 999999);
             }
             $insert = $DBLIB->insert("assetsBarcodes", $assetBarcodeData);

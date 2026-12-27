@@ -89,6 +89,16 @@ $asset['instances_id'] = $_POST['new_instances_id'];
 $asset['assetTypes_id'] = $assetType['assetTypes_id'];
 $asset['assets_storageLocation'] = NULL;
 $asset['assets_linkedTo'] = NULL; //We don't migrate linked assets
+//Each business numbers its own tags, so the new one may already have an asset with this tag
+if ($asset['assets_tag'] != null) {
+    $DBLIB->where("instances_id", $_POST['new_instances_id']);
+    $DBLIB->where("assets_tag", $asset['assets_tag']);
+    $DBLIB->where("assets_deleted", 0);
+    if ($DBLIB->getValue("assets", "count(*)") > 0) {
+        $asset['assets_tag'] = generateNewTag($_POST['new_instances_id']);
+        if ($asset['assets_tag'] === false) finish(false, ["code" => "TAG-GENERATION-FAIL", "message" => ASSET_TAG_GENERATION_FAILED_MESSAGE]);
+    }
+}
 unset($asset['assets_id']);
 $asset['assets_id'] = $DBLIB->insert("assets", $asset);
 if (!$asset['assets_id']) finish(false, ["code"=>"ASSET_NOT_CREATED", "message"=>"Asset not created"]);
