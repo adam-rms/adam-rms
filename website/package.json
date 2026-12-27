@@ -26,7 +26,6 @@
     "@docusaurus/core": "^3.10.2",
     "@docusaurus/plugin-ideal-image": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
-    "@docusaurus/theme-search-algolia": "^3.10.2",
     "@mdx-js/react": "^3.0.0",
     "clsx": "^2.0.0",
     "docusaurus-plugin-llms": "^0.6.1",
@@ -36,7 +35,6 @@
     "prism-react-renderer": "^2.3.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-waypoint": "^10.3.0",
     "sass": "^1.80.0"
   },
   "browserslist": {
