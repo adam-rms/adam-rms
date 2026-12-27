@@ -7,7 +7,9 @@ title: "Configuration Reference"
 
 AdamRMS includes a system-wide configuration panel that controls how your installation behaves. These settings are managed by server/platform administrators and affect all businesses and users on the installation.
 
-Configuration values are stored in the database, but many can also fall back to environment variables if no database value has been set. This is particularly useful during initial setup or when deploying with Docker. The configuration page is accessible to server/platform administrators with the `CONFIG:SET` server permission via the server administration panel.
+Every setting can be given in two ways: on the configuration page, which saves it in the database, or with an environment variable (for example in your `docker-compose.yml`). **An environment variable always wins.** A setting whose variable is set uses that value, shows as locked on the configuration page, and can only be changed by changing the variable. A setting with neither uses its default. See [Environment variables](#environment-variables) for the names.
+
+The configuration page is accessible to server/platform administrators with the `CONFIG:SET` server permission via the server administration panel.
 
 You can find the configuration menu by clicking **Configuration** at the bottom of the menu on the left of the screen.
 
@@ -33,10 +35,10 @@ General settings control the core behaviour of your AdamRMS installation.
 The **Root URL** is critically important. If it is misconfigured, it will prevent you from logging in. Double-check this value after any domain or proxy changes.
 :::
 
-| Setting | Validation | Max Length | Min Length | Env Fallback |
+| Setting | Validation | Max Length | Min Length | Environment variable |
 |---------|-----------|------------|------------|--------------|
 | Root URL | Must be a valid URL | 255 | 10 | `CONFIG_ROOTURL` |
-| Timezone | Must be a valid IANA timezone | 1000 | 1 | -- |
+| Timezone | Must be a valid IANA timezone | 1000 | 1 | `CONFIG_TIMEZONE` |
 
 ---
 
@@ -58,13 +60,13 @@ You will need to configure an email provider before enabling email sending. Adam
 | Email Service API key | `EMAILS_PROVIDERS_APIKEY` | Secret | -- | No | The API key to use if Sendgrid, Mailgun, or Postmark is selected as the provider. |
 | Email Footer | `EMAILS_FOOTER` | Text | AdamRMS default footer | No | Footer text appended to all outgoing emails. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
 | Email sending | `CONFIG_EMAILS_ENABLED` |
 | Email provider | `CONFIG_EMAILS_PROVIDER` |
-| From email address | `CONFIG_EMAILS_FROM_EMAIL` |
-| Email Service API key | `bCMS__SendGridAPIKEY` |
-| Email Footer | -- |
+| From email address | `CONFIG_EMAILS_FROMEMAIL` |
+| Email Service API key | `CONFIG_EMAILS_PROVIDERS_APIKEY` |
+| Email Footer | `CONFIG_EMAILS_FOOTER` |
 
 ### Mailgun Settings
 
@@ -84,13 +86,13 @@ These settings are only used when `SMTP` is selected as the email provider.
 | SMTP server port | `EMAILS_SMTP_PORT` | Number | `465` | No | The port to connect to the SMTP server on. |
 | SMTP encryption type | `EMAILS_SMTP_ENCRYPTION` | Select | `SSL` | No | The encryption type to use when connecting to the SMTP server. Options: `None`, `SSL`, `TLS`. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
 | SMTP server address | `CONFIG_EMAILS_SMTP_SERVER` |
-| SMTP server username | -- |
-| SMTP server password | -- |
+| SMTP server username | `CONFIG_EMAILS_SMTP_USERNAME` |
+| SMTP server password | `CONFIG_EMAILS_SMTP_PASSWORD` |
 | SMTP server port | `CONFIG_EMAILS_SMTP_PORT` |
-| SMTP encryption type | -- |
+| SMTP encryption type | `CONFIG_EMAILS_SMTP_ENCRYPTION` |
 
 :::tip
 For most SMTP providers, `SSL` on port `465` is the recommended configuration. If your provider requires STARTTLS, select `TLS` and use port `587`.
@@ -106,9 +108,9 @@ Settings for error tracking and reporting.
 |---------|-----|------|---------|----------|-------------|
 | Sentry.io API key | `ERRORS_PROVIDERS_SENTRY` | Secret | -- | No | The Sentry.io API key for sending error logs. This is normally only used if you are developing AdamRMS. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
-| Sentry.io API key | `bCMS__SENTRYLOGIN` |
+| Sentry.io API key | `CONFIG_ERRORS_PROVIDERS_SENTRY` |
 
 ---
 
@@ -119,7 +121,7 @@ Settings that control user signup and authentication security.
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | User Signup | `AUTH_SIGNUP_ENABLED` | Select | `Enabled` | Yes | Whether new users can create an account. Disabling this means new users cannot sign up themselves. Options: `Enabled`, `Disabled`. |
-| JWT Key | `AUTH_JWTKey` | Secret | Auto-generated (64 characters) | Yes | The key used for signing JWTs. Must be exactly 64 uppercase alphanumeric characters. If you are setting up AdamRMS for the first time, the generated default value will be fine. |
+| JWT Key | `AUTH_JWTKey` | Secret | Auto-generated (64 characters) | Yes | The key used for signing JWTs. Must be exactly 64 uppercase alphanumeric characters. One is generated automatically when the database is first set up, so you don't normally need to set it. |
 | Next password hashing algorithm | `AUTH_NEXTHASH` | Select | `sha256` | No | The hashing algorithm to use for new passwords. Options: `sha256`, `sha512`. Changing this will not require users to change their passwords; the new algorithm is applied the next time a user changes their password. |
 | Content Security Policy | `CSP_ENABLED` | Select | `Disabled` | No | Whether to send a `Content-Security-Policy` header with every page response. Enabling this improves security. Your file storage endpoints are allowed automatically; anything else your pages load from another site must be listed in the extra sources setting. Options: `Enabled`, `Disabled`. |
 | Content Security Policy extra sources | `CSP_EXTRA_SOURCES` | Text | -- | No | Extra sites that pages may load scripts, styles, fonts, images and frames from and connect to when the Content Security Policy is enabled, separated by spaces. For example: `https://analytics.example.com https://*.example.org`. Max 400 characters. |
@@ -134,11 +136,11 @@ When the Content Security Policy is enabled, browsers may only load from this in
 If you add something that loads from another site, such as a tracker in **Analytics Tracking Links**, list that site in **Content Security Policy extra sources**. Each entry is a host, optionally with a scheme, a leading `*.` and a port; paths aren't accepted.
 :::
 
-| Setting | Validation | Env Fallback |
+| Setting | Validation | Environment variable |
 |---------|-----------|--------------|
-| User Signup | Must be `Enabled` or `Disabled` | `CONFIG_SIGNUP_ENABLED` |
+| User Signup | Must be `Enabled` or `Disabled` | `CONFIG_AUTH_SIGNUP_ENABLED` |
 | JWT Key | Exactly 64 characters, uppercase letters and digits only (`A-Z`, `0-9`) | `CONFIG_AUTH_JWTKey` |
-| Next password hashing algorithm | Must be `sha256` or `sha512` | -- |
+| Next password hashing algorithm | Must be `sha256` or `sha512` | `CONFIG_AUTH_NEXTHASH` |
 | Content Security Policy | Must be `Enabled` or `Disabled` | `CONFIG_CSP_ENABLED` |
 | Content Security Policy extra sources | Each entry must be a site address such as `https://example.com` or `https://*.example.com` | `CONFIG_CSP_EXTRA_SOURCES` |
 
@@ -153,7 +155,7 @@ Settings for configuring third-party OAuth authentication providers. These allow
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Google Auth Key | `AUTH_PROVIDERS_GOOGLE_KEYS_ID` | Text | -- | No | The ID key for Google authentication. |
-| Google Auth Secret | `AUTH_PROVIDERS_GOOGLE_KEYS_SECRET` | Text | -- | No | The secret key for Google authentication. |
+| Google Auth Secret | `AUTH_PROVIDERS_GOOGLE_KEYS_SECRET` | Secret | -- | No | The secret key for Google authentication. |
 | Google Auth Scope | `AUTH_PROVIDERS_GOOGLE_SCOPE` | Text | `https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email` | No | The OAuth scope for Google authentication. You would only usually change this if you are developing AdamRMS. |
 
 :::note
@@ -169,7 +171,7 @@ Replace `YOURROOTURL` with the value of your Root URL setting.
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Microsoft Auth App ID | `AUTH_PROVIDERS_MICROSOFT_APP_ID` | Text | -- | No | The App ID key for Microsoft authentication. |
-| Microsoft Auth Secret | `AUTH_PROVIDERS_MICROSOFT_KEYS_SECRET` | Text | -- | No | The secret key for Microsoft authentication. |
+| Microsoft Auth Secret | `AUTH_PROVIDERS_MICROSOFT_KEYS_SECRET` | Secret | -- | No | The secret key for Microsoft authentication. |
 
 :::note
 When configuring Microsoft authentication, set the redirect URIs in the Azure Portal to:
@@ -194,13 +196,13 @@ Settings to customise the appearance and branding of your AdamRMS installation.
 | Analytics Tracking Links | `FOOTER_ANALYTICS` | Text | -- | No | Code to insert into the footer of all pages, such as a Google Analytics tracking snippet. |
 | Days to keep page view history | `ANALYTICS_RETENTION_DAYS` | Number | `90` | No | Every page view and API call is recorded for the server analytics pages. Records older than this many days are deleted automatically, a few thousand at a time. Set to `0` to keep them forever. An installation that already had older history when it was upgraded keeps everything (`0`) until you set this. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
 | Whitelabel project name override | `CONFIG_PROJECT_NAME` |
-| User guide URL | -- |
-| Support URL | -- |
-| Terms of service URL | -- |
-| Analytics Tracking Links | -- |
+| User guide URL | `CONFIG_LINKS_USERGUIDEURL` |
+| Support URL | `CONFIG_LINKS_SUPPORTURL` |
+| Terms of service URL | `CONFIG_LINKS_TERMSOFSERVICEURL` |
+| Analytics Tracking Links | `CONFIG_FOOTER_ANALYTICS` |
 | Days to keep page view history | `CONFIG_ANALYTICS_RETENTION_DAYS` |
 
 :::tip
@@ -221,11 +223,11 @@ AdamRMS keeps uploaded files such as asset images and project documents either i
 | File storage driver | `FILES_STORAGE_DRIVER` | Select | `S3` | No | Where new uploads are kept: in an S3-compatible bucket, or in a folder on the server. Changing it only affects new uploads; existing files can be moved with `bin/file-storage.php`. Options: `S3`, `Local`. |
 | Local file storage folder | `FILES_LOCAL_PATH` | Text | `storage` in the AdamRMS folder | No | For the Local driver: the absolute path of the folder to keep files in. Must be writable by the web server, and should be outside the web root. In Docker (`/var/www/html/storage`), mount a volume here. |
 | AWS Server Key | `AWS_S3_KEY` | Text | -- | No | The AWS (or S3-compatible) access key. |
-| AWS Server Secret Key | `AWS_S3_SECRET` | Text | -- | No | The AWS (or S3-compatible) secret key. |
+| AWS Server Secret Key | `AWS_S3_SECRET` | Secret | -- | No | The AWS (or S3-compatible) secret key. |
 | AWS S3 Bucket Name | `AWS_S3_BUCKET` | Text | -- | No | The name of the S3 bucket to store files in. |
 | AWS S3 Bucket Region | `AWS_S3_REGION` | Text | `us-east-1` | No | The AWS region of the S3 bucket. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
 | File storage enabled | `CONFIG_FILES_ENABLED` |
 | File storage driver | `CONFIG_FILES_STORAGE_DRIVER` |
@@ -243,7 +245,7 @@ AdamRMS keeps uploaded files such as asset images and project documents either i
 | AWS S3 Bucket Server Endpoint | `AWS_S3_SERVER_ENDPOINT` | Text | `https://s3.us-east-1.amazonaws.com` | No | The S3 endpoint for the server to use for uploads. Almost always the same as the browser endpoint, except in specific circumstances such as Docker networking. |
 | Path-style requests | `AWS_S3_ENDPOINT_PATHSTYLE` | Select | `Disabled` | No | Whether path-style requests should be sent to the upload endpoint. Should be disabled for almost all providers. Options: `Enabled`, `Disabled`. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
 | AWS S3 Bucket Browser Endpoint | `CONFIG_AWS_S3_BROWSER_ENDPOINT` |
 | AWS S3 Bucket Server Endpoint | `CONFIG_AWS_S3_SERVER_ENDPOINT` |
@@ -256,15 +258,15 @@ These settings configure an optional AWS CloudFront distribution for serving fil
 | Setting | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | AWS CloudFront Enabled | `AWS_CLOUDFRONT_ENABLED` | Select | `Disabled` | No | Whether AWS CloudFront is enabled for file delivery. Options: `Enabled`, `Disabled`. |
-| AWS CloudFront Private Key | `AWS_CLOUDFRONT_PRIVATEKEY` | Text | -- | No | The CloudFront private key for signed URLs. |
+| AWS CloudFront Private Key | `AWS_CLOUDFRONT_PRIVATEKEY` | Secret | -- | No | The CloudFront private key for signed URLs. |
 | AWS CloudFront Key Pair ID | `AWS_CLOUDFRONT_KEYPAIRID` | Text | -- | No | The CloudFront key pair ID. |
 | AWS S3 CDN Endpoint | `AWS_CLOUDFRONT_ENDPOINT` | Text | -- | No | The CDN endpoint URL that users will access files from. This may be a CloudFront distribution URL or an alternative CDN. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
-| AWS CloudFront Enabled | -- |
-| AWS CloudFront Private Key | -- |
-| AWS CloudFront Key Pair ID | -- |
+| AWS CloudFront Enabled | `CONFIG_AWS_CLOUDFRONT_ENABLED` |
+| AWS CloudFront Private Key | `CONFIG_AWS_CLOUDFRONT_PRIVATEKEY` |
+| AWS CloudFront Key Pair ID | `CONFIG_AWS_CLOUDFRONT_KEYPAIRID` |
 | AWS S3 CDN Endpoint | `CONFIG_AWS_CLOUDFRONT_ENDPOINT` |
 
 ### Cloudflare Image Transformation
@@ -275,7 +277,7 @@ This optional setting enables [Cloudflare Image Transformations](https://develop
 |---------|-----|------|---------|----------|-------------|
 | Cloudflare Image Transformation Domain | `CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN` | Text | -- | No | The domain for Cloudflare Image Transformations (e.g. `https://cdn.yourdomain.com`). When set, image files (jpg, jpeg, png, gif, webp, avif, svg, bmp, tiff, tif, ico) are served via Cloudflare's image transformation pipeline. |
 
-| Setting | Env Fallback |
+| Setting | Environment variable |
 |---------|--------------|
 | Cloudflare Image Transformation Domain | `CONFIG_CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN` |
 
@@ -313,38 +315,95 @@ Telemetry settings control what information is sent to the Bithell Studios telem
 | Telemetry NanoID | `TELEMETRY_NANOID` | Text | Auto-generated (21 characters) | Yes | A unique identifier for this installation on the telemetry server. Changing this will create a new entry on the telemetry server. Must be exactly 21 characters. |
 
 :::note
-The **Telemetry NanoID** is automatically generated during setup. You should not normally need to change it. If you do change it, the telemetry server will treat this as a new installation.
+The **Telemetry NanoID** is generated automatically when the database is first set up, as is the **JWT Key**. You should not normally need to change it. If you do change it, the telemetry server will treat this as a new installation.
 :::
 
 ---
 
-## Environment Variable Fallbacks
+## Environment variables
 
-Many configuration values can be set via environment variables as a fallback when no value exists in the database. This is particularly useful for initial deployment and containerised setups. The table below provides a quick reference of all available environment variable fallbacks.
+Every setting on this page has an environment variable: `CONFIG_` followed by the setting's key, exactly as written in the tables above (for example `CONFIG_ROOTURL` or `CONFIG_EMAILS_SMTP_PASSWORD`).
 
-| Config Key | Environment Variable |
-|-----------|---------------------|
-| `ROOTURL` | `CONFIG_ROOTURL` |
-| `EMAILS_ENABLED` | `CONFIG_EMAILS_ENABLED` |
-| `EMAILS_PROVIDER` | `CONFIG_EMAILS_PROVIDER` |
-| `EMAILS_FROMEMAIL` | `CONFIG_EMAILS_FROM_EMAIL` |
-| `EMAILS_PROVIDERS_APIKEY` | `bCMS__SendGridAPIKEY` |
-| `EMAILS_SMTP_SERVER` | `CONFIG_EMAILS_SMTP_SERVER` |
-| `EMAILS_SMTP_PORT` | `CONFIG_EMAILS_SMTP_PORT` |
-| `ERRORS_PROVIDERS_SENTRY` | `bCMS__SENTRYLOGIN` |
-| `AUTH_SIGNUP_ENABLED` | `CONFIG_SIGNUP_ENABLED` |
-| `AUTH_JWTKey` | `CONFIG_AUTH_JWTKey` |
-| `PROJECT_NAME` | `CONFIG_PROJECT_NAME` |
-| `ANALYTICS_RETENTION_DAYS` | `CONFIG_ANALYTICS_RETENTION_DAYS` |
-| `FILES_ENABLED` | `CONFIG_FILES_ENABLED` |
-| `FILES_STORAGE_DRIVER` | `CONFIG_FILES_STORAGE_DRIVER` |
-| `FILES_LOCAL_PATH` | `CONFIG_FILES_LOCAL_PATH` |
-| `AWS_S3_KEY` | `CONFIG_AWS_S3_KEY` |
-| `AWS_S3_SECRET` | `CONFIG_AWS_S3_SECRET` |
-| `AWS_S3_BUCKET` | `CONFIG_AWS_S3_BUCKET` |
-| `AWS_S3_BROWSER_ENDPOINT` | `CONFIG_AWS_S3_BROWSER_ENDPOINT` |
-| `AWS_S3_SERVER_ENDPOINT` | `CONFIG_AWS_S3_SERVER_ENDPOINT` |
-| `AWS_S3_ENDPOINT_PATHSTYLE` | `CONFIG_AWS_S3_ENDPOINT_PATHSTYLE` |
-| `AWS_S3_REGION` | `CONFIG_AWS_S3_REGION` |
-| `AWS_CLOUDFRONT_ENDPOINT` | `CONFIG_AWS_CLOUDFRONT_ENDPOINT` |
-| `CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN` | `CONFIG_CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN` |
+- **The environment wins.** If the variable is set, its value is used whatever has been saved on the configuration page, and the setting can't be changed there. This means a wrong value (such as a Root URL that stops you logging in) can always be put right from the environment. Remove the variable to go back to the saved value, or the default.
+- **An empty variable counts as not set.**
+- **Values are checked** in the same way as values typed into the configuration page. A value that can't be used is ignored, and reported at the top of the configuration page and in the container's log when it starts. So is a variable starting `CONFIG_` that doesn't match any setting, which is usually a typing mistake. You can run the check yourself with `docker exec -it adamrms php bin/config.php check`.
+- **Options are written as shown on the configuration page**, such as `Enabled` and `Disabled` (not `true` and `false`).
+- **Secrets can be kept in files.** Add `_FILE` to any variable's name and give the path of a file holding the value, such as `CONFIG_EMAILS_SMTP_PASSWORD_FILE=/run/secrets/smtp_password`. This works with [Docker secrets](https://docs.docker.com/compose/how-tos/use-secrets/).
+
+:::tip
+Set `CONFIG_ROOTURL` on a new install and there is no setup form to fill in: AdamRMS goes straight to the login page. Without it, the first person to open the site is asked for the Root URL, so don't leave a new install reachable by others until you have done that.
+:::
+
+:::caution Upgrading
+Before this was changed, a variable was only used until a value was saved on the configuration page. If you have variables left in your environment from when you first installed AdamRMS, they now take effect again. Check that each `CONFIG_` variable you set (and `bCMS__SendGridAPIKEY` and `bCMS__SENTRYLOGIN`, if you use them) holds the value you want, or remove it.
+:::
+
+| Config Key | Environment Variable | Secret |
+|-----------|---------------------|--------|
+| `ROOTURL` | `CONFIG_ROOTURL` | |
+| `TIMEZONE` | `CONFIG_TIMEZONE` | |
+| `EMAILS_ENABLED` | `CONFIG_EMAILS_ENABLED` | |
+| `EMAILS_PROVIDER` | `CONFIG_EMAILS_PROVIDER` | |
+| `EMAILS_FROMEMAIL` | `CONFIG_EMAILS_FROMEMAIL` | |
+| `EMAILS_PROVIDERS_APIKEY` | `CONFIG_EMAILS_PROVIDERS_APIKEY` | Yes |
+| `EMAILS_PROVIDERS_MAILGUN_LOCATION` | `CONFIG_EMAILS_PROVIDERS_MAILGUN_LOCATION` | |
+| `EMAILS_PROVIDERS_CLOUDFLARE_ACCOUNT_ID` | `CONFIG_EMAILS_PROVIDERS_CLOUDFLARE_ACCOUNT_ID` | |
+| `EMAILS_SMTP_SERVER` | `CONFIG_EMAILS_SMTP_SERVER` | |
+| `EMAILS_SMTP_USERNAME` | `CONFIG_EMAILS_SMTP_USERNAME` | |
+| `EMAILS_SMTP_PASSWORD` | `CONFIG_EMAILS_SMTP_PASSWORD` | Yes |
+| `EMAILS_SMTP_PORT` | `CONFIG_EMAILS_SMTP_PORT` | |
+| `EMAILS_SMTP_ENCRYPTION` | `CONFIG_EMAILS_SMTP_ENCRYPTION` | |
+| `EMAILS_FOOTER` | `CONFIG_EMAILS_FOOTER` | |
+| `ERRORS_PROVIDERS_SENTRY` | `CONFIG_ERRORS_PROVIDERS_SENTRY` | Yes |
+| `AUTH_SIGNUP_ENABLED` | `CONFIG_AUTH_SIGNUP_ENABLED` | |
+| `AUTH_JWTKey` | `CONFIG_AUTH_JWTKey` | Yes |
+| `AUTH_NEXTHASH` | `CONFIG_AUTH_NEXTHASH` | |
+| `CSP_ENABLED` | `CONFIG_CSP_ENABLED` | |
+| `CSP_EXTRA_SOURCES` | `CONFIG_CSP_EXTRA_SOURCES` | |
+| `AUTH_PROVIDERS_GOOGLE_KEYS_ID` | `CONFIG_AUTH_PROVIDERS_GOOGLE_KEYS_ID` | |
+| `AUTH_PROVIDERS_GOOGLE_KEYS_SECRET` | `CONFIG_AUTH_PROVIDERS_GOOGLE_KEYS_SECRET` | Yes |
+| `AUTH_PROVIDERS_GOOGLE_SCOPE` | `CONFIG_AUTH_PROVIDERS_GOOGLE_SCOPE` | |
+| `AUTH_PROVIDERS_MICROSOFT_APP_ID` | `CONFIG_AUTH_PROVIDERS_MICROSOFT_APP_ID` | |
+| `AUTH_PROVIDERS_MICROSOFT_KEYS_SECRET` | `CONFIG_AUTH_PROVIDERS_MICROSOFT_KEYS_SECRET` | Yes |
+| `PROJECT_NAME` | `CONFIG_PROJECT_NAME` | |
+| `LINKS_USERGUIDEURL` | `CONFIG_LINKS_USERGUIDEURL` | |
+| `LINKS_SUPPORTURL` | `CONFIG_LINKS_SUPPORTURL` | |
+| `LINKS_TERMSOFSERVICEURL` | `CONFIG_LINKS_TERMSOFSERVICEURL` | |
+| `FOOTER_ANALYTICS` | `CONFIG_FOOTER_ANALYTICS` | |
+| `ANALYTICS_RETENTION_DAYS` | `CONFIG_ANALYTICS_RETENTION_DAYS` | |
+| `FILES_ENABLED` | `CONFIG_FILES_ENABLED` | |
+| `FILES_STORAGE_DRIVER` | `CONFIG_FILES_STORAGE_DRIVER` | |
+| `FILES_LOCAL_PATH` | `CONFIG_FILES_LOCAL_PATH` | |
+| `AWS_S3_KEY` | `CONFIG_AWS_S3_KEY` | |
+| `AWS_S3_SECRET` | `CONFIG_AWS_S3_SECRET` | Yes |
+| `AWS_S3_BUCKET` | `CONFIG_AWS_S3_BUCKET` | |
+| `AWS_S3_BROWSER_ENDPOINT` | `CONFIG_AWS_S3_BROWSER_ENDPOINT` | |
+| `AWS_S3_SERVER_ENDPOINT` | `CONFIG_AWS_S3_SERVER_ENDPOINT` | |
+| `AWS_S3_ENDPOINT_PATHSTYLE` | `CONFIG_AWS_S3_ENDPOINT_PATHSTYLE` | |
+| `AWS_S3_REGION` | `CONFIG_AWS_S3_REGION` | |
+| `AWS_CLOUDFRONT_ENABLED` | `CONFIG_AWS_CLOUDFRONT_ENABLED` | |
+| `AWS_CLOUDFRONT_PRIVATEKEY` | `CONFIG_AWS_CLOUDFRONT_PRIVATEKEY` | Yes |
+| `AWS_CLOUDFRONT_KEYPAIRID` | `CONFIG_AWS_CLOUDFRONT_KEYPAIRID` | |
+| `AWS_CLOUDFRONT_ENDPOINT` | `CONFIG_AWS_CLOUDFRONT_ENDPOINT` | |
+| `CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN` | `CONFIG_CLOUDFLARE_IMAGE_TRANSFORM_DOMAIN` | |
+| `NEW_INSTANCE_ENABLED` | `CONFIG_NEW_INSTANCE_ENABLED` | |
+| `NEW_INSTANCE_SUSPENDED` | `CONFIG_NEW_INSTANCE_SUSPENDED` | |
+| `NEW_INSTANCE_SUSPENDED_REASON` | `CONFIG_NEW_INSTANCE_SUSPENDED_REASON` | |
+| `TELEMETRY_MODE` | `CONFIG_TELEMETRY_MODE` | |
+| `TELEMETRY_SHOW_URL` | `CONFIG_TELEMETRY_SHOW_URL` | |
+| `TELEMETRY_NOTES` | `CONFIG_TELEMETRY_NOTES` | |
+| `TELEMETRY_NANOID` | `CONFIG_TELEMETRY_NANOID` | |
+
+Settings marked as secret are never shown on the configuration page: leave the box empty to keep the saved value.
+
+### Older variable names
+
+These names from earlier versions still work. If both the old and the new name are set, the new one is used.
+
+| Older name | Now |
+|-----------|-----|
+| `CONFIG_EMAILS_FROM_EMAIL` | `CONFIG_EMAILS_FROMEMAIL` |
+| `bCMS__SendGridAPIKEY` | `CONFIG_EMAILS_PROVIDERS_APIKEY` |
+| `CONFIG_EMAILS_CLOUDFLARE_ACCOUNT_ID` | `CONFIG_EMAILS_PROVIDERS_CLOUDFLARE_ACCOUNT_ID` |
+| `bCMS__SENTRYLOGIN` | `CONFIG_ERRORS_PROVIDERS_SENTRY` |
+| `CONFIG_SIGNUP_ENABLED` | `CONFIG_AUTH_SIGNUP_ENABLED` |

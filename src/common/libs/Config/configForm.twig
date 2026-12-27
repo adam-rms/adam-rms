@@ -62,12 +62,23 @@ margin-bottom: 20px;
 </div>
 
 
+{% if environmentWarnings %}
+<div>
+	<p>Check your environment variables</p>
+	<ul>
+		{% for warning in environmentWarnings %}
+		<li>{{ warning }}</li>
+		{% endfor %}
+	</ul>
+</div>
+{% endif %}
+
 <form method="post">
 <input type="submit" value="Save">
 
 
 	{% for key,field in form %}
-		{% if field.form.required %}
+		{% if field.form.required and field.source != 'environment' and field.source != 'database' %}
 	
 			<p for="{{ key }}">{{ field.form.name }}<br/>{{ field.form.description }}</p>
 			{% if errors[key] %}

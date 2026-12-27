@@ -21,7 +21,7 @@ $configStructureArray = [
     ],
     "specialRequest" => false, // Should this value by downloaded for every single pageload? True is reccomended for values that are used by every single page or are used by twig, and so should be taken from the database in a bulk call to improve performance
     "default" => false, // Default value if one is not in the database (false to fail if not in database)
-    "envFallback" => "CONFIG_ROOTURL", // If the value isn't in the database, use this environment variable (false to not use one)
+    "envFallback" => "CONFIG_ROOTURL", // An older name for the environment variable that sets this, which still works (false if there isn't one). Every key can be set with CONFIG_ followed by its name, and an environment variable wins over the database - see Config::environmentVariables()
   ],
   "TIMEZONE" => [
     "form" => [
@@ -348,7 +348,7 @@ $configStructureArray = [
         $charactersLength = strlen($characters);
         $randomString = '';
         for ($i = 0; $i < 64; $i++) {
-          $randomString .= $characters[rand(0, $charactersLength - 1)];
+          $randomString .= $characters[random_int(0, $charactersLength - 1)];
         }
         return $randomString;
       },
@@ -460,7 +460,7 @@ $configStructureArray = [
 
   "AUTH_PROVIDERS_GOOGLE_KEYS_SECRET" => [
     "form" => [
-      "type" => "text",
+      "type" => "secret",
       "default" => function () {
         return null;
       },
@@ -525,7 +525,7 @@ $configStructureArray = [
 
   "AUTH_PROVIDERS_MICROSOFT_KEYS_SECRET" => [
     "form" => [
-      "type" => "text",
+      "type" => "secret",
       "default" => function () {
         return null;
       },
@@ -745,6 +745,7 @@ $configStructureArray = [
     "specialRequest" => true,
     "default" => dirname(__DIR__, 4) . "/storage",
     "envFallback" => "CONFIG_FILES_LOCAL_PATH",
+    "envUseIfInvalid" => true, // A folder that can't be written to yet is still the folder the files are in, so don't fall back to another one
   ],
   "AWS_S3_KEY" => [
     "form" => [
@@ -770,7 +771,7 @@ $configStructureArray = [
 
   "AWS_S3_SECRET" => [
     "form" => [
-      "type" => "text",
+      "type" => "secret",
       "default" => function () {
         return null;
       },
@@ -921,7 +922,7 @@ $configStructureArray = [
 
   "AWS_CLOUDFRONT_PRIVATEKEY" => [
     "form" => [
-      "type" => "text",
+      "type" => "secret",
       "default" => function () {
         return null;
       },
