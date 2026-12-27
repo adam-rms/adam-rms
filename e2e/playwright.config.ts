@@ -1,6 +1,6 @@
 import fs from "fs";
 import { defineConfig, devices } from "@playwright/test";
-import { APP_ENV, BASE_URL, PHP_BINARY, PORT } from "./env";
+import { BASE_URL, PHP_BINARY, PORT, SERVER_ENV } from "./env";
 
 /**
  * E2E Test Configuration
@@ -77,7 +77,7 @@ export default defineConfig({
   webServer: {
     command: `${PHP_BINARY} -S 127.0.0.1:${PORT} -t ../src`,
     url: `${BASE_URL}/login/`,
-    env: APP_ENV,
+    env: SERVER_ENV,
     reuseExistingServer: !process.env.CI,
   },
 
