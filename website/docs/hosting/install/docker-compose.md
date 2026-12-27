@@ -9,7 +9,7 @@ import envExample from "@site/../deploy/docker-compose/.env.example?raw";
 
 This is the standard way to run AdamRMS on a machine that has Docker: one `docker-compose.yml` file that starts AdamRMS, a MySQL database and, if you want it, the [Caddy](https://caddyserver.com) web server to provide HTTPS. Use it to try AdamRMS out on your own computer, or to run it in production on a server.
 
-On a Linux server, the [install script](./script) does everything on this page for you.
+On a Linux server, the [install script](./script.md) does everything on this page for you.
 
 ## What you need
 
@@ -72,11 +72,11 @@ DB_PASSWORD=...
 DB_ROOT_PASSWORD=...
 ```
 
-Then start it with `docker compose up -d`. Caddy obtains a certificate from Let's Encrypt the first time it starts, and renews it by itself from then on. Open `https://` your domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+Then start it with `docker compose up -d`. Caddy obtains a certificate from Let's Encrypt the first time it starts, and renews it by itself from then on. Open `https://` your domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 Only Caddy is reachable from outside. The database publishes no port at all, and AdamRMS itself publishes one that only the server can reach.
 
-If you already run a reverse proxy, or the server isn't reachable from the internet, see [HTTPS and reverse proxies](./https).
+If you already run a reverse proxy, or the server isn't reachable from the internet, see [HTTPS and reverse proxies](./https.md).
 
 ## Settings
 
@@ -87,9 +87,9 @@ If you already run a reverse proxy, or the server isn't reachable from the inter
 | `COMPOSE_PROFILES=https` | Starts Caddy. Without this line there is no HTTPS, and AdamRMS is on plain `http` only. |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Passwords the database is created with. Changing them here later does not change them in the database. |
 | `HTTP_BIND`, `HTTP_PORT` | Where the plain `http` port listens. The default, `127.0.0.1` and `8080`, can only be reached from the server itself. Set `HTTP_BIND=0.0.0.0` to reach it from other machines. |
-| `ADAMRMS_VERSION` | The [release](https://github.com/adam-rms/adam-rms/releases) to run, such as `v1.208.0`. The default is `latest`. See [Upgrading](../upgrading). |
+| `ADAMRMS_VERSION` | The [release](https://github.com/adam-rms/adam-rms/releases) to run, such as `v1.208.0`. The default is `latest`. See [Upgrading](../upgrading.md). |
 
-Email, file storage, sign-in options and everything else are set on the **Configuration** page inside AdamRMS. Settings that have an environment variable in the [Configuration Reference](../configuration-reference) can instead go in a file called `adamrms.env`, next to `docker-compose.yml`, one `NAME=value` per line.
+Email, file storage, sign-in options and everything else are set on the **Configuration** page inside AdamRMS. Settings that have an environment variable in the [Configuration Reference](../configuration-reference.md) can instead go in a file called `adamrms.env`, next to `docker-compose.yml`, one `NAME=value` per line.
 
 ## Day to day
 
@@ -98,9 +98,9 @@ Email, file storage, sign-in options and everything else are set on the **Config
 | See what is running | `docker compose ps` |
 | Read the log | `docker compose logs -f adamrms` |
 | Stop, and start again | `docker compose stop`, then `docker compose up -d` |
-| Back up | [`./backup.sh`](../backups) |
-| Upgrade | `docker compose pull && docker compose up -d` ([more](../upgrading)) |
+| Back up | [`./backup.sh`](../backups.md) |
+| Upgrade | `docker compose pull && docker compose up -d` ([more](../upgrading.md)) |
 
 PHP errors go to the log and are never shown to visitors. When AdamRMS starts it waits up to 60 seconds for the database (set `DB_WAIT_SECONDS` to change this), then applies any database changes the new version needs. If the database can't be reached or a change fails, the container stops with the reason in its log, rather than serving a half-upgraded site.
 
-For a larger setup, with a Cloudflare tunnel, monitoring and off-site database backups, see the [advanced example](../advanced-docker-compose).
+For a larger setup, with a Cloudflare tunnel, monitoring and off-site database backups, see the [advanced example](../advanced-docker-compose.md).

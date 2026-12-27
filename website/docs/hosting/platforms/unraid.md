@@ -43,7 +43,7 @@ Then go to the **Docker** tab, press **Add Container**, and choose **AdamRMS** f
 | Database password | The password of the `adamrms` database user |
 | Address (Root URL) | The address you will open AdamRMS at, such as `http://192.168.1.10:8089`. Leave it empty and AdamRMS asks the first time it is opened. |
 
-Press **Apply**. The first start sets up the database, which takes a couple of minutes. Then open the container's **WebUI**, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+Press **Apply**. The first start sets up the database, which takes a couple of minutes. Then open the container's **WebUI**, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 <RepoFile path="deploy/unraid/adamrms.xml" language="xml" content={template} />
 
@@ -51,14 +51,14 @@ This file is [`deploy/unraid/adamrms.xml`](https://github.com/adam-rms/adam-rms/
 
 ## HTTPS
 
-To reach AdamRMS at an `https://` address, which camera barcode scanning needs, put a reverse proxy such as Nginx Proxy Manager or SWAG in front of it, or use a tunnel: see [HTTPS and reverse proxies](../install/https). Afterwards, [change the Root URL](../after-install#changing-the-address) to the new address.
+To reach AdamRMS at an `https://` address, which camera barcode scanning needs, put a reverse proxy such as Nginx Proxy Manager or SWAG in front of it, or use a tunnel: see [HTTPS and reverse proxies](../install/https.md). Afterwards, [change the Root URL](../after-install.md#changing-the-address) to the new address.
 
 ## Backups and upgrades
 
-Uploaded files are in `/mnt/user/appdata/adamrms/files`, so an appdata backup includes them. The database is in the database container's own appdata folder: back it up with `mysqldump`, as [Backups](../backups#other-installs) describes, rather than by copying its files while it runs.
+Uploaded files are in `/mnt/user/appdata/adamrms/files`, so an appdata backup includes them. The database is in the database container's own appdata folder: back it up with `mysqldump`, as [Backups](../backups.md#other-installs) describes, rather than by copying its files while it runs.
 
-To upgrade, press **Check for Updates** on the Docker tab and apply the update to AdamRMS, after taking a backup. See [Upgrading](../upgrading).
+To upgrade, press **Check for Updates** on the Docker tab and apply the update to AdamRMS, after taking a backup. See [Upgrading](../upgrading.md).
 
 ## Docker Compose instead
 
-If you use the **Docker Compose Manager** plugin, the standard [Docker Compose files](../install/docker-compose) work on Unraid as they do anywhere else, and include the database.
+If you use the **Docker Compose Manager** plugin, the standard [Docker Compose files](../install/docker-compose.md) work on Unraid as they do anywhere else, and include the database.

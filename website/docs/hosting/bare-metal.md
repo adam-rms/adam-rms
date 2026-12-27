@@ -3,7 +3,7 @@ sidebar_position: 2.6
 title: Installing without Docker
 ---
 
-AdamRMS is a PHP application with a MySQL database, so it can be installed directly on a server (or a virtual machine, or an LXC container) without Docker. The [Docker image](./intro) remains the route we test and recommend: this guide follows what the image's [Dockerfile](https://github.com/adam-rms/adam-rms/blob/main/Dockerfile) does, and you take on keeping PHP and the web server up to date yourself.
+AdamRMS is a PHP application with a MySQL database, so it can be installed directly on a server (or a virtual machine, or an LXC container) without Docker. The [Docker image](./intro.md) remains the route we test and recommend: this guide follows what the image's [Dockerfile](https://github.com/adam-rms/adam-rms/blob/main/Dockerfile) does, and you take on keeping PHP and the web server up to date yourself.
 
 The commands below are for Debian and Ubuntu. Other systems need the same pieces under different package names.
 
@@ -68,7 +68,7 @@ export CONFIG_FILES_STORAGE_DRIVER=Local
 export CONFIG_FILES_LOCAL_PATH=/var/www/adamrms/storage
 ```
 
-`CONFIG_ROOTURL` is the exact address people will use, without a trailing slash. Most other settings are changed from within AdamRMS once it is running; the [Configuration Reference](./configuration-reference) lists them all.
+`CONFIG_ROOTURL` is the exact address people will use, without a trailing slash. Most other settings are changed from within AdamRMS once it is running; the [Configuration Reference](./configuration-reference.md) lists them all.
 
 ## 4. Create the database tables
 

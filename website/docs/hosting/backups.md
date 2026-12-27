@@ -9,9 +9,9 @@ import backupScript from "@site/../deploy/docker-compose/backup.sh?raw";
 An AdamRMS install keeps its data in two places, and a backup needs both:
 
 - **The database**, which holds everything except uploaded files: assets, projects, clients, users and settings.
-- **The uploaded files**: images and documents. With local file storage they are in a folder or volume on the server. With [S3-compatible storage](./s3-storage) they are in your bucket, which your storage provider can version and replicate for you.
+- **The uploaded files**: images and documents. With local file storage they are in a folder or volume on the server. With [S3-compatible storage](./s3-storage.md) they are in your bucket, which your storage provider can version and replicate for you.
 
-Take a backup before every [upgrade](./upgrading), keep copies somewhere other than the server, and restore one now and then to check that it works.
+Take a backup before every [upgrade](./upgrading.md), keep copies somewhere other than the server, and restore one now and then to check that it works.
 
 ## Docker Compose and install script installs
 
@@ -57,7 +57,7 @@ This file is [`deploy/docker-compose/backup.sh`](https://github.com/adam-rms/ada
 
 ## NAS installs
 
-The [Synology](./platforms/synology), [QNAP](./platforms/qnap) and [TrueNAS](./platforms/truenas) files include a small container, `adamrms_backup`, which saves a copy of the database every night and deletes copies older than 14 days. Each guide says which folder they are in. Include that folder in the NAS's own backup job (Hyper Backup, Hybrid Backup Sync, or a replication task) so that copies leave the NAS.
+The [Synology](./platforms/synology.md), [QNAP](./platforms/qnap.md) and [TrueNAS](./platforms/truenas.md) files include a small container, `adamrms_backup`, which saves a copy of the database every night and deletes copies older than 14 days. Each guide says which folder they are in. Include that folder in the NAS's own backup job (Hyper Backup, Hybrid Backup Sync, or a replication task) so that copies leave the NAS.
 
 To restore one, from a terminal on the NAS:
 

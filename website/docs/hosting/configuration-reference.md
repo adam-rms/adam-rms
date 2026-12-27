@@ -45,7 +45,7 @@ The **Root URL** is critically important. If it is misconfigured, it will preven
 Email settings control whether and how AdamRMS sends emails to users. When email is enabled, users will also be required to verify their email addresses on signup.
 
 :::tip
-You will need to configure an email provider before enabling email sending. AdamRMS supports SMTP, Sendgrid, Mailgun, Postmark and Cloudflare. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email).
+You will need to configure an email provider before enabling email sending. AdamRMS supports SMTP, Sendgrid, Mailgun, Postmark and Cloudflare. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email.md).
 :::
 
 ### Core Email Settings
@@ -211,7 +211,7 @@ If you are running AdamRMS as a white-label product for your organisation, set t
 
 ## File Storage
 
-AdamRMS keeps uploaded files such as asset images and project documents either in a folder on the server (the Local driver) or in AWS S3 (or S3-compatible storage). These settings must be configured before users can upload files. See [File & Image Storage](./s3-storage) for how to set up each.
+AdamRMS keeps uploaded files such as asset images and project documents either in a folder on the server (the Local driver) or in AWS S3 (or S3-compatible storage). These settings must be configured before users can upload files. See [File & Image Storage](./s3-storage.md) for how to set up each.
 
 ### Core Storage Settings
 

@@ -6,7 +6,7 @@ title: Cloud servers (DigitalOcean, Hetzner, AWS...)
 import RepoFile from "@site/src/components/RepoFile";
 import userData from "@site/../deploy/cloud-init/user-data.yaml?raw";
 
-Almost every cloud provider lets you hand a new server a script to run the first time it starts, in a box called **User data** or **Cloud-init**. Paste the file below into it, and the server installs Docker and AdamRMS by itself, using the [install script](../install/script).
+Almost every cloud provider lets you hand a new server a script to run the first time it starts, in a box called **User data** or **Cloud-init**. Paste the file below into it, and the server installs Docker and AdamRMS by itself, using the [install script](../install/script.md).
 
 This works on DigitalOcean, Hetzner Cloud, AWS (EC2 and Lightsail), Vultr, Linode (Akamai), Oracle Cloud, Scaleway, OVHcloud, Azure and Google Cloud, among others.
 
@@ -34,7 +34,7 @@ As soon as the provider shows the server's public IP address, add a DNS **A** re
 
 ## 3. Open AdamRMS
 
-The install takes about five minutes. Then open `https://` your domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+The install takes about five minutes. Then open `https://` your domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 To watch the install, or to see what went wrong, log in to the server over SSH and read its log:
 
@@ -46,8 +46,8 @@ tail -f /var/log/adamrms-install.log
 
 Leave `ADAMRMS_DOMAIN=` empty and AdamRMS is served over plain `http` on port 8080: open `http://` the server's IP address `:8080`. AdamRMS asks you to confirm its address the first time you open it. Anyone who reaches that page first can answer instead of you, so open it as soon as the install finishes.
 
-Plain `http` is for trying AdamRMS out. Passwords cross the internet unencrypted, and camera barcode scanning doesn't work. To add a domain later, edit `/opt/adamrms/.env` on the server as [HTTPS and reverse proxies](../install/https#the-built-in-option) describes.
+Plain `http` is for trying AdamRMS out. Passwords cross the internet unencrypted, and camera barcode scanning doesn't work. To add a domain later, edit `/opt/adamrms/.env` on the server as [HTTPS and reverse proxies](../install/https.md#the-built-in-option) describes.
 
 ## Afterwards
 
-The server is now a standard [install script](../install/script) install, in `/opt/adamrms`. Backups, upgrades and settings all work as that guide describes. Turn on your provider's own server backups or snapshots as well.
+The server is now a standard [install script](../install/script.md) install, in `/opt/adamrms`. Backups, upgrades and settings all work as that guide describes. Turn on your provider's own server backups or snapshots as well.

@@ -3,7 +3,7 @@ sidebar_position: 10
 title: Emails
 ---
 
-AdamRMS sends a variety of notifications through email and can send them through any SMTP server, or through the API of Sendgrid, Mailgun, Postmark or Cloudflare. You can enable emails and select which provider to use in your site's [configuration menu](./configuration-reference).
+AdamRMS sends a variety of notifications through email and can send them through any SMTP server, or through the API of Sendgrid, Mailgun, Postmark or Cloudflare. You can enable emails and select which provider to use in your site's [configuration menu](./configuration-reference.md).
 
 If there is a provider you'd like to use but isn't included here, please [create an issue](https://github.com/adam-rms/adam-rms/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yml&title=%5BFEATURE%5D+%3Ctitle%3E) in AdamRMS' GitHub!
 
@@ -17,7 +17,7 @@ You will need an SMTP server that is accessible to AdamRMS. The domain name or i
 
 For many deployments of AdamRMS the free tier provided by Sendgrid should be sufficient.
 
-You will need to generate a [Sendgrid API Key](https://app.sendgrid.com/settings/api_keys) and store this in the [configuration menu](./configuration-reference) under API key.
+You will need to generate a [Sendgrid API Key](https://app.sendgrid.com/settings/api_keys) and store this in the [configuration menu](./configuration-reference.md) under API key.
 
 You must also set from email to be the email address that these emails are sent from. This should be an address that is known to Sendgrid and has had [Domain Authentication](https://docs.sendgrid.com/ui/account-and-settings/how-to-set-up-domain-authentication) set up, otherwise your emails are likely to be blocked or send to spam.
 

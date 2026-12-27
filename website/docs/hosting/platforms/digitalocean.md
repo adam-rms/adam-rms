@@ -12,13 +12,13 @@ There are two ways to run AdamRMS on DigitalOcean. For almost everyone, a **Drop
 
 1. In the DigitalOcean control panel, choose **Create > Droplets**.
 2. Choose a region near you, the **Ubuntu 24.04** image, and a size with at least 2GB of memory.
-3. Under **Advanced options**, tick **Add Initialization scripts**, and paste in the file from the [cloud servers guide](./cloud-server), with your domain name after `ADAMRMS_DOMAIN=`.
+3. Under **Advanced options**, tick **Add Initialization scripts**, and paste in the file from the [cloud servers guide](./cloud-server.md), with your domain name after `ADAMRMS_DOMAIN=`.
 4. Create the Droplet.
 5. Add a DNS **A** record for your domain name, pointing at the Droplet's IP address.
 
 About five minutes later AdamRMS is at `https://` your domain. Log in with the username `username` and the password `password!`, and change that password straight away.
 
-The [cloud servers guide](./cloud-server) has the detail, including how to watch the install and what to do without a domain name. Turn on the Droplet's **Backups** option as well: it is the simplest protection against losing the whole server.
+The [cloud servers guide](./cloud-server.md) has the detail, including how to watch the install and what to do without a domain name. Turn on the Droplet's **Backups** option as well: it is the simplest protection against losing the whole server.
 
 A Cloud Firewall, if you use one, needs to allow inbound ports 80 and 443.
 
@@ -31,7 +31,7 @@ This App Spec replaces an earlier one that built AdamRMS from source. It has bee
 App Platform containers have no disk that survives a redeploy, and its built-in development databases are PostgreSQL only, so two more things are needed first:
 
 1. **A Managed MySQL database cluster** (**Create > Databases > MySQL**). In its **Users & Databases** tab, add a user called `adamrms` and a database called `adamrms`.
-2. **A Spaces bucket** for uploaded files, and a Spaces access key for it (**API > Spaces Keys**). See [File & Image Storage](../s3-storage) for how AdamRMS uses a bucket.
+2. **A Spaces bucket** for uploaded files, and a Spaces access key for it (**API > Spaces Keys**). See [File & Image Storage](../s3-storage.md) for how AdamRMS uses a bucket.
 
 Then save this App Spec as `app.yaml`, and replace each value marked `CHANGE`:
 

@@ -6,16 +6,16 @@ title: Upgrading
 Each [release](https://github.com/adam-rms/adam-rms/releases) of AdamRMS is a new Docker image. Upgrading means starting the new image: when it starts, it applies any changes the new version needs to the database by itself, then starts serving.
 
 :::warning Back up first
-Database changes can't be undone by going back to the older image. [Take a backup](./backups) before every upgrade, so that you can restore it if something goes wrong.
+Database changes can't be undone by going back to the older image. [Take a backup](./backups.md) before every upgrade, so that you can restore it if something goes wrong.
 :::
 
 ## How to upgrade
 
 | Install | To upgrade |
 |---|---|
-| [Install script](./install/script) | Run the script again: `sudo bash install.sh`. It takes a backup first. |
-| [Docker Compose](./install/docker-compose) | `./backup.sh`, then `docker compose pull && docker compose up -d` |
-| A NAS, or Portainer | In its own interface, pull the newest `ghcr.io/adam-rms/adam-rms` image and recreate the `adamrms` container. Its [guide](./intro#choose-how-to-install) says where. |
+| [Install script](./install/script.md) | Run the script again: `sudo bash install.sh`. It takes a backup first. |
+| [Docker Compose](./install/docker-compose.md) | `./backup.sh`, then `docker compose pull && docker compose up -d` |
+| A NAS, or Portainer | In its own interface, pull the newest `ghcr.io/adam-rms/adam-rms` image and recreate the `adamrms` container. Its [guide](./intro.md#choose-how-to-install) says where. |
 | Coolify, Dokploy, CapRover, Render, Railway | Redeploy the service |
 | Kubernetes | `helm upgrade` with a new `image.tag` |
 
@@ -34,7 +34,7 @@ To upgrade, change the tag to a newer release and start the containers again. Re
 
 ## Automatic upgrades
 
-Tools such as Watchtower can pull new images and restart containers for you. Earlier versions of these guides included one. We no longer suggest it for AdamRMS: an upgrade changes the database, and an automatic one happens without a backup and at a time you didn't choose. If you do use one, make sure a nightly [backup](./backups) is in place first.
+Tools such as Watchtower can pull new images and restart containers for you. Earlier versions of these guides included one. We no longer suggest it for AdamRMS: an upgrade changes the database, and an automatic one happens without a backup and at a time you didn't choose. If you do use one, make sure a nightly [backup](./backups.md) is in place first.
 
 ## Upgrading the database server
 

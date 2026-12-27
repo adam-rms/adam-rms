@@ -20,13 +20,13 @@ The log says why. The usual reasons:
 | `Expected Environment Variables not set` | One of `DB_HOSTNAME`, `DB_DATABASE`, `DB_USERNAME` or `DB_PASSWORD` is missing. |
 | `Could not connect to the database after 60 seconds` | The database isn't running, isn't reachable at `DB_HOSTNAME` and `DB_PORT`, or refused the username and password. The rest of the line is the database's own error. A database starting for the first time on a slow disk can need longer: set `DB_WAIT_SECONDS` to `300`. |
 | `Access denied for user` | The password AdamRMS has doesn't match the one the database was created with. Changing the password in your install files later doesn't change it in the database: put the original back. |
-| An error during `phinx migrate` | A database change failed. Restore your [backup](./backups) and [report it](https://github.com/adam-rms/adam-rms/issues), with the log. |
+| An error during `phinx migrate` | A database change failed. Restore your [backup](./backups.md) and [report it](https://github.com/adam-rms/adam-rms/issues), with the log. |
 
 ## The pages have no styling, or logging in goes to the wrong address
 
 The **Root URL** doesn't match the address in your browser. AdamRMS builds every link from it, so it must be exactly the address people use: `https://` or `http://`, the right port, and no trailing slash.
 
-If you can still reach the Configuration page, [change it there](./after-install#changing-the-address). If you can't log in at all:
+If you can still reach the Configuration page, [change it there](./after-install.md#changing-the-address). If you can't log in at all:
 
 1. If your install files set `CONFIG_ROOTURL` (the `.env` file of a Docker Compose install, or the environment variables on a platform), correct it there and restart AdamRMS.
 2. If that doesn't change the address AdamRMS uses, a different one is saved in its database. Change it there directly. With Docker Compose:
@@ -39,11 +39,11 @@ If you can still reach the Configuration page, [change it there](./after-install
 
 ## Logging in works, then I'm logged out straight away
 
-AdamRMS ties each login to the IP address it came from. Behind a reverse proxy, it reads that address from the `X-Forwarded-For` header, so a proxy that sends a different value on each request (or two proxies in a row that each add to it differently) breaks logins. Make sure your proxy sets the header itself: see [HTTPS and reverse proxies](./install/https#using-your-own-reverse-proxy).
+AdamRMS ties each login to the IP address it came from. Behind a reverse proxy, it reads that address from the `X-Forwarded-For` header, so a proxy that sends a different value on each request (or two proxies in a row that each add to it differently) breaks logins. Make sure your proxy sets the header itself: see [HTTPS and reverse proxies](./install/https.md#using-your-own-reverse-proxy).
 
 ## Camera barcode scanning doesn't work
 
-Browsers only give a page the camera over HTTPS (or on `localhost`). See [HTTPS and reverse proxies](./install/https). USB and Bluetooth barcode scanners work without it.
+Browsers only give a page the camera over HTTPS (or on `localhost`). See [HTTPS and reverse proxies](./install/https.md). USB and Bluetooth barcode scanners work without it.
 
 ## Uploading files fails
 
@@ -57,7 +57,7 @@ Browsers only give a page the camera over HTTPS (or on `localhost`). See [HTTPS 
 
 - **On large files only**: your reverse proxy has a lower upload limit than AdamRMS's 64MB. For nginx that is `client_max_body_size`.
 
-- **With S3 storage**: see [File & Image Storage](./s3-storage).
+- **With S3 storage**: see [File & Image Storage](./s3-storage.md).
 
 ## The HTTPS certificate isn't issued
 
@@ -65,7 +65,7 @@ With the built-in Caddy web server, look at its log: `docker compose logs caddy`
 
 ## Emails don't arrive
 
-See [Emails](./email). Email is off until it is turned on in Configuration, and most providers reject a **From** address they haven't been told about.
+See [Emails](./email.md). Email is off until it is turned on in Configuration, and most providers reject a **From** address they haven't been told about.
 
 ## Getting help
 

@@ -14,7 +14,7 @@ Then log in:
 - Username: `username`
 - Password: `password!`
 
-AdamRMS can hold several separate businesses on one install, so a new install starts with none, and the first page asks you to join one or create one. Fill in **Create new Business** with your business's name. The [User Guide](../user-guide/getting-started) covers setting the business up from there.
+AdamRMS can hold several separate businesses on one install, so a new install starts with none, and the first page asks you to join one or create one. Fill in **Create new Business** with your business's name. The [User Guide](../user-guide/getting-started.md) covers setting the business up from there.
 
 ## 2. Change the password
 
@@ -28,25 +28,25 @@ This account is the **server administrator**: it can see every business on the i
 
 ## 3. Check the configuration
 
-Click **Configuration**, under **Server Admin** at the bottom of the menu on the left. The [Configuration Reference](./configuration-reference) describes every setting. The ones to look at on day one:
+Click **Configuration**, under **Server Admin** at the bottom of the menu on the left. The [Configuration Reference](./configuration-reference.md) describes every setting. The ones to look at on day one:
 
 | Setting | Why |
 |---|---|
 | **Root URL** | Must be the exact address people use. See [changing the address](#changing-the-address) below. |
 | **Timezone** | Defaults to `Europe/London`. |
 | **User Signup** | On by default, so anyone who can reach the login page can create an account. They can't see your business until they are added to it, but turn this off if your install is on the internet and you will invite people yourself. |
-| **Email** | Off by default. AdamRMS uses email for password resets, invitations and notifications. Any SMTP mailbox works: see [Emails](./email). |
-| **File storage** | The installers turn this on and keep files on the server. To use S3-compatible storage instead, see [File & Image Storage](./s3-storage). |
+| **Email** | Off by default. AdamRMS uses email for password resets, invitations and notifications. Any SMTP mailbox works: see [Emails](./email.md). |
+| **File storage** | The installers turn this on and keep files on the server. To use S3-compatible storage instead, see [File & Image Storage](./s3-storage.md). |
 
-Sign-in with Google or Microsoft is covered in [Authentication Providers](./auth).
+Sign-in with Google or Microsoft is covered in [Authentication Providers](./auth.md).
 
 ## 4. Set up backups
 
-Everything in AdamRMS lives in two places, the database and the uploaded files, and both need backing up. Do this before you put real data in: see [Backups](./backups).
+Everything in AdamRMS lives in two places, the database and the uploaded files, and both need backing up. Do this before you put real data in: see [Backups](./backups.md).
 
 ## 5. Know how to upgrade
 
-New versions are released often, and each one can change the database. Read [Upgrading](./upgrading) once now, so that you know how to move between versions and how to choose when.
+New versions are released often, and each one can change the database. Read [Upgrading](./upgrading.md) once now, so that you know how to move between versions and how to choose when.
 
 ## Changing the address
 
@@ -59,4 +59,4 @@ When the address changes, for example because you have added a domain name or tu
 
 The address has no trailing slash: `https://rms.example.com`, not `https://rms.example.com/`.
 
-If you can no longer log in to change it, see [Troubleshooting](./troubleshooting#the-pages-have-no-styling-or-logging-in-goes-to-the-wrong-address).
+If you can no longer log in to change it, see [Troubleshooting](./troubleshooting.md#the-pages-have-no-styling-or-logging-in-goes-to-the-wrong-address).

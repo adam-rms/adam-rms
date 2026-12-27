@@ -30,11 +30,11 @@ These steps follow Railway's documentation, but the maintainers have not deploye
 4. On the service's **Settings** tab, under **Networking**, press **Generate Domain**, and enter `80` as the port.
 5. Press **Deploy**.
 
-The first start sets up the database, which takes a few minutes. Then open the domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+The first start sets up the database, which takes a few minutes. Then open the domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 ## Uploaded files
 
-Keep uploaded files in S3-compatible storage rather than on a Railway volume. Create a bucket (Railway's own storage buckets, or AWS S3, Cloudflare R2, Backblaze B2 and so on), and set it up on the **Configuration** page inside AdamRMS, as [File & Image Storage](../s3-storage) describes.
+Keep uploaded files in S3-compatible storage rather than on a Railway volume. Create a bucket (Railway's own storage buckets, or AWS S3, Cloudflare R2, Backblaze B2 and so on), and set it up on the **Configuration** page inside AdamRMS, as [File & Image Storage](../s3-storage.md) describes.
 
 ## Using your own domain
 
@@ -42,4 +42,4 @@ Add the domain under **Settings > Networking > Custom Domain**, with port `80`, 
 
 ## Backups and upgrading
 
-Turn on backups for the MySQL service's volume, on its **Backups** tab. To upgrade, take a backup and redeploy the AdamRMS service, which pulls the newest image. See [Upgrading](../upgrading).
+Turn on backups for the MySQL service's volume, on its **Backups** tab. To upgrade, take a backup and redeploy the AdamRMS service, which pulls the newest image. See [Upgrading](../upgrading.md).

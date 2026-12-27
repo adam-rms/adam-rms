@@ -25,7 +25,7 @@ This file is [`deploy/casaos/docker-compose.yml`](https://github.com/adam-rms/ad
 
 The first start sets up the database, which takes a couple of minutes. Then open AdamRMS from its tile on the dashboard, or at `http://` your server's address `:8089`.
 
-AdamRMS first asks you to confirm its address: check the **Root URL** is the address in your browser's address bar, and press Save. Then log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+AdamRMS first asks you to confirm its address: check the **Root URL** is the address in your browser's address bar, and press Save. Then log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 ## Where the data is
 
@@ -34,8 +34,8 @@ AdamRMS first asks you to confirm its address: check the **Root URL** is the add
 | The database | `/DATA/AppData/adamrms/db` |
 | Uploaded files | The Docker volume `adamrms_files` |
 
-This file has no nightly database copy. Set one up with `mysqldump`, as [Backups](../backups#other-installs) describes.
+This file has no nightly database copy. Set one up with `mysqldump`, as [Backups](../backups.md#other-installs) describes.
 
 ## HTTPS and upgrading
 
-To reach AdamRMS at an `https://` address, which camera barcode scanning needs, see [HTTPS and reverse proxies](../install/https). To upgrade, use the app's **Check then update** option in its menu, after taking a backup: see [Upgrading](../upgrading).
+To reach AdamRMS at an `https://` address, which camera barcode scanning needs, see [HTTPS and reverse proxies](../install/https.md). To upgrade, use the app's **Check then update** option in its menu, after taking a backup: see [Upgrading](../upgrading.md).

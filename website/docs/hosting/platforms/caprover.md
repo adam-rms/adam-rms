@@ -25,7 +25,7 @@ This template follows CapRover's one-click app format, but the maintainers have 
 
 This file is [`deploy/caprover/adamrms.yml`](https://github.com/adam-rms/adam-rms/blob/main/deploy/caprover/adamrms.yml) in the AdamRMS repository ([download](https://raw.githubusercontent.com/adam-rms/adam-rms/main/deploy/caprover/adamrms.yml)).
 
-The first start sets up the database, which takes a couple of minutes. Then open the address, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+The first start sets up the database, which takes a couple of minutes. Then open the address, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 ## Using your own domain
 
@@ -33,6 +33,6 @@ Connect the domain under **HTTP Settings**, enable HTTPS for it, then change `CO
 
 ## Backups and upgrading
 
-The database is in the volume of the `adamrms-db` app, and uploaded files in the `adamrms-files` volume. Back them up as [Backups](../backups#other-installs) describes.
+The database is in the volume of the `adamrms-db` app, and uploaded files in the `adamrms-files` volume. Back them up as [Backups](../backups.md#other-installs) describes.
 
-To upgrade, take a backup, then on the app's **Deployment** tab deploy the image `ghcr.io/adam-rms/adam-rms:latest` (or a specific release) with **Deploy via ImageName**. See [Upgrading](../upgrading).
+To upgrade, take a backup, then on the app's **Deployment** tab deploy the image `ghcr.io/adam-rms/adam-rms:latest` (or a specific release) with **Deploy via ImageName**. See [Upgrading](../upgrading.md).

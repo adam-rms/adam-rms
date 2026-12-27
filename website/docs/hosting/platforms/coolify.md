@@ -24,7 +24,7 @@ The containers in this file are tested with Docker, with stand-in values where C
 
 This file is [`deploy/coolify/docker-compose.yml`](https://github.com/adam-rms/adam-rms/blob/main/deploy/coolify/docker-compose.yml) in the AdamRMS repository ([download](https://raw.githubusercontent.com/adam-rms/adam-rms/main/deploy/coolify/docker-compose.yml)).
 
-The first start sets up the database, which takes a couple of minutes. Then open the domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+The first start sets up the database, which takes a couple of minutes. Then open the domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 ## Changing the domain
 
@@ -32,6 +32,6 @@ AdamRMS is told its address through `CONFIG_ROOTURL`, which the file takes from 
 
 ## Backups and upgrading
 
-Coolify can back up the database on a schedule: open the `mysql` service and set up **Backups**. The uploaded files are in the `adamrms-files` volume. See [Backups](../backups#other-installs).
+Coolify can back up the database on a schedule: open the `mysql` service and set up **Backups**. The uploaded files are in the `adamrms-files` volume. See [Backups](../backups.md#other-installs).
 
-To upgrade, take a backup and press **Redeploy**, which pulls the newest image. See [Upgrading](../upgrading).
+To upgrade, take a backup and press **Redeploy**, which pulls the newest image. See [Upgrading](../upgrading.md).

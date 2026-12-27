@@ -40,7 +40,7 @@ The first start sets up the database, which takes a couple of minutes:
 kubectl --namespace adamrms rollout status deployment/adamrms
 ```
 
-Then open `https://` your domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+Then open `https://` your domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 ### Trying it without an Ingress
 
@@ -97,7 +97,7 @@ extraEnv:
       secretKeyRef: { name: adamrms-s3, key: secret }
 ```
 
-See [File & Image Storage](../s3-storage) for the other storage settings.
+See [File & Image Storage](../s3-storage.md) for the other storage settings.
 
 ## Backups and upgrading
 
@@ -107,6 +107,6 @@ Back up the database with `mysqldump`:
 kubectl --namespace adamrms exec adamrms-mysql-0 -- sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -u root --single-transaction --no-tablespaces adamrms' | gzip > adamrms.sql.gz
 ```
 
-and the uploaded files with whatever backs up volumes in your cluster, such as [Velero](https://velero.io). See [Backups](../backups).
+and the uploaded files with whatever backs up volumes in your cluster, such as [Velero](https://velero.io). See [Backups](../backups.md).
 
-To upgrade, take a backup, update your copy of the chart (`git pull`), and run `helm upgrade` with the same values, setting `image.tag` to the [release](https://github.com/adam-rms/adam-rms/releases) you want. See [Upgrading](../upgrading).
+To upgrade, take a backup, update your copy of the chart (`git pull`), and run `helm upgrade` with the same values, setting `image.tag` to the [release](https://github.com/adam-rms/adam-rms/releases) you want. See [Upgrading](../upgrading.md).

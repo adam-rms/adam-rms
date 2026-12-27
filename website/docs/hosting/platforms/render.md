@@ -16,7 +16,7 @@ Both services need a paid instance type: Render's free web services have no priv
 
 ## Uploaded files
 
-The Blueprint keeps uploaded files in S3-compatible storage (AWS S3, Cloudflare R2, Backblaze B2 and so on) rather than on a Render disk. Create a bucket and an access key for it first: [File & Image Storage](../s3-storage) explains what AdamRMS needs. To start without file uploads, leave the four storage values empty when Render asks for them, and add them later.
+The Blueprint keeps uploaded files in S3-compatible storage (AWS S3, Cloudflare R2, Backblaze B2 and so on) rather than on a Render disk. Create a bucket and an access key for it first: [File & Image Storage](../s3-storage.md) explains what AdamRMS needs. To start without file uploads, leave the four storage values empty when Render asks for them, and add them later.
 
 ## Install
 
@@ -28,7 +28,7 @@ The Blueprint keeps uploaded files in S3-compatible storage (AWS S3, Cloudflare 
 
 This file is [`deploy/render/render.yaml`](https://github.com/adam-rms/adam-rms/blob/main/deploy/render/render.yaml) in the AdamRMS repository ([download](https://raw.githubusercontent.com/adam-rms/adam-rms/main/deploy/render/render.yaml)).
 
-The first start sets up the database, which takes a few minutes. Then open the `adamrms` service's `onrender.com` address, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+The first start sets up the database, which takes a few minutes. Then open the `adamrms` service's `onrender.com` address, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 ## Using your own domain
 
@@ -36,6 +36,6 @@ Add the domain to the `adamrms` service under **Settings > Custom Domains**. The
 
 ## Backups and upgrading
 
-Render takes daily snapshots of the database's disk. For a backup you can take elsewhere, use `mysqldump` from the `adamrms-db` service's shell, as [Backups](../backups#other-installs) describes.
+Render takes daily snapshots of the database's disk. For a backup you can take elsewhere, use `mysqldump` from the `adamrms-db` service's shell, as [Backups](../backups.md#other-installs) describes.
 
-To upgrade, take a backup, then choose **Manual Deploy > Deploy latest reference** on the `adamrms` service, which pulls the newest image. See [Upgrading](../upgrading).
+To upgrade, take a backup, then choose **Manual Deploy > Deploy latest reference** on the `adamrms` service, which pulls the newest image. See [Upgrading](../upgrading.md).

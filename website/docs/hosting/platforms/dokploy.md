@@ -33,7 +33,7 @@ The containers in this file are tested with Docker, but the maintainers have not
 4. On the **Domains** tab, add your domain, for the service `adamrms` and port `80`, with HTTPS turned on and Let's Encrypt as the certificate provider. Its DNS record must point at your Dokploy server.
 5. Press **Deploy**.
 
-The first start sets up the database, which takes a couple of minutes. Then open the domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+The first start sets up the database, which takes a couple of minutes. Then open the domain, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 `ADAMRMS_URL` must be exactly the address of the domain you added, including `https://`. If you change the domain, change it to match and redeploy.
 
@@ -49,4 +49,4 @@ It is laid out as [Dokploy's template repository](https://github.com/Dokploy/tem
 
 ## Backups and upgrading
 
-The database is in the `adamrms-mysql` volume and the uploaded files in `adamrms-files`. Back them up as [Backups](../backups#other-installs) describes. To upgrade, take a backup and press **Deploy** again, which pulls the newest image. See [Upgrading](../upgrading).
+The database is in the `adamrms-mysql` volume and the uploaded files in `adamrms-files`. Back them up as [Backups](../backups.md#other-installs) describes. To upgrade, take a backup and press **Deploy** again, which pulls the newest image. See [Upgrading](../upgrading.md).

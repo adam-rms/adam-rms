@@ -30,13 +30,13 @@ This file is [`deploy/qnap/docker-compose.yml`](https://github.com/adam-rms/adam
 
 Container Station downloads the images and starts three containers. The first start sets up the database, which takes a couple of minutes. Then open `http://` your NAS's address `:8089`.
 
-AdamRMS first asks you to confirm its address: check the **Root URL** is the address in your browser's address bar, and press Save. Then log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+AdamRMS first asks you to confirm its address: check the **Root URL** is the address in your browser's address bar, and press Save. Then log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
 Port 8089 is used because QTS itself is on 8080. If something else on your NAS uses 8089, change the first number in `"8089:80"`.
 
 ## HTTPS
 
-To reach AdamRMS at an `https://` address, which camera barcode scanning needs, use the NAS's built-in reverse proxy and certificate, or a tunnel: see [HTTPS and reverse proxies](../install/https#a-nass-built-in-reverse-proxy). Afterwards, [change the Root URL](../after-install#changing-the-address) to the new address.
+To reach AdamRMS at an `https://` address, which camera barcode scanning needs, use the NAS's built-in reverse proxy and certificate, or a tunnel: see [HTTPS and reverse proxies](../install/https.md#a-nass-built-in-reverse-proxy). Afterwards, [change the Root URL](../after-install.md#changing-the-address) to the new address.
 
 ## Where the data is
 
@@ -46,8 +46,8 @@ To reach AdamRMS at an `https://` address, which camera barcode scanning needs, 
 | Uploaded files | The Docker volume `adamrms_files` |
 | Nightly copies of the database, for 14 nights | The `Container` shared folder, under `adamrms/backups` |
 
-Add `Container/adamrms/backups` to a **Hybrid Backup Sync** job so that the copies leave the NAS. [Backups](../backups#nas-installs) explains how to restore one, and how to copy the uploaded files out of their volume.
+Add `Container/adamrms/backups` to a **Hybrid Backup Sync** job so that the copies leave the NAS. [Backups](../backups.md#nas-installs) explains how to restore one, and how to copy the uploaded files out of their volume.
 
 ## Upgrading
 
-In **Container Station**, open the `adamrms` application and choose **Recreate**, with the option to pull the newest images turned on. See [Upgrading](../upgrading).
+In **Container Station**, open the `adamrms` application and choose **Recreate**, with the option to pull the newest images turned on. See [Upgrading](../upgrading.md).

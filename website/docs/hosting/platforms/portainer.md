@@ -3,7 +3,7 @@ sidebar_position: 20
 title: Portainer
 ---
 
-In Portainer, AdamRMS is a **stack**, deployed straight from the AdamRMS repository using the standard [Docker Compose file](../install/docker-compose). The same approach works in Dockge, Komodo and OpenMediaVault's Compose plugin, which all take a Compose file and a set of environment variables.
+In Portainer, AdamRMS is a **stack**, deployed straight from the AdamRMS repository using the standard [Docker Compose file](../install/docker-compose.md). The same approach works in Dockge, Komodo and OpenMediaVault's Compose plugin, which all take a Compose file and a set of environment variables.
 
 ## Install
 
@@ -33,14 +33,14 @@ In Portainer, AdamRMS is a **stack**, deployed straight from the AdamRMS reposit
 
 4. Press **Deploy the stack**.
 
-The first start sets up the database, which takes a couple of minutes. Then open the address, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install).
+The first start sets up the database, which takes a couple of minutes. Then open the address, log in with the username `username` and the password `password!`, change that password straight away, and carry on with [After installing](../after-install.md).
 
-If you would rather paste the file than point at the repository, choose **Web editor** and paste in the file from the [Docker Compose guide](../install/docker-compose#docker-composeyml). The environment variables are the same.
+If you would rather paste the file than point at the repository, choose **Web editor** and paste in the file from the [Docker Compose guide](../install/docker-compose.md#docker-composeyml). The environment variables are the same.
 
 ## Backups
 
-Back the database up with `mysqldump` from the stack's `db` container, and the uploaded files from the `adamrms_files` volume, as [Backups](../backups#other-installs) describes.
+Back the database up with `mysqldump` from the stack's `db` container, and the uploaded files from the `adamrms_files` volume, as [Backups](../backups.md#other-installs) describes.
 
 ## Upgrading
 
-Open the stack and press **Pull and redeploy**, after taking a backup. See [Upgrading](../upgrading).
+Open the stack and press **Pull and redeploy**, after taking a backup. See [Upgrading](../upgrading.md).

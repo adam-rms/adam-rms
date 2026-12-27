@@ -11,7 +11,7 @@ As well as keeping passwords private, some features only work over HTTPS. Browse
 
 ## The built-in option
 
-The [install script](./script) and the [Docker Compose files](./docker-compose) include the Caddy web server, which obtains a certificate from Let's Encrypt and renews it for you. It needs a domain name whose DNS record points at the server, and ports 80 and 443 open to the internet. If that describes your server, use it and skip the rest of this page.
+The [install script](./script.md) and the [Docker Compose files](./docker-compose.md) include the Caddy web server, which obtains a certificate from Let's Encrypt and renews it for you. It needs a domain name whose DNS record points at the server, and ports 80 and 443 open to the internet. If that describes your server, use it and skip the rest of this page.
 
 To turn it on for an install that started without it, set these in `.env` and run `docker compose up -d`:
 
@@ -21,7 +21,7 @@ DOMAIN=rms.example.com
 COMPOSE_PROFILES=https
 ```
 
-Then check the **Root URL** on the Configuration page inside AdamRMS matches. See [changing the address](../after-install#changing-the-address).
+Then check the **Root URL** on the Configuration page inside AdamRMS matches. See [changing the address](../after-install.md#changing-the-address).
 
 ## Using your own reverse proxy
 
@@ -80,7 +80,7 @@ In Nginx Proxy Manager, add a Proxy Host for your domain that forwards to the se
 
 A server that is only reachable on your own network still needs HTTPS for camera scanning, and Let's Encrypt can't reach it to check the domain. There are three ways round that:
 
-- **A tunnel.** [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) and [Tailscale](https://tailscale.com/kb/1153/enabling-https) both give a private server an HTTPS address without opening any ports. Point the tunnel at AdamRMS's plain `http` port. The [advanced Docker Compose example](../advanced-docker-compose) includes a Cloudflare tunnel.
+- **A tunnel.** [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) and [Tailscale](https://tailscale.com/kb/1153/enabling-https) both give a private server an HTTPS address without opening any ports. Point the tunnel at AdamRMS's plain `http` port. The [advanced Docker Compose example](../advanced-docker-compose.md) includes a Cloudflare tunnel.
 - **A certificate issued through DNS.** Caddy, Traefik and certbot can all prove you own a domain by adding a DNS record, rather than by being reached from the internet. This works with most DNS providers.
 - **Your NAS's own certificate.** Synology and QNAP can both obtain a certificate for their own dynamic DNS name, and have a reverse proxy built in. See the guide for your NAS.
 
