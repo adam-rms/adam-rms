@@ -42,7 +42,7 @@ type Upload = { name: string; mimeType: string; buffer: Buffer };
 async function upload(session: Session, fields: Record<string, string | number>, file: Upload = { name: "Rider.png", mimeType: "image/png", buffer: PNG }) {
   const multipart: Record<string, string | Upload> = { file };
   for (const [key, value] of Object.entries(fields)) multipart[key] = String(value);
-  const response = await session.request.post("/api/s3files/appUploader.php", { multipart });
+  const response = await session.request.post("/api/s3files/appUploader.php", { multipart, headers: session.headers });
   const body = await response.text();
   let json: any;
   try {

@@ -274,6 +274,23 @@ class bID
         }
         return false;
     }
+    /**
+     * Whether this request is authenticated by the session cookie. A browser adds the cookie to a request whichever site started it, so
+     * another site could have made this one. The app sends its JWT itself, which another site can't do, as it doesn't know it.
+     */
+    public function usesSessionCookie() {
+        return $this->login and $this->token['authTokens_type'] === "web-session";
+    }
+    // A secret that only this site's own pages are given, so a request that carries it came from one of them
+    public function csrfToken() {
+        if (!isset($_SESSION['csrfToken'])) $_SESSION['csrfToken'] = bin2hex(random_bytes(32));
+        return $_SESSION['csrfToken'];
+    }
+    // Scripts send the token as a header (see assets/template.twig), and plain HTML forms as a field
+    public function csrfTokenSent() {
+        $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? null;
+        return is_string($sent) and isset($_SESSION['csrfToken']) and hash_equals($_SESSION['csrfToken'], $sent);
+    }
     private function generateTokenKey()
     {
         $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';

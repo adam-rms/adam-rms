@@ -187,7 +187,7 @@ test.describe("saving the config page", () => {
     // Before, this stored a blank for every setting without a value, and a stored blank hid environment variables added later
     const before = rows();
     for (const [session, form] of [[admin, unchangedForm()], [envAdmin, unchangedForm({ CONFIG_ROOTURL: ENV_URL })]] as const) {
-      const response = await session.request.post("/server/config.php", { form: { ...form, changingConfigUsingConfigFormTwig: "true" } });
+      const response = await session.request.post("/server/config.php", { form: { ...form, changingConfigUsingConfigFormTwig: "true" }, headers: session.headers });
       expect(response.status()).toBe(200);
       expect(await response.text()).not.toContain("Could not save");
       expect(rows()).toEqual(before);
@@ -215,7 +215,7 @@ test.describe("saving the config page", () => {
 
   test("a setting the environment sets can't be changed from the page", async () => {
     const before = stored("ROOTURL");
-    const response = await envAdmin.request.post("/server/config.php", { form: { ...unchangedForm({ CONFIG_ROOTURL: ENV_URL }), ROOTURL: "http://changed.invalid", changingConfigUsingConfigFormTwig: "true" } });
+    const response = await envAdmin.request.post("/server/config.php", { form: { ...unchangedForm({ CONFIG_ROOTURL: ENV_URL }), ROOTURL: "http://changed.invalid", changingConfigUsingConfigFormTwig: "true" }, headers: envAdmin.headers });
     expect(response.status()).toBe(200);
     expect(stored("ROOTURL")).toBe(before);
   });

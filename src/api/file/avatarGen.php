@@ -1,4 +1,5 @@
 <?php
+$CSRF_EXEMPT = true; //Loaded as an image, and only reads
 require_once __DIR__ . '/../apiHeadSecure.php';
 
 if (!isset($_GET['users_userid']) or strlen($_GET['users_userid']) < 1) finish(false, ["message" => "Missing users_userid"]);

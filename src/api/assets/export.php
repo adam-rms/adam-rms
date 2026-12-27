@@ -1,4 +1,5 @@
 <?php
+$CSRF_EXEMPT = true; //Opened as a link, and only reads
 require_once __DIR__ . '/../apiHeadSecure.php';
 if (isset($_POST['csv'])) {
     header("Content-type: text/csv");
