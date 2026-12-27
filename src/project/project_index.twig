@@ -436,7 +436,7 @@
         </div>
     </div>
     {% embed 'assets/modals/location_create.twig' %}{% endembed %}
-    {% if "PROJECTS:PROJECT_PAYMENTS:CREATE"|instancePermissions %}
+    {% if "PROJECTS:PROJECT_PAYMENTS:CREATE"|instancePermissions or "PROJECTS:PROJECT_PAYMENTS:EDIT"|instancePermissions %}
     <div class="modal fade" id="newPaymentModal">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -449,6 +449,7 @@
             <div class="modal-body">
                 <form id="newPaymentModal-form">
                     <input type="hidden" id="newPaymentModal-form-type" name="payments_type" value="1"/>
+                    <input type="hidden" id="newPaymentModal-form-id" name="payments_id" value=""/>
                     <input type="hidden" name="projects_id" value="{{ project.projects_id }}"/>
                     <div class="input-group newPaymentModal-paymentOnly" style="margin-bottom: 5px;">
                         <div class="input-group-prepend">
@@ -1362,7 +1363,7 @@
                 });
             });
             {% endif %}
-            {% if "PROJECTS:PROJECT_PAYMENTS:CREATE"|instancePermissions %}
+            {% if "PROJECTS:PROJECT_PAYMENTS:CREATE"|instancePermissions or "PROJECTS:PROJECT_PAYMENTS:EDIT"|instancePermissions %}
             $('#newPaymentModal-form-date').daterangepicker({
                 timePicker: true,
                 timePickerIncrement: 1,
@@ -1373,32 +1374,45 @@
                 startDate: "{{ "now"|date("j M Y h:i:sa") }}",
                 maxDate:"{{ "now"|date("j M Y h:i:sa") }}",
             });
-            $(".newPayment").click(function () {
-                var type = $(this).data("type");
+            function openPaymentModal(title, type, payment) {
+                var form = $("#newPaymentModal-form");
+                form[0].reset();
                 $("#newPaymentModal-form-type").val(type);
+                $("#newPaymentModal-form-id").val(payment.id || "");
+                // Fields that don't apply to this type are disabled as well as hidden, so they aren't sent
+                $(".newPaymentModal-paymentOnly").toggle(type === 1).find(":input").prop("disabled", type !== 1);
+                $(".newPaymentModal-nonPaymentOnly").toggle(type !== 1).find(":input").prop("disabled", type === 1);
+                var date = payment.date || "{{ "now"|date("d M Y h:i A") }}";
+                var picker = $("#newPaymentModal-form-date").data("daterangepicker");
+                picker.setStartDate(date);
+                picker.setEndDate(date);
+                $.each(["reference", "method", "quantity", "supplier", "comment", "amount"], function (i, field) {
+                    if (payment[field] !== undefined) form.find("[name='payments_" + field + "']").val(payment[field]);
+                });
+                $("#newPaymentModal-title").text(title + " " + {1: "Payment Received", 2: "Sales Item", 3: "Additional Hire Cost", 4: "Staff Cost"}[type]);
                 $("#newPaymentModal").modal('show');
-                $(".newPaymentModal-paymentOnly").hide();
-                $(".newPaymentModal-nonPaymentOnly").show();
-                switch(type) {
-                    case 1:
-                        $("#newPaymentModal-title").html("Add payment received");
-                        $(".newPaymentModal-paymentOnly").show();
-                        $(".newPaymentModal-nonPaymentOnly").hide();
-                        break;
-                    case 2:
-                        $("#newPaymentModal-title").html("Add Sales Item");
-                        break;
-                    case 3:
-                        $("#newPaymentModal-title").html("Add Additional Hire Cost");
-                        break;
-                    case 4:
-                        $("#newPaymentModal-title").html("Add Staff cost");
-                        break;
-                }
+            }
+            // Read with attr() rather than data(), which turns text that looks like a number or JSON into one
+            function paymentFromButton(button) {
+                var payment = {};
+                $.each(["date", "reference", "method", "quantity", "supplier", "comment", "amount"], function (i, field) {
+                    payment[field] = $(button).attr("data-" + field);
+                });
+                return payment;
+            }
+            $(".newPayment").click(function () {
+                openPaymentModal("Add", $(this).data("type"), {});
+            });
+            $(".editPaymentButton").click(function () {
+                openPaymentModal("Edit", $(this).data("type"), $.extend(paymentFromButton(this), {id: $(this).data("paymentid")}));
+            });
+            $(".duplicatePaymentButton").click(function () {
+                openPaymentModal("Duplicate", $(this).data("type"), paymentFromButton(this));
             });
             $("#newPaymentModal-button").click(function () {
                 var formData = $("#newPaymentModal-form").serializeArray();
-                ajaxcall("projects/newPayment.php", {formData}, function (data) {
+                var endpoint = $("#newPaymentModal-form-id").val() ? "projects/updatePayment.php" : "projects/newPayment.php";
+                ajaxcall(endpoint, {formData}, function (data) {
                     location.reload();
                 });
             });

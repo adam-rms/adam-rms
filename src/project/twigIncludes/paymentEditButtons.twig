@@ -1,0 +1,12 @@
+{# Edit and duplicate buttons for a payment, which open #newPaymentModal (project_index.twig) filled in with its details #}
+{% macro details(payment) %}data-type="{{ payment.payments_type }}" data-quantity="{{ payment.payments_quantity }}" data-supplier="{{ payment.payments_supplier }}" data-comment="{{ payment.payments_comment }}" data-amount="{{ payment.payments_amount|moneyDecimal }}"{% if payment.payments_type == 1 %} data-date="{{ payment.payments_date|date("d M Y h:i A") }}" data-reference="{{ payment.payments_reference }}" data-method="{{ payment.payments_method }}"{% endif %}{% endmacro %}
+{% if "PROJECTS:PROJECT_PAYMENTS:EDIT"|instancePermissions %}
+	<button type="button" title="Edit" class="btn btn-sm btn-default editPaymentButton" data-paymentid="{{ payment.payments_id }}" {{ _self.details(payment) }}>
+		<i class="fas fa-edit"></i>
+	</button>
+{% endif %}
+{% if "PROJECTS:PROJECT_PAYMENTS:CREATE"|instancePermissions %}
+	<button type="button" title="Duplicate" class="btn btn-sm btn-default duplicatePaymentButton" {{ _self.details(payment) }}>
+		<i class="fas fa-copy"></i>
+	</button>
+{% endif %}
