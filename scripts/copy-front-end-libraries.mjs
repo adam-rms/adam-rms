@@ -68,7 +68,6 @@ const libraries = {
   // Not 8.19.1, which was published three years after 8.19.0 with code added that, for Russian-language
   // browsers on .ru and .su sites, blocks the page and plays audio from another site (GHSA-8jh9-wqpf-q52c).
   // Every release from 8.19.1 until 11.22.4 carries it
-  "spectrum-colorpicker": ["spectrum.js", "spectrum.css"],
   summernote: ["dist/summernote-bs4.min.js", "dist/summernote-bs4.css", "dist/font/"],
   sweetalert2: ["dist/sweetalert2.min.js"],
   uppy: ["dist/uppy.min.js", "dist/uppy.min.css"],

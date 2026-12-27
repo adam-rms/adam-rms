@@ -63,3 +63,46 @@ uiTest("the barcode settings page saves a colour for a decimal length", async ({
   await page.goto("/instances/configuration/barcodes.php", { waitUntil: "domcontentloaded" });
   expect(await page.locator("#cableColours input[data-type=length]").evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value))).toContain("2.75");
 });
+
+uiTest("the barcode settings page shows saved colours in the browser's colour picker, and saves them unchanged", async ({ page }) => {
+  // However a colour was written when it was saved: the old picker took any of these
+  const saved = { "1": "#ff0000", "2": "#0F0", "3": "rgb(0, 0, 255)", "7.31": "yellow" };
+  const all = () => dbQuery<{ id: number; colours: string | null }>("SELECT instances_id id, instances_cableColours colours FROM instances");
+  const before = all();
+  const set = await page.request.post("/api/instances/editInstance.php", {
+    form: {
+      "formData[0][name]": "instances_cableColours",
+      "formData[0][value]": JSON.stringify(Object.fromEntries(Object.entries(saved).map(([length, background]) => [length, { background, text: "#000000" }]))),
+    },
+  });
+  expect(await set.json()).toMatchObject({ result: true });
+  // The business the super admin's session is in
+  const { id } = all().find((row) => row.colours?.includes('"7.31"'))!;
+  try {
+    await page.goto("/instances/configuration/barcodes.php", { waitUntil: "domcontentloaded" });
+    const inputs = page.locator("#cableColours input[data-type=colour]");
+    expect(await inputs.evaluateAll((all) => all.map((input) => [(input as HTMLInputElement).type, (input as HTMLInputElement).value]))).toEqual([
+      ["color", "#ff0000"],
+      ["color", "#00ff00"],
+      ["color", "#0000ff"],
+      ["color", "#ffff00"],
+    ]);
+    await page.locator("#addNewCableColourOption").click();
+    expect(await inputs.last().evaluate((input: HTMLInputElement) => input.type)).toBe("color");
+
+    const response = page.waitForResponse((r) => r.url().includes("instances/editInstance.php"));
+    await page.locator("#cableColours button[type=submit]").click();
+    expect(await (await response).json()).toMatchObject({ result: true });
+    const [{ colours }] = dbQuery<{ colours: string }>("SELECT instances_cableColours colours FROM instances WHERE instances_id = ?", [id]);
+    // The text colours are worked out again from each background. The row that was added has no length, so it isn't saved
+    expect(JSON.parse(colours)).toEqual({
+      "1": { background: "#ff0000", text: "#000000" },
+      "2": { background: "#00ff00", text: "#000000" },
+      "3": { background: "#0000ff", text: "#ffffff" },
+      "7.31": { background: "#ffff00", text: "#000000" },
+    });
+  } finally {
+    dbQuery("UPDATE instances SET instances_cableColours = ? WHERE instances_id = ?", [before.find((row) => row.id === id)!.colours, id]);
+  }
+});
+
