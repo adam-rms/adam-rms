@@ -30,7 +30,7 @@ test("a logged-in page gets its libraries from this server, and works with every
 
   expect(errors).toEqual([]);
   expect(missing).toEqual([]);
-  expect(outside.filter((url) => url.includes("cdnjs.cloudflare.com"))).toEqual([]);
+  expect(outside.filter((url) => new URL(url).hostname === "cdnjs.cloudflare.com")).toEqual([]);
 
   const loaded = await page.evaluate(() => {
     const w = window as any;
