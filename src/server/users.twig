@@ -222,7 +222,7 @@
                                         html += '<button type="button" class="btn btn-danger deleteuser" data-userid="' + escapeHtml(uid) + '" title="Delete User"><i class="fa fa-trash"></i></button>';
                                     }
                                     if (canViewSiteAs) {
-                                        html += '<a href="' + rootUrl + '/api/account/viewSiteAs.php?userid=' + encodeURIComponent(uid) + '" title="Login as User"><button type="button" class="btn btn-default"><i class="fa fa-sign-in-alt"></i></button></a>';
+                                        html += '<form method="post" action="' + rootUrl + '/api/account/viewSiteAs.php" class="btn-group"><input type="hidden" name="csrf_token" value="' + csrfToken + '"><input type="hidden" name="userid" value="' + escapeHtml(uid) + '"><button type="submit" class="btn btn-default" title="Login as User"><i class="fa fa-sign-in-alt"></i></button></form>';
                                     }
                                 }
                                 html += '</div>';

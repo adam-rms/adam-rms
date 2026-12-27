@@ -1,6 +1,6 @@
 import { test as uiTest } from "../fixtures";
 import { newAsset } from "../projects";
-import { dbQuery, expect, formData, test, type Session, type Tenant } from "../tenants";
+import { csrfTokenIn, dbQuery, expect, formData, test, type Session, type Tenant } from "../tenants";
 
 const RED = { background: "#ff0000", text: "#ffffff" };
 const BLUE = { background: "#0000ff", text: "#ffffff" };
@@ -70,6 +70,7 @@ uiTest("the barcode settings page shows saved colours in the browser's colour pi
   const all = () => dbQuery<{ id: number; colours: string | null }>("SELECT instances_id id, instances_cableColours colours FROM instances");
   const before = all();
   const set = await page.request.post("/api/instances/editInstance.php", {
+    headers: { "X-CSRF-Token": csrfTokenIn(await page.content())! },
     form: {
       "formData[0][name]": "instances_cableColours",
       "formData[0][value]": JSON.stringify(Object.fromEntries(Object.entries(saved).map(([length, background]) => [length, { background, text: "#000000" }]))),

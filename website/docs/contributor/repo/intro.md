@@ -29,6 +29,8 @@ To improve user performance & error handling this site is not based around a con
 
 When a user interacts with the page, such as pressing a button, this triggers a JQuery function (all defined in that pages' twig template) which makes an "api call" to a php script within the `admin/api/` folder and executes the change (such as an insert/delete/update). Once this completes successfully two things can happen. The first, a legacy behaviour, is that the page reloads to reflect the changes in the page itself. The second option is that the page calls a function to update what's displayed, without needing a page re-load. There are quite a few endpoints in `admin/api` that provide access to retrieving data as well, as this is how the mobile app downloads its data which it then displays. 
 
+Requests that rely on being logged in to the website must also carry a token that only AdamRMS's own pages are given, so that another website can't make changes on a logged-in user's behalf. JQuery requests send it automatically; anything else has to add it as an `X-CSRF-Token` header (see "CSRF Protection" in `AGENTS.md`). The mobile app sends its own login token with each request instead, so it isn't affected.
+
 Since AdamRMS was setup like this in 2018, things have changed and this behaviour has been taken further to mean the leading convention is one of a static (javascript framework based) site pulling data from a RESTful API and then pushing updates, essentially removing the templating layer used by AdamRMS. This is though how the mobile app works, leveraging OnsenUI on Cordova to pull data from endpoints in the PHP and display it, then calling other endpoints for interaction. 
 
 ## Developing Locally

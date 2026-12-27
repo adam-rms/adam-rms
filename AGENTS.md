@@ -157,6 +157,15 @@ finish(true, false, ["data" => $result]);  // Success
 finish(false, ["code" => "ERROR_CODE", "message" => "Human readable error"]);  // Error
 ```
 
+### CSRF Protection
+
+`apiHeadSecure.php` refuses (403, code `CSRF`) any request authenticated by the session cookie that doesn't carry the session's token, so that another site can't make changes as the logged-in user. Requests authenticated by the app's JWT don't need it.
+
+- `ajaxcall()` and anything else that uses jQuery's `$.ajax` sends the token automatically (`assets/template.twig`). With `fetch()` or `XMLHttpRequest`, add an `X-CSRF-Token` header with the `csrfToken` variable
+- Plain HTML forms need `<input type="hidden" name="csrf_token" value="{{ csrfToken() }}">`. A page that handles a posted form itself, rather than sending it to the API, must check `$AUTH->csrfTokenSent()` before saving
+- Links and images can't send the token, so never make a change from a link. An endpoint that has to be opened as one sets `$CSRF_EXEMPT = true` before including `apiHeadSecure.php`, which is only safe if it changes nothing. `e2e/authenticated/csrf.spec.ts` lists the exempt endpoints
+- Opening a page (`headSecure.php`) isn't checked, so don't make a new page change anything just by being opened
+
 ### Input Validation
 
 - `$bCMS->sanitizeString($var)` — HTML escaping via `htmlspecialchars()` (for display)

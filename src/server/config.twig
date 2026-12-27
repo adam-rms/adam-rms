@@ -30,10 +30,14 @@
                     </div>
                     {% endif %}
                     <p>Every setting can also be set with an environment variable, named under each one below. A setting that has its environment variable set always uses that value, and can't be changed here.</p>
+                    {% if outOfDate %}
+                    <p style="color: red;">Nothing was saved, as the page was out of date, perhaps because you have logged in again since opening it. Please make your changes again.</p>
+                    {% endif %}
                     {% if errors %}
                     <p style="color: red;">Could not save - please check the details below</p>
                     {% endif %}
 	                <form method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrfToken() }}">
                         {% set currentgroup = "" %}
                         {% for key,field in form %}
                             {% if field.form.group != currentgroup %}

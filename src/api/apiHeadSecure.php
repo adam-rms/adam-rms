@@ -5,6 +5,14 @@ if (!$GLOBALS['AUTH']->login) {
     if ($CONFIG['DEV']) finish(false,["message"=>"AUTH FAIL - " . $GLOBALS['AUTH']->debug]);
     else finish(false,["code" => "AUTH", "message"=>"AUTH FAIL"]);
 }
+// Refuse a request that another site could have made the user's browser send. An endpoint that is opened as a link or an image can't send
+// the token, so it sets $CSRF_EXEMPT before including this file, which is only safe if it changes nothing or checks the request another way.
+if (empty($CSRF_EXEMPT) and $AUTH->usesSessionCookie() and !$AUTH->csrfTokenSent()) {
+    http_response_code(403);
+    finish(false, ["code" => "CSRF", "message" => "This page is out of date, perhaps because you have logged in again since opening it. Please reload it and try again."]);
+}
+unset($_POST['csrf_token'], $_GET['csrf_token']); //Some endpoints use every field they're sent as a column name, and it shouldn't be logged
+
 if (!$CONFIG['DEV']) {
     Sentry\configureScope(function (Sentry\State\Scope $scope): void {
         $scope->setUser(['username' => $GLOBALS['AUTH']->data['users_username'],"id"=> $GLOBALS['AUTH']->data['users_userid']]);

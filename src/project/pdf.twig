@@ -534,6 +534,7 @@
                 formData.append("id", "{{ project['projects_id'] }}");
                 var oReq = new XMLHttpRequest();
                 oReq.open("POST", "{{CONFIG.ROOTURL}}/api/s3files/uploadProjectInvoice.php", true);
+                oReq.setRequestHeader("X-CSRF-Token", "{{ csrfToken() }}");
                 oReq.onload = function (oEvent) {
                     var response = JSON.parse(oReq.responseText);
                     console.log(response)

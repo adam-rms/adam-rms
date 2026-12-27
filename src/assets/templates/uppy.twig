@@ -95,6 +95,7 @@ x-amz-meta-size
         }).use(Uppy.XHRUpload, {
             // With the Local storage driver files are uploaded to AdamRMS itself, which stores and records them
             endpoint: '{{ CONFIG.ROOTURL }}/api/s3files/appUploader.php',
+            headers: { 'X-CSRF-Token': csrfToken },
             fieldName: 'file',
             formData: true,
             metaFields: ['filename', 'typeid', 'subtype', 'typename', 'public'],
@@ -108,7 +109,8 @@ x-amz-meta-size
                     method: 'POST',
                     headers: {
                         accept: 'application/json',
-                        'content-type': 'application/json'
+                        'content-type': 'application/json',
+                        'X-CSRF-Token': csrfToken
                     },
                     body: JSON.stringify({
                         filename: file.name,
