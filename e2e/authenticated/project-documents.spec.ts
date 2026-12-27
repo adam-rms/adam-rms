@@ -1,4 +1,4 @@
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { login } from "../fixtures";
 import { dbQuery, expect, test, type Tenant } from "../tenants";
 
@@ -7,7 +7,7 @@ import { dbQuery, expect, test, type Tenant } from "../tenants";
 const url = (t: Tenant, options: string) => `/project/projectInvoice.php?id=${t.projectId}&type=quote&draft=true&${options}`;
 
 test.beforeEach(async ({ page, tenants: { a, password } }) => {
-  await cacheCdn(page.context());
+  await blockOtherSites(page.context());
   await login(page, a.users.full.email, password);
 });
 

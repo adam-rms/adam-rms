@@ -1,4 +1,4 @@
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { login } from "../fixtures";
 import { dbQuery, expect, test } from "../tenants";
 
@@ -13,7 +13,7 @@ test("week labels don't cover the day numbers on a phone", async ({ page, tenant
     JSON.stringify({ useCustomWeekNumbers: true }), JSON.stringify({ [monday.toISOString().slice(0, 10)]: "Week 1" }), a.instanceId,
   ]);
   try {
-    await cacheCdn(page.context());
+    await blockOtherSites(page.context());
     await login(page, a.users.full.email, password);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/instances/calendar.php", { waitUntil: "domcontentloaded" });

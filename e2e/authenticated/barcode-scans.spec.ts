@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { login } from "../fixtures";
 import { dbQuery, expect, test, type Tenant } from "../tenants";
 
@@ -56,7 +56,7 @@ async function scanOnPage(page: Page, value: string) {
 }
 
 test("on the barcode page, changing location by scanning a location barcode mid-way records the new location", async ({ page, tenants: { a, password } }) => {
-  await cacheCdn(page.context());
+  await blockOtherSites(page.context());
   await login(page, a.users.full.email, password);
   await page.goto("/maintenance/barcode.php");
   const alert = page.locator(".bootbox-alert");
@@ -88,7 +88,7 @@ test("on the barcode page, changing location by scanning a location barcode mid-
 // Browsers only give a page the camera over https (or on localhost). Reached over plain http, the scanner used to
 // say "No camera found on this device", which sent people looking at their hardware (#798)
 test("over plain http the scanner says the camera needs https, and typing a barcode still works", async ({ page, tenants: { a, password } }) => {
-  await cacheCdn(page.context());
+  await blockOtherSites(page.context());
   await login(page, a.users.full.email, password);
   // The test server is on 127.0.0.1, which browsers treat as secure, so pretend otherwise
   await page.addInitScript(() => Object.defineProperty(window, "isSecureContext", { get: () => false }));

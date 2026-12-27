@@ -36,16 +36,12 @@ function resolveChromiumExecutable(): string | undefined {
 }
 
 const chromiumExecutable = resolveChromiumExecutable();
-// Route the browser through HTTPS_PROXY when one is set (e.g. network-restricted
-// sandboxes) so the CDN-hosted jQuery/Bootstrap the app depends on can load. Those
-// proxies re-sign TLS, so certificate errors are only ignored in that case.
-const httpsProxy = process.env.HTTPS_PROXY ?? process.env.https_proxy;
+// No proxy is needed: every page gets its libraries from the app itself, and the tests block every other site
 const launchOptions = {
   ...(chromiumExecutable && {
     executablePath: chromiumExecutable,
     args: ["--no-sandbox", "--disable-gpu"],
   }),
-  ...(httpsProxy && { proxy: { server: httpsProxy, bypass: "127.0.0.1,localhost" } }),
 };
 
 export default defineConfig({
@@ -54,9 +50,8 @@ export default defineConfig({
   // The suite shares one database, so run tests one at a time until tests
   // are written to be independent of each other.
   workers: 1,
-  // Each page pulls ~30 assets from CDNs, which is slow through a sandbox proxy
-  timeout: httpsProxy ? 120_000 : 30_000,
-  expect: { timeout: httpsProxy ? 30_000 : 5_000 },
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [
@@ -68,7 +63,6 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
-    ignoreHTTPSErrors: !!httpsProxy,
     trace: "retain-on-failure",
     video: "retain-on-failure",
     screenshot: "on",

@@ -37,6 +37,16 @@ updates:
        docker-dependencies:
           patterns:
             - "*"
+  # The front-end libraries served from src/static-assets/npm. Scheduled updates are off, as a new
+  # version also needs copying and the templates' paths changing (scripts/copy-front-end-libraries.mjs),
+  # but security updates still open pull requests.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "17:00"
+      timezone: "Europe/London"
+    open-pull-requests-limit: 0
   - package-ecosystem: "npm"
     directory: "/website"
     schedule:

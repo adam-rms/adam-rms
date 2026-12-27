@@ -1,8 +1,5 @@
 {% extends "assets/template.twig" %}
 {% block htmlIncludes %}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.js" integrity="sha512-1aNp9qKP+hKU/VJwCtYqJP9tdZWbMDN5pEEXXoXT0pTAxZq1HHZhNBR/dtTNSrHO4U1FsFGGILbqG1O9nl8Mdg==" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.css" integrity="sha512-KuSX+43gVS5MEIJD2ewtrFPOHqC1PJnL8o2f5ciggPC0JUZ8XV0QXlfArO1mSzKkVFdRjsBDfrTU96C5SuRfqQ==" crossorigin="anonymous" />
-
     <script src="{{ CONFIG.ROOTURL }}/static-assets/libs/invert-color/invert.min.js"></script>
 {% endblock %}
 {% block content %}
@@ -93,9 +90,16 @@
                         }, false);
                     });
                     {% endif %}
-                    $(".colorpicker").spectrum({
-                        showInput: true,
-                        preferredFormat: "hex",
+                    // The browser's own colour picker only holds colours written as #rrggbb, so a saved colour written
+                    // another way (#f00, red, rgb(255, 0, 0)) is rewritten as that. Anything that isn't a colour keeps its text box
+                    var canvas = document.createElement("canvas").getContext("2d");
+                    $(".colorpicker").each(function () {
+                        canvas.fillStyle = "#000000";
+                        canvas.fillStyle = $(this).val();
+                        var colour = canvas.fillStyle;
+                        canvas.fillStyle = "#ffffff";
+                        canvas.fillStyle = $(this).val();
+                        if (colour === canvas.fillStyle && /^#[0-9a-f]{6}$/.test(colour)) $(this).val(colour).attr("type", "color");
                     });
                     $("#addNewCableColourOption").on("click", function(){
                         $("#cableColours > div > table").append(`<tr>
@@ -103,13 +107,9 @@
                                 <input type="number" step="any" class="form-control" data-type="length">
                             </td>
                             <td>
-                                <input type="text" class="form-control colorpicker" data-type="colour">
+                                <input type="color" class="form-control colorpicker" data-type="colour">
                             </td>
                         </tr>`);
-                        $(".colorpicker").spectrum({
-                            showInput: true,
-                            preferredFormat: "hex",
-                        });
                     });
                     $("#cableColours").on("submit", function(e){
                         e.preventDefault();

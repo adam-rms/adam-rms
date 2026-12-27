@@ -34,13 +34,14 @@ Take extra care with, and call out in the PR description, any change that touche
 - **Twig v3.31**: Templating engine for all views
 - **Composer**: Dependency management
 
-### Frontend (CDN-loaded, no build step)
+### Frontend (no build step)
 
-- **jQuery 3.4.1**, **Bootstrap 4.4.1** — loaded globally in `src/assets/template.twig`
+- **jQuery 3.8.0**, **Bootstrap 4.6.2** — loaded globally in `src/assets/template.twig`
 - **Select2 4.0.13**, **SweetAlert2 8.19.1**, **Bootbox.js 5.3.4** — loaded globally
 - **Moment.js 2.24.0**, **DaterangePicker 3.0.5** — loaded globally
 - **DataTables 1.10.21**, **FullCalendar 5.11.5** — loaded per-page via `htmlIncludes` block
-- All loaded from CDN with SRI integrity hashes
+- Every library and font is served by AdamRMS itself from `src/static-assets/npm/<library>/<version>/`, so that a server with no internet connection works. Those files are committed copies of the npm packages in the root `package.json`: don't edit them, and to add or update one follow the steps at the top of `scripts/copy-front-end-libraries.mjs`. Nobody needs Node to run AdamRMS
+- Never load a script, stylesheet, font or image from a CDN or any other site: the Content Security Policy doesn't allow it, and the e2e tests fail a page that tries
 
 ### Key Dependencies
 
@@ -383,7 +384,7 @@ npm test                          # set PHP_BINARY=php8.3 if `php` on your PATH 
 
 - `e2e/static/` — checks on the source that need no server: every PHP file parses, every `require` of a `__DIR__`-relative path and every template a `render()` call or Twig tag names exists, and every Twig template compiles with only filters, functions and tags that exist (`e2e/setup/lint.php`).
 - `e2e/public/` — tests that don't need a session. `e2e/authenticated/` — import `test` from `e2e/fixtures.ts` to get a `page` already logged in as the super admin.
-- `authenticated/pages-render.spec.ts` opens every page in a browser and fails on a PHP fatal error, the 404 page or an uncaught JavaScript error. Add new pages to the lists in `e2e/pages.ts`. Browser tests get CDN files from a local cache (`e2e/cdn.ts`) and can't reach any other outside site.
+- `authenticated/pages-render.spec.ts` opens every page in a browser and fails on a PHP fatal error, the 404 page or an uncaught JavaScript error. Add new pages to the lists in `e2e/pages.ts`. It also fails a page that requests anything from another site. Browser tests can't reach any other site (`e2e/offline.ts`), as on a server with no internet connection.
 - Security sweeps run over every endpoint and page automatically: `authenticated/sql-injection.spec.ts` sends every parameter an endpoint reads (and a field whose name contains a backtick) a value that breaks out of SQL, and `authenticated/xss.spec.ts` gives business A's names and notes script payloads and opens every page. New endpoints and pages are picked up without changes; a failure there is a real injection hole.
 - `authenticated/journeys.spec.ts` drives the everyday jobs through the UI (new project, adding an asset from the assets page, recording a payment, the dispatch board, reporting a fault). If you change one of those pages' forms or scripts, run it.
 - Business rules have their own specs: `asset-availability.spec.ts` (an asset can't be double-booked, within or across businesses), `project-finance.spec.ts` (project totals, and that the `projectsFinanceCache` running totals every price/discount/date/payment endpoint adjusts stay equal to what `projects/data.php` works out) and `project-assets.spec.ts`. `e2e/projects.ts` has helpers to create projects and assets and check a project's finances; if you change an endpoint that affects a project's money, add a step to `project-finance.spec.ts`.

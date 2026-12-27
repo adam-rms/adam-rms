@@ -1,4 +1,4 @@
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { login } from "../fixtures";
 import { dbQuery, expect, test } from "../tenants";
 import { newAsset, newProject, assign } from "../projects";
@@ -27,7 +27,7 @@ test("an asset's card says how many are free on the project's dates", async ({ a
 
 // Issue #766: small and oddly shaped images were left at their own size in the corner
 test("asset images fill the space they're given without being stretched", async ({ page, tenants: { a, password } }) => {
-  await cacheCdn(page.context());
+  await blockOtherSites(page.context());
   await login(page, a.users.full.email, password);
   await page.goto("/assets.php", { waitUntil: "domcontentloaded" });
   const template = await import("fs").then((fs) => ["assets.twig", "asset.twig"].map((file) => fs.readFileSync(`${__dirname}/../../src/${file}`, "utf8")));

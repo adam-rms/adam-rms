@@ -1,4 +1,5 @@
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
+import { BASE_URL } from "./env";
 import type { Tenant } from "./tenants";
 
 /**
@@ -99,10 +100,17 @@ export async function problemsOpening(page: Page, url: string) {
   const problems: string[] = [];
   const onError = (error: Error) => problems.push(`JavaScript error: ${error.message}`);
   page.on("pageerror", onError);
+  // Every library and font is served by AdamRMS itself. Only the training module's YouTube player is fetched from elsewhere
+  const onRequest = (request: Request) => {
+    const { protocol, hostname, href } = new URL(request.url());
+    if (protocol.startsWith("http") && !href.startsWith(BASE_URL) && hostname !== "www.youtube.com") problems.push(`requests another site: ${href}`);
+  };
+  page.on("request", onRequest);
   const response = await page.goto(url, { waitUntil: "load" });
   // Let scripts that run on document ready or after a first AJAX call finish
   await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
   page.off("pageerror", onError);
+  page.off("request", onRequest);
 
   const status = response?.status() ?? 0;
   if (status >= 500) problems.push(`HTTP ${status}`);

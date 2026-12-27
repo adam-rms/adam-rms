@@ -1,4 +1,4 @@
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { login } from "../fixtures";
 import { TEST_USER } from "../env";
 import { businessPages, placeholders, problemsOpening, serverPages } from "../pages";
@@ -14,7 +14,7 @@ import { expect, test } from "../tenants";
  */
 test.describe("as business A's full user", () => {
   test.beforeEach(async ({ page, tenants: { a, password } }) => {
-    await cacheCdn(page.context());
+    await blockOtherSites(page.context());
     await login(page, a.users.full.email, password);
   });
   for (const c of businessPages) {
@@ -26,7 +26,7 @@ test.describe("as business A's full user", () => {
 
 test.describe("as the super admin", () => {
   test.beforeEach(async ({ page }) => {
-    await cacheCdn(page.context());
+    await blockOtherSites(page.context());
     await login(page, TEST_USER.email, TEST_USER.password);
   });
   for (const url of serverPages) {

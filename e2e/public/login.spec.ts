@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { TEST_USER } from "../env";
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 
 test.beforeEach(async ({ page }) => {
-  await cacheCdn(page.context());
+  await blockOtherSites(page.context());
 });
 
 // The suite runs with DEV_MODE=true (as the devcontainer does), where headSecure.php

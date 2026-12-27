@@ -5,7 +5,7 @@ import os from "os";
 import path from "path";
 import type { APIRequestContext } from "@playwright/test";
 import { test, expect, dbQuery, seedTenants, succeeded, Session } from "../tenants";
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { login } from "../fixtures";
 import { APP_ENV, BASE_URL, PHP_BINARY } from "../env";
 
@@ -202,7 +202,7 @@ test.describe("Local file storage", () => {
 
   test("the browser uploader sends files through the server", async ({ page, tenants }) => {
     const { a } = tenants;
-    await cacheCdn(page.context());
+    await blockOtherSites(page.context());
     await login(page, a.users.full.email, tenants.password);
     try {
       await page.goto("/user.php", { waitUntil: "domcontentloaded" });
