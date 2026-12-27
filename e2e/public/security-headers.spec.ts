@@ -47,6 +47,8 @@ test.describe("Content-Security-Policy", () => {
     // The typeface is served from this installation, not Google Fonts
     for (const host of ["fonts.googleapis.com", "fonts.gstatic.com"]) expect(header).not.toContain(host);
     expect(directives["font-src"]).toEqual(["'self'", "data:", "https://cdnjs.cloudflare.com"]);
+    // The only image a library took from cdnjs was Slick's loading spinner, which is served from this installation too
+    expect(directives["img-src"]).toEqual(["'self'", "data:", "blob:", "https://*.ytimg.com"]);
     expect(directives["default-src"]).toEqual(["'none'"]);
     expect(directives["script-src"]).toContain("https://cdnjs.cloudflare.com");
     expect(directives["frame-src"]).toEqual(["https://www.youtube.com"]);

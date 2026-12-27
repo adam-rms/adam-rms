@@ -327,7 +327,6 @@ $CSP = [
         ["value" => "'self'", "comment" => ""],
         ["value" => "data:", "comment" => ""],
         ["value" => "blob:", "comment" => ""],
-        ["value" => "https://cdnjs.cloudflare.com", "comment" => "Libraries referenced in HTML"],
         ["value" => "https://*.ytimg.com", "comment" => "Training modules allow youtube embed"]
     ],
     "connect-src" => [
