@@ -20,7 +20,7 @@ final class DeleteBlankBarcodes extends AbstractMigration
      */
     public function change(): void
     {
-        $query = $this->getQueryBuilder();
+        $query = $this->getDeleteBuilder();
         $query
             ->delete('assetsBarcodes')
             ->where(function ($exp) {

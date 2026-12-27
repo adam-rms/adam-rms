@@ -14,12 +14,12 @@ final class AddBarcodesToAllLocations extends AbstractMigration
      */
     public function change(): void
     {
-        $builder = $this->getQueryBuilder();
+        $builder = $this->getSelectBuilder();
         $locationsQuery = $builder->select(['locations_id'])->from('locations')->execute();
         $locations = $locationsQuery->fetchAll();
 
         foreach ($locations as $location) {
-            $builderLocationBarcode = $this->getQueryBuilder();
+            $builderLocationBarcode = $this->getSelectBuilder();
             $locationBarcodeQuery = $builderLocationBarcode->select(['locationsBarcodes_id'])->from('locationsBarcodes')->where(['locations_id' => $location[0]])->execute();
             $locationBarcode = $locationBarcodeQuery->fetchAll();
             if (count($locationBarcode) > 0)
