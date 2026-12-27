@@ -28,8 +28,6 @@
     "php": "^8.0.0",
     "bacon/bacon-qr-code": "^3.0",
     "mailgun/mailgun-php": "^4.3",
-    "symfony/http-client": "^6.4",
-    "nyholm/psr7": "^1.8",
     "phpmailer/phpmailer": "^7.4",
     "wildbit/postmark-php": "^6.0"
   },
