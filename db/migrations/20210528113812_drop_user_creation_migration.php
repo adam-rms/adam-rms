@@ -18,7 +18,7 @@ final class DropUserCreationMigration extends AbstractMigration
      */
     public function change(): void
     {
-        $builder = $this->getQueryBuilder();
+        $builder = $this->getDeleteBuilder();
         $builder
             ->delete('actions')
             ->where(['actions_id' => 4])

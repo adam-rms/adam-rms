@@ -11,7 +11,7 @@ final class EditInstanceActions extends AbstractMigration
      */
     public function up()
     {
-        $builder = $this->getQueryBuilder();
+        $builder = $this->getUpdateBuilder();
         $builder
             ->update('instanceActions')
             ->set('instanceActions_dependent', '109')
@@ -25,7 +25,7 @@ final class EditInstanceActions extends AbstractMigration
      */
     public function down()
     {
-        $builder = $this->getQueryBuilder();
+        $builder = $this->getUpdateBuilder();
         $builder
             ->update('instanceActions')
             ->set('instanceActions_dependent', '109,112')
