@@ -1,0 +1,79 @@
+# AdamRMS one-click app for CapRover. In CapRover: Apps > One-Click Apps/Databases > ">> TEMPLATE <<" (at the very
+# bottom of the list), paste this file in and press Next.
+# Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/caprover
+
+captainVersion: 4
+services:
+  $$cap_appname-db:
+    image: mysql:$$cap_mysql_version
+    volumes:
+      - $$cap_appname-db-data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: adamrms
+      MYSQL_USER: adamrms
+      MYSQL_PASSWORD: $$cap_db_pass
+      MYSQL_ROOT_PASSWORD: $$cap_db_root_pass
+    caproverExtra:
+      notExposeAsWebApp: 'true'
+  $$cap_appname:
+    depends_on:
+      - $$cap_appname-db
+    image: ghcr.io/adam-rms/adam-rms:$$cap_adamrms_version
+    volumes:
+      - $$cap_appname-files:/var/www/html/storage
+    restart: always
+    environment:
+      CONFIG_ROOTURL: $$cap_root_url
+      DB_HOSTNAME: srv-captain--$$cap_appname-db
+      DB_PORT: '3306'
+      DB_DATABASE: adamrms
+      DB_USERNAME: adamrms
+      DB_PASSWORD: $$cap_db_pass
+      DB_WAIT_SECONDS: '300'
+      CONFIG_FILES_ENABLED: Enabled
+      CONFIG_FILES_STORAGE_DRIVER: Local
+    caproverExtra:
+      containerHttpPort: '80'
+caproverOneClickApp:
+  variables:
+    - id: $$cap_root_url
+      label: Address of AdamRMS
+      description: The exact address people will open AdamRMS at, with no trailing slash. Unless you connect your own domain, this is https://, then the app name you chose above, then a dot and your CapRover root domain.
+      defaultValue: https://adamrms.apps.example.com
+      validRegex: /^https?:\/\/[^\s\/]+(\/[^\s]*[^\s\/])?$/
+    - id: $$cap_adamrms_version
+      label: AdamRMS version
+      description: A release from https://github.com/adam-rms/adam-rms/releases such as v1.208.0, or latest.
+      defaultValue: latest
+      validRegex: /^([^\s^\/])+$/
+    - id: $$cap_mysql_version
+      label: MySQL version
+      description: A tag of the official MySQL image, see https://hub.docker.com/_/mysql/tags
+      defaultValue: '8.4'
+      validRegex: /^([^\s^\/])+$/
+    - id: $$cap_db_pass
+      label: Database password
+      description: Generated for you. It is only used between AdamRMS and its database.
+      defaultValue: $$cap_gen_random_hex(32)
+      validRegex: /^[a-zA-Z0-9]{12,}$/
+    - id: $$cap_db_root_pass
+      label: Database root password
+      description: Generated for you.
+      defaultValue: $$cap_gen_random_hex(32)
+      validRegex: /^[a-zA-Z0-9]{12,}$/
+  instructions:
+    start: |-
+      AdamRMS is a free, open source rental management system for theatre, AV and broadcast.
+
+      This installs AdamRMS and a MySQL database for it. Uploaded files are kept in a volume on your server.
+    end: |-
+      AdamRMS is starting. The first start sets up the database, which takes a minute or two.
+
+      Before you open it: go to Apps > $$cap_appname > HTTP Settings, press Enable HTTPS, tick Force HTTPS and press Save & Restart. The address you entered starts with https://, and AdamRMS only works at that exact address.
+
+      Then open $$cap_root_url and log in with the username "username" and the password "password!". Change that password straight away.
+  displayName: AdamRMS
+  isOfficial: true
+  description: Free, open source rental management system for theatre, AV and broadcast - assets, projects, crew, clients and invoices.
+  documentation: https://open-source.adam-rms.com/docs/v1/hosting/platforms/caprover

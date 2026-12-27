@@ -1,0 +1,48 @@
+# AdamRMS on Dokploy. Together with template.toml this is a Dokploy template; it can also be pasted into a
+# Compose service by hand. Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/dokploy
+
+services:
+  adamrms:
+    image: ghcr.io/adam-rms/adam-rms:latest
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # The exact address people open AdamRMS at, with no trailing slash
+      - CONFIG_ROOTURL=${ADAMRMS_URL}
+      - DB_HOSTNAME=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=adamrms
+      - DB_USERNAME=adamrms
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_WAIT_SECONDS=120
+      # Keep uploaded files in the adamrms-files volume
+      - CONFIG_FILES_ENABLED=Enabled
+      - CONFIG_FILES_STORAGE_DRIVER=Local
+    volumes:
+      - adamrms-files:/var/www/html/storage
+    expose:
+      - 80
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=adamrms
+      - MYSQL_USER=adamrms
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    volumes:
+      - adamrms-mysql:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so that it only passes once the database is ready for AdamRMS to connect to
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  adamrms-files: {}
+  adamrms-mysql: {}

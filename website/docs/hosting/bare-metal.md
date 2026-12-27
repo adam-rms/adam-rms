@@ -1,9 +1,9 @@
 ---
-sidebar_position: 4.5
+sidebar_position: 2.6
 title: Installing without Docker
 ---
 
-AdamRMS is a PHP application with a MySQL database, so it can be installed directly on a server (or a virtual machine, or an LXC container) without Docker. The [Docker image](./intro) remains the route we test and recommend: this guide follows what the image's [Dockerfile](https://github.com/adam-rms/adam-rms/blob/main/Dockerfile) does, and you take on keeping PHP and the web server up to date yourself.
+AdamRMS is a PHP application with a MySQL database, so it can be installed directly on a server (or a virtual machine, or an LXC container) without Docker. The [Docker image](./intro.md) remains the route we test and recommend: this guide follows what the image's [Dockerfile](https://github.com/adam-rms/adam-rms/blob/main/Dockerfile) does, and you take on keeping PHP and the web server up to date yourself.
 
 The commands below are for Debian and Ubuntu. Other systems need the same pieces under different package names.
 
@@ -70,7 +70,7 @@ export CONFIG_FILES_LOCAL_PATH=/var/www/adamrms/storage
 
 `CONFIG_ROOTURL` is the exact address people will use, without a trailing slash. With it set, a new installation goes straight to the login page; without it, the first visitor is asked for it in a setup form that anyone can submit.
 
-Any other setting can be added here too, as `CONFIG_` followed by its key, or changed from within AdamRMS once it is running; the [Configuration Reference](./configuration-reference) lists them all. A setting given here always wins over one saved inside AdamRMS, and shows as locked on its configuration page. The JWT signing key is generated for you in the next step.
+Any other setting can be added here too, as `CONFIG_` followed by its key, or changed from within AdamRMS once it is running; the [Configuration Reference](./configuration-reference.md) lists them all. A setting given here always wins over one saved inside AdamRMS, and shows as locked on its configuration page. The JWT signing key is generated for you in the next step.
 
 Whatever you put in this file must also reach the web server (the PHP-FPM pool or `SetEnv` lines below), or AdamRMS won't see it. Once the site is running, check that it does with:
 
@@ -223,7 +223,7 @@ sudo sh -c '. /etc/adamrms.env && php8.3 vendor/bin/phinx migrate -e production'
 sudo systemctl restart php8.3-fpm
 ```
 
-Settings in the environment now win over those saved inside AdamRMS, where before they were ignored once a value had been saved. Before upgrading, check every `CONFIG_` line in `/etc/adamrms.env` and the PHP-FPM pool (or your `SetEnv` lines) still holds the value you want: see [Upgrading from earlier versions](./configuration-reference#upgrading-from-earlier-versions).
+Settings in the environment now win over those saved inside AdamRMS, where before they were ignored once a value had been saved. Before upgrading, check every `CONFIG_` line in `/etc/adamrms.env` and the PHP-FPM pool (or your `SetEnv` lines) still holds the value you want: see [Upgrading from earlier versions](./configuration-reference.md#upgrading-from-earlier-versions).
 
 The default email provider is now SMTP. Upgrading keeps Sendgrid for an installation that has a Sendgrid API key, but the migration only sees the settings in `/etc/adamrms.env`: if you set `CONFIG_EMAILS_PROVIDER` or `bCMS__SendGridAPIKEY` only in the PHP-FPM pool or with `SetEnv`, add them to that file before migrating, or check **Email provider** in the configuration menu afterwards.
 

@@ -44,5 +44,5 @@ To revert a role group to the default dashboard, simply clear the CMS page selec
 ## Related Features
 
 - [CMS Pages](cms-pages) -- creating and editing the pages used as dashboards
-- [User Management](../business/user-management) -- managing role groups
-- [Business Utilities](../business/business-utilities) -- configuring dashboard widgets
+- [User Management](../business/user-management.md) -- managing role groups
+- [Business Utilities](../business/business-utilities.md) -- configuring dashboard widgets

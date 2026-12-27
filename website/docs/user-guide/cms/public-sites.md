@@ -26,7 +26,7 @@ The crew vacancies widget displays a table of open crew recruitment positions fr
 The widget automatically filters to show only:
 - Open vacancies that haven't passed their deadline
 - Vacancies that still have unfilled slots
-- Vacancies marked as "Show on Public Site" in the [crew recruitment](../projects/crew#crew-recruitment) settings
+- Vacancies marked as "Show on Public Site" in the [crew recruitment](../projects/crew.md#crew-recruitment) settings
 - Vacancies not restricted to specific role groups
 
 The widget is responsive, displaying as a table on desktop and as stacked cards on mobile devices.
@@ -70,11 +70,11 @@ The public embed pages use minimal styling so they can blend into your existing 
 
 For a crew vacancy to appear on the public site:
 
-1. Create a crew vacancy in a project (see [Crew Recruitment](../projects/crew#crew-recruitment)).
+1. Create a crew vacancy in a project (see [Crew Recruitment](../projects/crew.md#crew-recruitment)).
 2. When setting up the vacancy, enable **Show on Public Site** in the visibility options.
 3. Ensure the vacancy is not restricted to specific role groups (group-restricted vacancies are never shown publicly).
 
 ## Related Features
 
-- [Crew Recruitment](../projects/crew#crew-recruitment) -- creating and managing crew vacancies
-- [Business Settings](../business/business-settings#public-site) -- enabling public site widgets
+- [Crew Recruitment](../projects/crew.md#crew-recruitment) -- creating and managing crew vacancies
+- [Business Settings](../business/business-settings.md#public-site) -- enabling public site widgets

@@ -38,7 +38,7 @@ Camera scanning requires a secure browser context. Use HTTPS when accessing Adam
 ### USB/Bluetooth Scanner
 If you have a USB or Bluetooth barcode scanner (sometimes called a "keyboard wedge" scanner), you can use the text input field on the scanner page. Simply scan a barcode with your USB/Bluetooth scanner and it will be entered into the text field automatically. You can also type a barcode value manually and press Enter.
 
-Both scanning methods are available on the Barcode Scanner page and within the [Asset Dispatch Barcode Dispatch](../projects/assets#barcode-dispatch) feature. When using Barcode Dispatch, assets that are not yet assigned to the project can be added automatically via the [Supermarket Sweep](../projects/assets#supermarket-sweep) feature.
+Both scanning methods are available on the Barcode Scanner page and within the [Asset Dispatch Barcode Dispatch](../projects/assets.md#barcode-dispatch) feature. When using Barcode Dispatch, assets that are not yet assigned to the project can be added automatically via the [Supermarket Sweep](../projects/assets.md#supermarket-sweep) feature.
 
 ### Barcode Scanner Page
 
@@ -63,11 +63,11 @@ Asset Generation is customisable to add what you need to the stickers. Settings 
 - Show Asset Type
 - Show Asset Mass
 - List Asset Type’s 1st Definable tag
-- Use Cable Length Colours (see [Basic Settings](./../business/business-settings#basic-settings))
+- Use Cable Length Colours (see [Basic Settings](./../business/business-settings.md#basic-settings))
 - Show Logos
 - Use Cable Wrap or Standard format
 
-Barcode pages can then be generated on an Asset basis (list asset tags to print) or by an [Asset Group](./asset-groups). You can also generate blank barcodes to be associated with an asset at a later date.
+Barcode pages can then be generated on an Asset basis (list asset tags to print) or by an [Asset Group](./asset-groups.md). You can also generate blank barcodes to be associated with an asset at a later date.
 
 ![Barcode Generation Page](/img/tutorial/assets/assets-barcodes.png "Create asset barcode sticker sheets")
 *Asset Barcode Generation*

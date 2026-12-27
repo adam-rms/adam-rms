@@ -1,0 +1,59 @@
+# documentation: https://open-source.adam-rms.com/docs/v1/hosting/platforms/coolify
+# slogan: AdamRMS is a free, open source rental management system for theatre, AV and broadcast - assets, projects, crew, clients and invoices.
+# category: productivity
+# tags: rental,inventory,assets,barcode,theatre,av,broadcast,crew,invoicing
+# logo: svgs/adamrms.svg
+# port: 80
+
+# AdamRMS on Coolify. In Coolify: your project > New > Docker Compose Empty, paste this file in and deploy.
+# Coolify fills in the address and generates the passwords.
+
+services:
+  adamrms:
+    image: ghcr.io/adam-rms/adam-rms:latest
+    environment:
+      # Tells Coolify to give this service a domain, and to send its traffic to port 80 of the container
+      - SERVICE_URL_ADAMRMS_80
+      # The exact address people open AdamRMS at. If you change the domain in Coolify, redeploy so this follows it
+      - CONFIG_ROOTURL=${SERVICE_URL_ADAMRMS}
+      - DB_HOSTNAME=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=adamrms
+      - DB_USERNAME=${SERVICE_USER_MYSQL}
+      - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+      - DB_WAIT_SECONDS=120
+      # Keep uploaded files in the adamrms-files volume
+      - CONFIG_FILES_ENABLED=${CONFIG_FILES_ENABLED:-Enabled}
+      - CONFIG_FILES_STORAGE_DRIVER=${CONFIG_FILES_STORAGE_DRIVER:-Local}
+    volumes:
+      - adamrms-files:/var/www/html/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "$$r = @file_get_contents('http://127.0.0.1/api/onlineCheck.php'); exit($$r !== false && !str_starts_with($$r, 'Could not connect to database') ? 0 : 1);"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      - MYSQL_DATABASE=adamrms
+      - MYSQL_USER=${SERVICE_USER_MYSQL}
+      - MYSQL_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+      - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MYSQLROOT}
+    volumes:
+      - adamrms-mysql:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so that it only passes once the database is ready for AdamRMS to connect to
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  adamrms-files: {}
+  adamrms-mysql: {}

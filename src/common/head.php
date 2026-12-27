@@ -100,24 +100,43 @@ if (getenv('DEV_MODE') != "true" and $CONFIG['ERRORS_PROVIDERS_SENTRY'] and strl
     ]);
 }
 
+const ASSET_TAG_COUNTER_MAX_LENGTH = 18; //The most digits that always fit in a 64-bit integer
+const ASSET_TAG_PATTERN_REGEX = '/^([^{}]*)\{([1-9]|1[0-8])\}([^{}]*)$/Du'; //One counter, such as A-{4}, with anything before and after it
+const ASSET_TAG_GENERATION_FAILED_MESSAGE = "Could not generate a new asset tag, as the counter in the asset tag pattern has reached its highest number or other assets are still being added. Please enter a tag, or try again.";
+
 // TODO move these functions to a class
-function generateNewTag()
+/**
+ * The next asset tag in a business's pattern, or false if there isn't one. Other requests generating a tag for the
+ * business wait until this one ends (or calls releaseNewTagLock), so insert the asset before then.
+ */
+function generateNewTag($instancesId)
 {
     global $DBLIB;
-    //Get highest current tag - sort numerically so A-10000 ranks above A-9999
-    $DBLIB->orderBy("CAST(SUBSTRING(assets_tag, 3) AS UNSIGNED)", "DESC");
-    $DBLIB->where("assets_tag", 'A-%', 'like');
-    $tag = $DBLIB->getone("assets", ["assets_tag"]);
-    if ($tag) {
-        if (is_numeric(str_replace("A-", "", $tag["assets_tag"]))) {
-            $value = intval(str_replace("A-", "", $tag["assets_tag"])) + 1;
-            if ($value <= 9999)
-                $value = sprintf('%04d', $value);
-            return "A-" . $value;
-        } else
-            return "A-0001";
-    } else
-        return "A-0001";
+    $lock = $DBLIB->rawQueryOne("SELECT GET_LOCK(CONCAT('assetTag-', MD5(DATABASE()), '-', ?), 10) AS locked", [intval($instancesId)]);
+    if (!$lock or $lock["locked"] != 1) return false;
+
+    $DBLIB->where("instances_id", $instancesId);
+    $pattern = $DBLIB->getValue("instances", "instances_assetTagPattern");
+    if (!$pattern or !preg_match(ASSET_TAG_PATTERN_REGEX, $pattern, $matches)) preg_match(ASSET_TAG_PATTERN_REGEX, "A-{4}", $matches);
+
+    $prefix = $matches[1];
+    $digits = intval($matches[2]);
+    $suffix = $matches[3];
+    //Get highest current tag, comparing as numbers so A-10000 ranks above A-9999. Numbers too long to be a counter are ignored
+    $databaseTagPattern = '^' . preg_quote($prefix) . '[0-9]{1,' . ASSET_TAG_COUNTER_MAX_LENGTH . '}' . preg_quote($suffix) . '$';
+    $row = $DBLIB->rawQueryOne(
+        "SELECT MAX(CAST(SUBSTRING(assets_tag, ?, CHAR_LENGTH(assets_tag) - ?) AS UNSIGNED)) AS highest FROM assets WHERE instances_id = ? AND (assets_tag REGEXP ?)",
+        [mb_strlen($prefix, 'UTF-8') + 1, mb_strlen($prefix, 'UTF-8') + mb_strlen($suffix, 'UTF-8'), $instancesId, $databaseTagPattern]
+    );
+    $next = intval($row["highest"] ?? 0) + 1;
+    if (strlen((string) $next) > ASSET_TAG_COUNTER_MAX_LENGTH) return false;
+
+    return $prefix . str_pad((string) $next, $digits, '0', STR_PAD_LEFT) . $suffix;
+}
+function releaseNewTagLock($instancesId)
+{
+    global $DBLIB;
+    $DBLIB->rawQueryOne("SELECT RELEASE_LOCK(CONCAT('assetTag-', MD5(DATABASE()), '-', ?)) AS released", [intval($instancesId)]);
 }
 function assetFlagsAndBlocks($assetid)
 {

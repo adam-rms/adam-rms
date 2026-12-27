@@ -79,6 +79,7 @@ Take extra care with, and call out in the PR description, any change that touche
     - `libs/` - Utility classes and helper functions
   - `assets/`, `clients/`, `instances/`, `login/`, `maintenance/`, `project/`, etc. - Feature modules
 - `db/migrations/` - Phinx database migrations
+- `deploy/` - Installers, one folder per platform (install script, Docker Compose, NAS, server panels, cloud platforms, Helm chart). `deploy/README.md` lists them and says how to add one. Each has a guide in `website/docs/hosting/`, which shows the installer's file itself (imported with `?raw`), so a change to an installer needs no matching change to its guide's code block. If you change how the container starts or is configured (`Dockerfile`, `migrate.sh`, environment variables), check the installers still fit
 - `website/` - Docusaurus website and documentation
   - `docs/` - Documentation source files (user guide, hosting, contributor guides)
   - `src/` - React components and custom pages
@@ -364,7 +365,7 @@ final class AddFeatureColumn extends AbstractMigration
 ## Testing & Quality
 
 - **E2E tests**: Playwright (TypeScript) in `e2e/`, run on every PR by `.github/workflows/e2e-tests.yml`. There are no unit tests.
-- **GitHub Actions**: E2E tests (`e2e-tests.yml`), Docker builds (`dockerBuild.yml`), API docs generation (`generateApiDocs.yaml`), a check of the PHP dependencies for security advisories (`composer-audit.yml`), and documentation sync (`syncDocsToAISearch.yml`)
+- **GitHub Actions**: E2E tests (`e2e-tests.yml`), Docker builds (`dockerBuild.yml`), API docs generation (`generateApiDocs.yaml`), a check of the PHP dependencies for security advisories (`composer-audit.yml`), a check of the installers in `deploy/` that also runs the install script against the image built from the branch (`installers.yml`), and documentation sync (`syncDocsToAISearch.yml`)
 
 ### Running the E2E tests
 

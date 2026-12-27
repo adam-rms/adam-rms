@@ -20,7 +20,7 @@ The manufacturers page shows all manufacturers that have assets in your business
 - **Website** -- a link to the manufacturer's website (opens in a new tab)
 - **Notes** -- any additional notes about the manufacturer
 
-You can click the **eye** icon next to a manufacturer to view all of their assets in the [asset search](./finding-assets), which automatically filters by that manufacturer and includes both linked and archived assets.
+You can click the **eye** icon next to a manufacturer to view all of their assets in the [asset search](./finding-assets.md), which automatically filters by that manufacturer and includes both linked and archived assets.
 
 ### Searching
 
@@ -63,5 +63,5 @@ Both types appear in the manufacturer list and can be assigned to asset types.
 ## Related Features
 
 - [Assets](./assets.md) -- asset types are linked to manufacturers
-- [New Assets](./new-assets) -- selecting a manufacturer when creating asset types
-- [Finding Assets](./finding-assets) -- filtering assets by manufacturer
+- [New Assets](./new-assets.md) -- selecting a manufacturer when creating asset types
+- [Finding Assets](./finding-assets.md) -- filtering assets by manufacturer

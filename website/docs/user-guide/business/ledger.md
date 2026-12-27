@@ -46,7 +46,7 @@ Click the **paperclip** icon next to a payment to view or upload file attachment
 
 ## How Payments Are Added
 
-Payments are not created directly from the ledger. Instead, they are added from within individual projects via the [Project Finance](../projects/finance) page. The ledger is a read-only view that aggregates all payments across projects.
+Payments are not created directly from the ledger. Instead, they are added from within individual projects via the [Project Finance](../projects/finance.md) page. The ledger is a read-only view that aggregates all payments across projects.
 
 :::tip
 To add a new payment, navigate to the relevant project's finance section and record the payment there. It will then appear automatically in the ledger.
@@ -54,6 +54,6 @@ To add a new payment, navigate to the relevant project's finance section and rec
 
 ## Related Features
 
-- [Project Finance](../projects/finance) -- managing invoices, quotes, and recording payments within projects
-- [Clients](./clients) -- viewing financial totals per client
-- [Business Utilities](./business-utilities) -- other business-wide financial tools
+- [Project Finance](../projects/finance.md) -- managing invoices, quotes, and recording payments within projects
+- [Clients](./clients.md) -- viewing financial totals per client
+- [Business Utilities](./business-utilities.md) -- other business-wide financial tools

@@ -77,6 +77,20 @@ const config: Config = {
   plugins: [
     "@docusaurus/plugin-ideal-image",
     "docusaurus-plugin-sass",
+    // Lets a docs page import a file's text with "?raw" on the end of its path, so that the hosting guides show
+    // the installers in /deploy exactly as they are in the repository
+    function rawFileImports() {
+      return {
+        name: "raw-file-imports",
+        configureWebpack() {
+          return {
+            module: {
+              rules: [{ resourceQuery: /raw/, type: "asset/source" }],
+            },
+          };
+        },
+      };
+    },
     [
       "docusaurus-plugin-llms",
       {

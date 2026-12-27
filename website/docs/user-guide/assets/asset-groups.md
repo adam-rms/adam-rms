@@ -43,7 +43,7 @@ You can **watch** a group to receive email notifications whenever:
 This is useful for keeping track of equipment that you're responsible for, without needing to manually check for changes.
 
 :::tip
-Notification preferences for group watching can be customised from your [account page](../account#notifications). You can enable or disable individual notification types for watched groups.
+Notification preferences for group watching can be customised from your [account page](../account.md#notifications). You can enable or disable individual notification types for watched groups.
 :::
 
 ## Assigning a Group to a Project
@@ -52,7 +52,7 @@ If you have permission to assign assets to projects (`PROJECTS:PROJECT_ASSETS:CR
 
 ## Filtering by Group
 
-Groups can be used as a filter in the [asset search](./finding-assets). Select one or more groups in the search filters to show only assets belonging to those groups.
+Groups can be used as a filter in the [asset search](./finding-assets.md). Select one or more groups in the search filters to show only assets belonging to those groups.
 
 ## Use Cases
 
@@ -64,6 +64,6 @@ Groups can be used as a filter in the [asset search](./finding-assets). Select o
 ## Related Features
 
 - [Assets](./assets.md) -- understanding asset types and individual assets
-- [Finding Assets](./finding-assets) -- filtering assets by group in search
-- [Asset Barcodes](./asset-barcodes) -- generating barcode sheets by group
-- [Project Assets](../projects/assets) -- assigning assets to projects
+- [Finding Assets](./finding-assets.md) -- filtering assets by group in search
+- [Asset Barcodes](./asset-barcodes.md) -- generating barcode sheets by group
+- [Project Assets](../projects/assets.md) -- assigning assets to projects

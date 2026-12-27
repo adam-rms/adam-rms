@@ -1,0 +1,13 @@
+{
+  "id": "adamrms",
+  "name": "AdamRMS",
+  "version": "latest",
+  "description": "AdamRMS is a free, open source rental management system for theatre, AV and broadcast: assets, projects, crew, clients and invoices.",
+  "logo": "adamrms.svg",
+  "links": {
+    "github": "https://github.com/adam-rms/adam-rms",
+    "website": "https://open-source.adam-rms.com",
+    "docs": "https://open-source.adam-rms.com/docs/v1/hosting/intro"
+  },
+  "tags": ["rental", "inventory", "assets", "business"]
+}

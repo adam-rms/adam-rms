@@ -3113,6 +3113,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SimpleResponse'
+  /instances/editDayRateMultipliers.php:
+    post:
+      tags:
+        - instances
+      summary: 'Edit Day Rate Multipliers'
+      description: "Set how many day rates to charge for a hire lasting a given number of days (e.g. 1.5 day rates for 2 days). Projects are repriced.\nRequires Instance Permission BUSINESS:BUSINESS_SETTINGS:EDIT\n"
+      operationId: editDayRateMultipliers
+      parameters:
+        -
+          name: multipliers
+          in: query
+          description: 'JSON list of {from: days, to: days, multiplier: day rates to charge}. An empty list removes them all.'
+          required: 'true'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                properties:
+                  result: { description: 'Whether the request was successful', type: boolean }
+                type: object
   /instances/editInstance.php:
     post:
       tags:
@@ -3161,6 +3185,9 @@ paths:
               instances_cableColours:
                 description: undefined
                 type: json
+              instances_assetTagPattern:
+                description: 'The pattern for auto-generated asset tags, with one counter whose number is its minimum digits (1 to 18), such as E-{7}. Empty for the default, A-{4}'
+                type: string
               instances_publicConfig:
                 description: undefined
                 type: json

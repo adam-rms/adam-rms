@@ -1,0 +1,21 @@
+# Dokploy template settings for AdamRMS: a generated domain and generated database passwords.
+
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+db_root_password = "${password:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "adamrms"
+port = 80
+host = "${main_domain}"
+
+[config.env]
+# The exact address people open AdamRMS at. Change this (to https:// and your own domain) when you change the
+# domain in Dokploy, then redeploy.
+ADAMRMS_URL = "http://${main_domain}"
+DB_PASSWORD = "${db_password}"
+DB_ROOT_PASSWORD = "${db_root_password}"

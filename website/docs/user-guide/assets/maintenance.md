@@ -53,6 +53,6 @@ MAINTENANCE_JOBS:EDIT:ASSET_BLOCKS
 ## Related Features
 
 - [Assets](./assets.md) -- understanding flags and blocks on assets
-- [Asset Barcodes](./asset-barcodes) -- maintenance jobs support barcode-based job tracking
-- [Your Account](../account#notifications) -- configuring maintenance notification preferences
-- [Permissions Reference](../business/permissions-reference) -- full list of maintenance-related permissions
+- [Asset Barcodes](./asset-barcodes.md) -- maintenance jobs support barcode-based job tracking
+- [Your Account](../account.md#notifications) -- configuring maintenance notification preferences
+- [Permissions Reference](../business/permissions-reference.md) -- full list of maintenance-related permissions
