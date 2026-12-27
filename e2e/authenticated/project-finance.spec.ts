@@ -106,9 +106,41 @@ test("a project's finances add up, and its running totals keep up, through every
     });
   });
 
+  await test.step("a payment edited", async () => {
+    const edit = (fields: Record<string, string | number>) => api("/api/projects/updatePayment.php", { formData: formData({ payments_id: payments["sales"], ...fields }) });
+    const row = () => dbQuery(
+      "SELECT payments_type, payments_amount, payments_quantity, payments_date, payments_supplier, projects_id, payments_deleted FROM payments WHERE payments_id = ?", [payments["sales"]],
+    )[0];
+    const before = row();
+
+    await ok(edit({ payments_quantity: 3, payments_amount: "6.50", payments_supplier: "Edited" }), "editing a payment");
+    now = { ...now, sales: 1950, grandTotal: 6450 };
+    await expectFinances(asA, a, project, now);
+    // The date wasn't sent, so it stays as it was
+    expect(row()).toEqual({ ...before, payments_amount: 650, payments_quantity: 3, payments_supplier: "Edited" });
+
+    // Its type and project can't be changed, nor columns that aren't in the form
+    const edited = row();
+    await ok(edit({ payments_type: 1, projects_id: a.projectId, payments_deleted: 1 }), "editing fields that can't be");
+    expect(row()).toEqual(edited);
+    await expectFinances(asA, a, project, now);
+
+    for (const bad of [{ payments_quantity: "1.5" }, { payments_quantity: "0" }, { payments_amount: "lots" }, { payments_date: "not a date" }]) {
+      expect((await edit(bad)).json, JSON.stringify(bad)).toMatchObject({ result: false, error: { code: "PARAM-ERROR" } });
+    }
+    expect(row()).toEqual(edited);
+
+    await ok(edit({ payments_quantity: 2, payments_amount: "5.00" }), "editing it back");
+    now = { ...now, sales: 1000, grandTotal: 5500 };
+    await expectFinances(asA, a, project, now);
+  });
+
   await test.step("a payment deleted", async () => {
     await ok(api("/api/projects/deletePayment.php", { payments_id: payments["sales"] }), "deleting a payment");
     now = { ...now, sales: 0, grandTotal: 4500 };
+    await expectFinances(asA, a, project, now);
+    const edit = await api("/api/projects/updatePayment.php", { formData: formData({ payments_id: payments["sales"], payments_amount: "9.00" }) });
+    expect(edit.json, "editing it once deleted").toMatchObject({ result: false });
     await expectFinances(asA, a, project, now);
   });
 
