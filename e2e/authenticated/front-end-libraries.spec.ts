@@ -215,6 +215,19 @@ tenantTest.describe("the libraries that single pages load", () => {
         holder.innerHTML = (window as any).businessName;
         return [holder.textContent, holder.children.length];
       })).toEqual([name, 0]);
+
+      // Names the server sends while scanning are shown as text too: the location label and a scanned asset's card
+      const markup = '<img src=x onerror="window.ranScript = true">';
+      await page.evaluate((text) => {
+        const w = window as any;
+        w.setScanLocation(1, text, "barcode");
+        w.appendAssetToList({ assets_tag: text, assetTypes_name: text, assetCategoriesGroups_name: text, assetCategories_name: text, manufacturers_name: text, assetTypes_id: 1, assets_id: 1 }, text);
+      }, markup);
+      await expect(page.locator("#currentLocationText")).toHaveText(`Current Location: ${markup}`);
+      await expect(page.locator("#assetsScannedList h2")).toHaveText(`${markup} ${markup}`);
+      await expect(page.locator("#currentLocationText img, #assetsScannedList img")).toHaveCount(0);
+      expect(await page.evaluate(() => (window as any).ranScript)).toBeUndefined();
+      await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.startsWith("adamrms-barcode-scan-location")) localStorage.removeItem(key); });
     } finally {
       // The seeding finds a business by its name, so the name has to go back before anything is seeded again
       dbQuery("UPDATE instances SET instances_name = ? WHERE instances_id = ?", [`${a.marker} Ltd`, a.instanceId]);

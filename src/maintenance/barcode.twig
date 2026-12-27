@@ -211,16 +211,16 @@
                 <div class="col-auto d-flex align-items-stretch" style="padding: 10px;">
                     <div class="card bg-light">
                         <div class="card-body" style="max-width: 250px;">
-                            <h2 class="lead"><b>${asset.assets_tag}</b> ${asset.assetTypes_name}</h2>
-                            <p class="text-muted text-sm m-0">${asset.assetCategoriesGroups_name} - ${asset.assetCategories_name}<br/>${asset.manufacturers_name}<br/>${new Date().toLocaleTimeString()}</p>
+                            <h2 class="lead"><b>${escapeHtml(asset.assets_tag)}</b> ${escapeHtml(asset.assetTypes_name)}</h2>
+                            <p class="text-muted text-sm m-0">${escapeHtml(asset.assetCategoriesGroups_name)} - ${escapeHtml(asset.assetCategories_name)}<br/>${escapeHtml(asset.manufacturers_name)}<br/>${new Date().toLocaleTimeString()}</p>
                         </div>
                         <div class="card-footer">
                             <div class="text-right">
                                 <div class="btn-group">
-                                    <button class="btn btn-sm btn-danger deleteBarcodeButton" data-barcode="${barcode}">
+                                    <button class="btn btn-sm btn-danger deleteBarcodeButton" data-barcode="${escapeHtml(barcode)}">
                                         Delete Barcode
                                     </button>
-                                    <a href="{{CONFIG.ROOTURL}}/asset.php?id=${asset.assetTypes_id}&asset=${asset.assets_id}" class="btn btn-sm btn-default" target="_blank">
+                                    <a href="{{CONFIG.ROOTURL}}/asset.php?id=${encodeURIComponent(asset.assetTypes_id)}&asset=${encodeURIComponent(asset.assets_id)}" class="btn btn-sm btn-default" target="_blank">
                                         View Asset
                                     </a>
                                 </div>
@@ -265,7 +265,7 @@
                 type: type
             }
             $("#setLocationCard").hide()
-            $("#currentLocationText").html("Current Location: " + name)
+            $("#currentLocationText").text("Current Location: " + name)
             $("#assetsScannedList").parent().show()
             $("#currentLocationCard").show()
             $("#barcodeScanStartButton").html("Start Scanning Assets")
