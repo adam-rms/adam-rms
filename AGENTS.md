@@ -36,7 +36,7 @@ Take extra care with, and call out in the PR description, any change that touche
 
 ### Frontend (no build step)
 
-- **jQuery 3.4.1**, **Bootstrap 4.4.1** — loaded globally in `src/assets/template.twig`
+- **jQuery 3.8.0**, **Bootstrap 4.4.1** — loaded globally in `src/assets/template.twig`
 - **Select2 4.0.13**, **SweetAlert2 8.19.1**, **Bootbox.js 5.3.4** — loaded globally
 - **Moment.js 2.24.0**, **DaterangePicker 3.0.5** — loaded globally
 - **DataTables 1.10.21**, **FullCalendar 5.11.5** — loaded per-page via `htmlIncludes` block

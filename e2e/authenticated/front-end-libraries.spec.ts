@@ -48,7 +48,7 @@ test("a logged-in page gets its libraries from this server, and works with every
     };
   });
   expect(loaded).toEqual({
-    jQuery: "3.4.1",
+    jQuery: "3.8.0",
     bootstrap: "function",
     bootbox: "function",
     overlayScrollbars: "function",
