@@ -184,6 +184,7 @@
 											<button data-toggle="modal" data-target="#filesModal{{ payment.payments_id }}" type="button" class="btn btn-outline-secondary btn-sm">{{ (payment.files|length > 0 ? payment.files|length ~ '&nbsp;' : '')|raw }}<i class="fas fa-paperclip" style="display:inline;"></i>
 											</button>
 										{% endif %}
+										{{ include('project/twigIncludes/paymentEditButtons.twig') }}
 										{% if "PROJECTS:PROJECT_PAYMENTS:DELETE"|instancePermissions %}
 											<button title="Delete" class="btn btn-sm btn-danger deletePaymentButton" data-paymentid="{{ payment.payments_id }}">
 												<i class="fa fa-trash"></i>
@@ -236,6 +237,7 @@
 											<button data-toggle="modal" data-target="#filesModal{{ payment.payments_id }}" type="button" class="btn btn-outline-secondary btn-sm">{{ (payment.files|length > 0 ? payment.files|length ~ '&nbsp;' : '')|raw }}<i class="fas fa-paperclip" style="display:inline;"></i>
 											</button>
 										{% endif %}
+										{{ include('project/twigIncludes/paymentEditButtons.twig') }}
 										{% if "PROJECTS:PROJECT_PAYMENTS:DELETE"|instancePermissions %}
 											<button title="Delete" class="btn btn-sm btn-danger deletePaymentButton" data-paymentid="{{ payment.payments_id }}">
 												<i class="fa fa-trash"></i>
@@ -279,6 +281,7 @@
 											<button data-toggle="modal" data-target="#filesModal{{ payment.payments_id }}" type="button" class="btn btn-outline-secondary btn-sm">{{ (payment.files|length > 0 ? payment.files|length ~ '&nbsp;' : '')|raw }}<i class="fas fa-paperclip" style="display:inline;"></i>
 											</button>
 										{% endif %}
+										{{ include('project/twigIncludes/paymentEditButtons.twig') }}
 										{% if "PROJECTS:PROJECT_PAYMENTS:DELETE"|instancePermissions %}
 											<button title="Delete" class="btn btn-sm btn-danger deletePaymentButton" data-paymentid="{{ payment.payments_id }}">
 												<i class="fa fa-trash"></i>
@@ -324,6 +327,7 @@
 											<button data-toggle="modal" data-target="#filesModal{{ payment.payments_id }}" type="button" class="btn btn-outline-secondary btn-sm">{{ (payment.files|length > 0 ? payment.files|length ~ '&nbsp;' : '')|raw }}<i class="fas fa-paperclip" style="display:inline;"></i>
 											</button>
 										{% endif %}
+										{{ include('project/twigIncludes/paymentEditButtons.twig') }}
 										{% if "PROJECTS:PROJECT_PAYMENTS:DELETE"|instancePermissions %}
 											<button title="Delete" class="btn btn-sm btn-danger deletePaymentButton" data-paymentid="{{ payment.payments_id }}">
 												<i class="fa fa-trash"></i>

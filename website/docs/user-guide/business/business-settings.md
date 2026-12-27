@@ -27,7 +27,7 @@ The Basic Settings page includes the following information:
 - Business Logo
 - Email Header
 - Invoice Footer - Note on the bottom of all generated invoices
-- Cable length colours - assign a colour to each length for ease of identification
+- Cable length colours - assign a colour to each length in metres, such as 5 or 1.5, for ease of identification. A cable whose length has no colour of its own gets the colour of the closest length
 - Asset Statuses - used for asset dispatch
 - Calendar Settings - configure how calendars are displayed across the dashboard
 

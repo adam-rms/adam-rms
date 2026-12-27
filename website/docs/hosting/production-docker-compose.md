@@ -106,7 +106,7 @@ DB_ROOT_PASSWORD=CHANGE-ME-TOO
 
 Open `https://rms.example.com` (your own domain) and log in with the username `username` and the password `password!`, then change the password straight away.
 
-The **Root URL** setting comes from `CONFIG_ROOTURL` above, and every link, script and redirect AdamRMS produces starts with it. It must be the exact address people use, including `https://`. If the pages load without styling, or logging in sends you somewhere unexpected, this is the first thing to check - see the [Configuration Reference](./configuration-reference#general).
+The **Root URL** setting comes from `CONFIG_ROOTURL` above, so it is locked on the configuration page: change it in `.env` and run `docker compose up -d`. Every link, script and redirect AdamRMS produces starts with it. It must be the exact address people use, including `https://`. If the pages load without styling, or logging in sends you somewhere unexpected, this is the first thing to check - see the [Configuration Reference](./configuration-reference#general).
 
 ## Using your own reverse proxy
 

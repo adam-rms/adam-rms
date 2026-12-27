@@ -10,8 +10,10 @@ foreach ($_POST['formData'] as $item) {
     $array[$item['name']] = $item['value'];
 }
 if (strlen($array['projects_id']) <1) finish(false, ["code" => "PARAM-ERROR", "message"=> "No data for action"]);
-$array['payments_date'] = date("Y-m-d H:i:s", strtotime($array['payments_date']));
-if (!$array['payments_quantity']) $array['payments_quantity'] = 1;
+unset($array['payments_id']); //The form is shared with updatePayment.php, but this always adds a new payment
+//Only payments received have a date in the form; anything else is dated when it was added
+$array['payments_date'] = date("Y-m-d H:i:s", empty($array['payments_date']) ? time() : strtotime($array['payments_date']));
+if (empty($array['payments_quantity'])) $array['payments_quantity'] = 1;
 use Money\Currencies\ISOCurrencies;
 use Money\Parser\DecimalMoneyParser;
 $currencies = new ISOCurrencies();

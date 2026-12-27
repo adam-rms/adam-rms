@@ -40,6 +40,9 @@ echo "AdamRMS - Starting Migration Script"
 php vendor/bin/phinx migrate -e production
 php vendor/bin/phinx seed:run -e production
 
+# Say which settings come from environment variables, and warn about any that can't be used (never stops the start)
+php bin/config.php check || true
+
 APACHE_ARGUMENTS=()
 if [[ "${DEV_MODE:-}" == 'true' ]]; then
     echo "AdamRMS - Running in DEV MODE"
