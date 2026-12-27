@@ -200,6 +200,26 @@ tenantTest.describe("the libraries that single pages load", () => {
     expect(await page.evaluate(() => (window as any).ranScript)).toBeUndefined();
   });
 
+  tenantTest("a business name with script characters in it is only ever text on the barcode page", async ({ page, tenants: { a } }) => {
+    const name = "Evil `${window.ranScript = true}` \\ <img src=x onerror=\"window.ranScript = true\">";
+    dbQuery("UPDATE instances SET instances_name = ? WHERE instances_id = ?", [name, a.instanceId]);
+    try {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto("/maintenance/barcode.php", { waitUntil: "load" });
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => (window as any).ranScript)).toBeUndefined();
+      // The page's own copy of the name is the name, escaped for HTML
+      expect(await page.evaluate(() => {
+        const holder = document.createElement("div");
+        holder.innerHTML = (window as any).businessName;
+        return [holder.textContent, holder.children.length];
+      })).toEqual([name, 0]);
+    } finally {
+      seedTenants();
+    }
+  });
+
   tenantTest("Bootbox asks for a value and hands it back", async ({ page }) => {
     await page.goto("/clients.php", { waitUntil: "load" });
     await page.evaluate(() => {

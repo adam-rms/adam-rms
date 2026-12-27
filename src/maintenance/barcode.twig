@@ -69,6 +69,8 @@
         </div>
     </div>
     <script>
+        // The business's name, safe to put in a dialog's HTML
+        var businessName = escapeHtml("{{ USERDATA.instance.instances_name|escape('js') }}");
         var barcodeScanLocation = {
             value: null,
             name: null,
@@ -138,7 +140,7 @@
                     {% if "ASSETS:ASSET_BARCODES:EDIT:ASSOCIATE_UNNASOCIATED_BARCODES_WITH_ASSETS"|instancePermissions %}
                         bootbox.confirm({
                             title: "Unassociated Barcode",
-                            message: `No asset found with this barcode in {{ USERDATA.instance.instances_name }}.<br/>Would you like to associate the barcode ${escapeHtml(barcodeValue)} (type ${escapeHtml(barcodeType)}) with an asset in {{ USERDATA.instance.instances_name }}?`,
+                            message: 'No asset found with this barcode in ' + businessName + '.<br/>Would you like to associate the barcode ' + escapeHtml(barcodeValue) + ' (type ' + escapeHtml(barcodeType) + ') with an asset in ' + businessName + '?',
                             buttons: {
                                 confirm: {
                                     label: 'Yes',
@@ -154,7 +156,7 @@
                                     if (assetResult.response.assetSuggest != false) {
                                         bootbox.confirm({
                                             title: "Change Asset Tag",
-                                            message: 'Would you like to assciate this barcode with the asset in {{ USERDATA.instance.instances_name }} that has the Tag ' + escapeHtml(assetResult.response.assetSuggest['assets_tag']) + '? The asset is a ' + escapeHtml(assetResult.response.assetSuggest['assetTypes_name']) + ' (' + escapeHtml(assetResult.response.assetSuggest['manufacturers_name']) + ')',
+                                            message: 'Would you like to assciate this barcode with the asset in ' + businessName + ' that has the Tag ' + escapeHtml(assetResult.response.assetSuggest['assets_tag']) + '? The asset is a ' + escapeHtml(assetResult.response.assetSuggest['assetTypes_name']) + ' (' + escapeHtml(assetResult.response.assetSuggest['manufacturers_name']) + ')',
                                             buttons: {
                                                 confirm: {
                                                     label: 'Yes',
@@ -194,7 +196,7 @@
                             }
                         });
                     {% else %}
-                        bootbox.alert("Sorry you don't have permission to associate barcodes with assets in {{ USERDATA.instance.instances_name }}", function () {
+                        bootbox.alert("Sorry you don't have permission to associate barcodes with assets in " + businessName, function () {
                             barcodeRequestInProgress = false
                         });
                     {% endif %}
