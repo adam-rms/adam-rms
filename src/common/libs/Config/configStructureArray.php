@@ -1,4 +1,17 @@
 <?php
+/**
+ * Every server-wide setting. Each is read through the Config class (Config.php), which explains where a value
+ * comes from. The first entry, ROOTURL, has a comment on each field.
+ *
+ * Adding a setting:
+ *  - It can be set with the environment variable CONFIG_ followed by its key without doing anything here. Only give
+ *    envFallback for a variable name that already exists and has to keep working
+ *  - Use the type "secret" for any credential: the config page never prints a secret back, and a blank box keeps it
+ *  - verifyMatch checks values from the environment as well as the form, so it must cope with any string
+ *  - A required setting with no default sends every visitor to the first-run setup form until it has a value, so
+ *    give it a default, or generate it in a migration (as db/migrations/20261227110000_generate_install_keys.php does)
+ *  - Add it to website/docs/hosting/configuration-reference.md, including the table of environment variables
+ */
 $configStructureArray = [
   "ROOTURL" => [
     "form" => [

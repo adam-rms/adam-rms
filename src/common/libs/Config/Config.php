@@ -5,6 +5,22 @@ class ConfigValueNotSet extends Exception
 {
 }
 
+/**
+ * Server-wide configuration: the settings defined in configStructureArray.php.
+ *
+ * A setting's value comes from the first of these that has one:
+ *   1. An environment variable: CONFIG_ followed by the key, or the key's older name (envFallback). Either can have
+ *      _FILE added to name a file that holds the value. The value is checked with the key's verifyMatch, and one
+ *      that fails is not used (see _fromEnvironment)
+ *   2. The config table, which the config page (server/config.php) and the first-run setup form save to
+ *   3. The key's default
+ * A required key with none of these is listed in CONFIG_MISSING_VALUES, and head.php shows the setup form until it
+ * has one.
+ *
+ * The environment comes first so that an install can be described, and repaired, from outside: a wrong value saved
+ * in the database (such as a Root URL that stops anyone logging in) can always be overridden. Self-hosters' guide:
+ * website/docs/hosting/configuration-reference.md - update it when this changes.
+ */
 class Config
 {
   protected MysqliDb $DBLIB;

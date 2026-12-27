@@ -9,6 +9,14 @@ AdamRMS includes a system-wide configuration panel that controls how your instal
 
 Every setting can be given in two ways: on the configuration page, which saves it in the database, or with an environment variable (for example in your `docker-compose.yml`). **An environment variable always wins.** A setting whose variable is set uses that value, shows as locked on the configuration page, and can only be changed by changing the variable. A setting with neither uses its default. See [Environment variables](#environment-variables) for the names.
 
+| Where a setting is given | Used when | Changed by |
+|--------------------------|-----------|------------|
+| Environment variable | Always, if it is set and valid | Editing the variable and restarting AdamRMS |
+| Configuration page (saved in the database) | The variable isn't set | Saving the configuration page |
+| Default | Neither of the above | -- |
+
+New to AdamRMS? Read [First-run setup](#first-run-setup). Upgrading? Read [Upgrading from earlier versions](#upgrading-from-earlier-versions).
+
 The configuration page is accessible to server/platform administrators with the `CONFIG:SET` server permission via the server administration panel.
 
 You can find the configuration menu by clicking **Configuration** at the bottom of the menu on the left of the screen.
@@ -320,6 +328,34 @@ The **Telemetry NanoID** is generated automatically when the database is first s
 
 ---
 
+## First-run setup
+
+A new installation needs three things before anyone can log in. Two of them are made for you:
+
+| Setting | Where it comes from on a new installation |
+|---------|-------------------------------------------|
+| JWT Key (`AUTH_JWTKey`) | Generated when the database is first set up (by a database migration, which the Docker image runs each time it starts). It is 64 random characters from a secure random source, and is stored in the database. |
+| Telemetry NanoID (`TELEMETRY_NANOID`) | Generated at the same time, in the same way. |
+| Root URL (`ROOTURL`) | **You provide it**, as `CONFIG_ROOTURL`. |
+
+**With `CONFIG_ROOTURL` set** (as in every example in this guide), there is nothing else to do: open your address and log in with the username `username` and the password `password!`, then change that password.
+
+**Without `CONFIG_ROOTURL`**, the first person to open the site sees a "Welcome to AdamRMS" setup form asking for the Root URL, the timezone and whether people may sign up. Until it is submitted nobody can log in, and *anyone* who can reach the site can submit it, so don't leave a new installation exposed in this state. The form only saves required settings that don't have a value yet: it can't be used to change the JWT Key, or anything else, on an installation that is already set up.
+
+The setup form also appears if a required setting later loses its value, for example if the `config` table is emptied. Restoring the value, or setting its environment variable, removes it again.
+
+### The JWT Key
+
+The JWT Key signs the tokens that keep people logged in, including in the mobile app. You don't normally need to set or see it.
+
+- To use your own key, set `CONFIG_AUTH_JWTKey` (or `CONFIG_AUTH_JWTKey_FILE`) to exactly 64 characters of `A-Z` and `0-9`. It then replaces the generated one.
+- If you run more than one copy of AdamRMS against the same database, they share the key in the database automatically. If you set the key with an environment variable, give every copy the same value.
+- Changing the key, by either route, logs everyone out. Do this if you think the key has been seen by someone it shouldn't have been.
+- The key is never shown on the configuration page. Leave its box empty to keep the current key.
+- Installations upgraded from an earlier version keep the key they already have.
+
+---
+
 ## Environment variables
 
 Every setting on this page has an environment variable: `CONFIG_` followed by the setting's key, exactly as written in the tables above (for example `CONFIG_ROOTURL` or `CONFIG_EMAILS_SMTP_PASSWORD`).
@@ -334,9 +370,76 @@ Every setting on this page has an environment variable: `CONFIG_` followed by th
 Set `CONFIG_ROOTURL` on a new install and there is no setup form to fill in: AdamRMS goes straight to the login page. Without it, the first person to open the site is asked for the Root URL, so don't leave a new install reachable by others until you have done that.
 :::
 
-:::caution Upgrading
-Before this was changed, a variable was only used until a value was saved on the configuration page. If you have variables left in your environment from when you first installed AdamRMS, they now take effect again. Check that each `CONFIG_` variable you set (and `bCMS__SendGridAPIKEY` and `bCMS__SENTRYLOGIN`, if you use them) holds the value you want, or remove it.
-:::
+### Example
+
+```yaml
+services:
+  adamrms:
+    image: ghcr.io/adam-rms/adam-rms:latest
+    environment:
+      - CONFIG_ROOTURL=https://rms.example.com
+      - CONFIG_TIMEZONE=Europe/London
+      - CONFIG_EMAILS_ENABLED=Enabled
+      - CONFIG_EMAILS_PROVIDER=SMTP
+      - CONFIG_EMAILS_FROMEMAIL=rms@example.com
+      - CONFIG_EMAILS_SMTP_SERVER=smtp.example.com
+      - CONFIG_EMAILS_SMTP_PORT=465
+      - CONFIG_EMAILS_SMTP_USERNAME=rms@example.com
+      # The password is read from a Docker secret rather than written here
+      - CONFIG_EMAILS_SMTP_PASSWORD_FILE=/run/secrets/smtp_password
+      # ...and the DB_ variables
+    secrets:
+      - smtp_password
+secrets:
+  smtp_password:
+    file: ./smtp_password.txt
+```
+
+The file must be readable by the user AdamRMS runs as (`www-data` in the Docker image). Space and line breaks at the start and end of the file are ignored.
+
+You don't have to use environment variables for anything except the database details: it is fine to set `CONFIG_ROOTURL` and do the rest on the configuration page. Use variables for settings you want to keep with your deployment, and the page for those you want to change without a restart.
+
+### Checking your configuration
+
+The Docker image checks the environment each time it starts, and writes what it finds to the container's log (`docker logs adamrms`). It names the settings that variables are setting, never their values:
+
+```
+AdamRMS - ROOTURL is set by CONFIG_ROOTURL
+AdamRMS - EMAILS_SMTP_PASSWORD is set by CONFIG_EMAILS_SMTP_PASSWORD_FILE
+AdamRMS - WARNING: CONFIG_EMAILS_ENABLED is set, but its value can't be used and has been ignored: Invalid option selected
+AdamRMS - WARNING: CONFIG_ROOT_URL is set, but there is no setting with that name
+```
+
+A warning never stops AdamRMS from starting: the setting falls back to its saved value or default. The same warnings are shown at the top of the configuration page. Run the check at any time with:
+
+```sh
+docker exec -it adamrms php bin/config.php check
+```
+
+Without Docker, run `php8.3 bin/config.php check` from the AdamRMS folder with the same environment as the web server (see the [bare metal guide](./bare-metal)). It exits with `1` if there are warnings.
+
+The one setting that is used even when its check fails is `CONFIG_FILES_LOCAL_PATH`. A folder that can't be written to is still reported, but AdamRMS won't quietly switch to a different folder, as that would hide the files already stored.
+
+### Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| A setting is greyed out on the configuration page | It is set by the environment variable named under it. Change the variable and restart AdamRMS, or remove the variable to edit the setting on the page. |
+| "A different value saved here earlier is being ignored" | A value was saved on the page before the variable was set. The variable wins. Nothing needs doing unless the variable is the one that is wrong. |
+| I changed a variable and nothing happened | Restart the container (with PHP-FPM, the variable must be in the pool file and PHP-FPM restarted). Then run the check above: a value that can't be used is ignored, and a misspelt name matches no setting. |
+| I can't log in after changing the Root URL | Set `CONFIG_ROOTURL` to the exact address people use, including `https://`, and restart. It overrides whatever is saved. |
+| I want a setting to go back to its default | Remove its variable if it has one, then clear the box on the configuration page and save. Clearing a text setting that has a default (such as the email footer) saves it as blank instead, which means "none". |
+| I need to clear a secret | Secrets can be replaced from the page but not blanked. Delete its row from the `config` table, or remove its variable. |
+
+### Upgrading from earlier versions
+
+Three things changed in the release that introduced this page's rules. **Back up your database before upgrading.**
+
+1. **Environment variables now win.** Before, a variable was only used until a value was saved on the configuration page, and was then ignored without any sign. Variables left in your environment from when you first installed AdamRMS take effect again. Before upgrading, look at every `CONFIG_` variable you set (and `bCMS__SendGridAPIKEY` and `bCMS__SENTRYLOGIN`, if you use them) and make sure each holds the value you want, or remove it. The ones most likely to matter are `CONFIG_ROOTURL`, `CONFIG_AUTH_JWTKey` (a different key logs everyone out once) and `bCMS__SendGridAPIKEY` (if you have since moved to another email provider, whose key you saved on the page). After upgrading, the configuration page marks any setting where a variable is overriding a different saved value.
+2. **Values are checked.** A variable holding a value the configuration page wouldn't accept, such as `CONFIG_EMAILS_ENABLED=true`, was already being ignored. It is now reported, so you may see warnings for mistakes that have been there for some time.
+3. **More settings are treated as secrets.** The S3 secret key, the Google and Microsoft Auth secrets and the CloudFront private key are no longer shown on the configuration page. Your saved values are kept.
+
+Nothing is removed from your database by this upgrade, and the older variable names below still work.
 
 | Config Key | Environment Variable | Secret |
 |-----------|---------------------|--------|
