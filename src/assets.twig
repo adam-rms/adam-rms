@@ -199,7 +199,7 @@
                                             {% for thumb in asset.thumbnail %}
                                                 <div>
                                                     <a href="{{ CONFIG.ROOTURL }}/asset.php?id={{ asset.assetTypes_id }}{{ asset.count == 1 ? '&asset=' ~ asset.tags[0]['assets_id'] : '' }}{{ SEARCH["SETTINGS"]["SHOWARCHIVED"] ? '&showArchived' : ''}}&instance={{ searchResults.SEARCH.INSTANCE_ID }}" target="_blank">
-                                                    <img class="img-fluid" loading="lazy" style="max-height: 200px;"
+                                                    <img class="img-fluid" loading="lazy" style="width: 100%; height: 200px; object-fit: contain;"
                                                         src="{{ thumb.s3files_id|s3URL("medium") }}"
                                                         fetchpriority="low" alt="{{asset.assetTypes_name}}"></a>
                                                 </div>
@@ -231,7 +231,11 @@
                                                 <span class="fa-li"><i class="fas fa-money-bill-wave"></i></span> {{ asset.assetTypes_value|money(SEARCH.INSTANCE['instances_config_currency']) }}<br/>
                                                 {{ asset.assetTypes_dayRate|money(SEARCH.INSTANCE['instances_config_currency']) }}/day{% if not searchResults.SEARCH.INSTANCE.instances_hideWeekRates %}<br/>{{ asset.assetTypes_weekRate|money(SEARCH.INSTANCE['instances_config_currency']) }}/week{% endif %}
                                             </li>
-                                            <li class="small" title="Number owned"><span class="fa-li"><i class="fas fa-boxes"></i></span> {{asset.count}}</li>
+                                            {% if searchResults.PROJECT.DATESTART and searchResults.PROJECT.DATEEND %}
+                                                <li class="small" title="Number available on these dates, out of the number owned"><span class="fa-li"><i class="fas fa-boxes"></i></span> {{ asset.countAvailable }} / {{ asset.count }} available</li>
+                                            {% else %}
+                                                <li class="small" title="Number owned"><span class="fa-li"><i class="fas fa-boxes"></i></span> {{asset.count}}</li>
+                                            {% endif %}
                                         {% endif %}
                                         {% if searchResults.SEARCH.INSTANCE_ID != USERDATA.instance.instances_id %}
                                             {% for instance in USERDATA.instances %}

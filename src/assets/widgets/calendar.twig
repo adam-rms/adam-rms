@@ -2,6 +2,17 @@
 <link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/fullcalendar/5.11.5/main.min.css" />
 <script src="{{ CONFIG.ROOTURL }}/static-assets/npm/fullcalendar/5.11.5/main.min.js"></script>
 
+<style>
+    /* On a phone the first column is too narrow for the week's label and the day's number side by side, so the label gets its own line */
+    @media (max-width: 767.98px) {
+        .fc .fc-daygrid-week-number {
+            position: static;
+            display: block;
+            font-size: 0.75em;
+        }
+    }
+</style>
+
 <div>
     {% set calendarId = random() %}
     <div class="card-body p-0">
