@@ -1,0 +1,16 @@
+apiVersion: v2
+name: adamrms
+description: AdamRMS, a free and open source rental management system for theatre, AV and broadcast
+type: application
+# The version of this chart. Raise it whenever the chart changes.
+version: 0.1.0
+# The AdamRMS release the chart installs unless image.tag says otherwise.
+appVersion: "v1.208.0"
+home: https://open-source.adam-rms.com
+icon: https://open-source.adam-rms.com/img/logoicon.png
+sources:
+  - https://github.com/adam-rms/adam-rms
+keywords:
+  - rental
+  - inventory
+  - assets

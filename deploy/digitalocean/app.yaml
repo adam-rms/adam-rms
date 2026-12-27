@@ -1,0 +1,92 @@
+# AdamRMS on DigitalOcean App Platform.
+#
+# App Platform has no disk that survives a redeploy and no built-in MySQL, so this needs two more things from
+# DigitalOcean: a Managed MySQL database cluster, and a Spaces bucket for uploaded files. Create both first.
+# A Droplet is simpler and cheaper - see the guide.
+#
+# Fill in the values marked CHANGE, then create the app with:   doctl apps create --spec app.yaml
+# or paste this file into the App Spec editor in the control panel.
+#
+# Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/digitalocean
+
+name: adamrms
+region: lon # CHANGE to the region of your database cluster
+
+services:
+  - name: adamrms
+    image:
+      registry_type: GHCR
+      registry: adam-rms
+      repository: adam-rms
+      tag: latest
+    http_port: 80
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /api/onlineCheck.php
+      initial_delay_seconds: 60
+      period_seconds: 15
+      timeout_seconds: 10
+      failure_threshold: 10
+    envs:
+      # The address of the app. Replace with your own domain (https://rms.example.com) once you have added one
+      - key: CONFIG_ROOTURL
+        scope: RUN_TIME
+        value: ${APP_URL}
+
+      # The database cluster attached below
+      - key: DB_HOSTNAME
+        scope: RUN_TIME
+        value: ${db.HOSTNAME}
+      - key: DB_PORT
+        scope: RUN_TIME
+        value: ${db.PORT}
+      - key: DB_DATABASE
+        scope: RUN_TIME
+        value: ${db.DATABASE}
+      - key: DB_USERNAME
+        scope: RUN_TIME
+        value: ${db.USERNAME}
+      - key: DB_PASSWORD
+        scope: RUN_TIME
+        value: ${db.PASSWORD}
+
+      # Uploaded files, in a Spaces bucket
+      - key: CONFIG_FILES_ENABLED
+        scope: RUN_TIME
+        value: Enabled
+      - key: CONFIG_FILES_STORAGE_DRIVER
+        scope: RUN_TIME
+        value: S3
+      - key: CONFIG_AWS_S3_BUCKET
+        scope: RUN_TIME
+        value: CHANGE-bucket-name
+      - key: CONFIG_AWS_S3_REGION
+        scope: RUN_TIME
+        value: lon1 # CHANGE to the region of your Space
+      - key: CONFIG_AWS_S3_SERVER_ENDPOINT
+        scope: RUN_TIME
+        value: https://lon1.digitaloceanspaces.com # CHANGE the region here too
+      - key: CONFIG_AWS_S3_BROWSER_ENDPOINT
+        scope: RUN_TIME
+        value: https://lon1.digitaloceanspaces.com # CHANGE the region here too
+      - key: CONFIG_AWS_S3_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: CHANGE-spaces-access-key
+      - key: CONFIG_AWS_S3_SECRET
+        scope: RUN_TIME
+        type: SECRET
+        value: CHANGE-spaces-secret-key
+
+databases:
+  - name: db
+    engine: MYSQL
+    production: true
+    cluster_name: CHANGE-name-of-your-mysql-cluster
+    db_name: adamrms # create this database and user in the cluster first
+    db_user: adamrms
+
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED

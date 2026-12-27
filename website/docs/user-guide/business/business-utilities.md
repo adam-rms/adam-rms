@@ -28,7 +28,7 @@ To add a widget to your dashboard:
 Your widget selection is personal -- each user can customise their own dashboard independently.
 
 :::tip
-If your role group has a [Custom Dashboard](../cms/custom-dashboards) assigned, the custom CMS page replaces the standard dashboard, so these widgets (and the calendar) will not be shown.
+If your role group has a [Custom Dashboard](../cms/custom-dashboards.md) assigned, the custom CMS page replaces the standard dashboard, so these widgets (and the calendar) will not be shown.
 :::
 
 ## Calendar
@@ -42,11 +42,11 @@ It is also displayed on the main Dashboard page.
 The calendar displays projects colour-coded by their status. You can:
 - Switch between **month**, **week**, **day**, and **list** views
 - Click on a project to navigate to its detail page
-- See project statuses alongside project names (configurable in [Business Settings](./business-settings#calendar-settings))
+- See project statuses alongside project names (configurable in [Business Settings](./business-settings.md#calendar-settings))
 
-By default, the week numbers listed in the calendar are the week of the year. However, these can be customised on a week-by-week basis in the [Business Settings](./business-settings#calendar-settings) page using **Week Labels**.
+By default, the week numbers listed in the calendar are the week of the year. However, these can be customised on a week-by-week basis in the [Business Settings](./business-settings.md#calendar-settings) page using **Week Labels**.
 
-To export the calendar to an external application (Google Calendar, Apple Calendar, Outlook), see [Calendar Export](../account#calendar-export) on your account page.
+To export the calendar to an external application (Google Calendar, Apple Calendar, Outlook), see [Calendar Export](../account.md#calendar-export) on your account page.
 
 ## Clients
 ---
@@ -55,7 +55,7 @@ The Clients page lets you manage your business's client directory, including tra
 ![Client List](/img/tutorial/businesses/utilities-clients.png)
 *Client List*
 
-For full documentation on creating, editing, searching, and archiving clients, see the dedicated **[Clients](./clients)** page.
+For full documentation on creating, editing, searching, and archiving clients, see the dedicated **[Clients](./clients.md)** page.
 
 ## Payments Ledger
 ---
@@ -64,7 +64,7 @@ The Payments page is your business ledger, which tracks all payments received ac
 ![Business Ledger](/img/tutorial/businesses/utilities-ledger.png "Business Ledger")
 *List of Payments*
 
-For full documentation on viewing, searching, and managing payment records, see the dedicated **[Ledger](./ledger)** page.
+For full documentation on viewing, searching, and managing payment records, see the dedicated **[Ledger](./ledger.md)** page.
 
 ## Locations
 ---
@@ -73,4 +73,4 @@ Locations represent venues, warehouses, and storage areas. They support hierarch
 ![Location List](/img/tutorial/businesses/utilities-locations.png "Location List")
 *List of Locations*
 
-For full documentation on creating, editing, and managing locations, see the dedicated **[Locations](./locations)** page.
+For full documentation on creating, editing, and managing locations, see the dedicated **[Locations](./locations.md)** page.

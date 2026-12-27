@@ -62,7 +62,7 @@ You can also add your AdamRMS calendar to a variety of services through the expo
 ## What's Next?
 ---
 One of the first things to be aware of is what different Icons mean in AdamRMS. Many icons are explained throughout the
-user guide. For a full overview of navigation, see [Dashboard & Navigation](./dashboard).
+user guide. For a full overview of navigation, see [Dashboard & Navigation](./dashboard.md).
 
 ![Top Menu](/img/tutorial/base/start-menu.png "Top Navigation Bar")
 The top bar of the rms contains the following icons:
@@ -75,13 +75,13 @@ The top bar of the rms contains the following icons:
 - [Asset Search](assets/finding-assets)
 
 Here are some recommended next steps:
-- **Explore your dashboard** -- see [Dashboard & Navigation](./dashboard) for a full guide
-- **Manage your account** -- update your details, notifications, and calendar export on [Your Account](./account) page
-- **Browse your assets** -- learn about [Assets](./assets/assets.md) and how to [find them](./assets/finding-assets)
+- **Explore your dashboard** -- see [Dashboard & Navigation](./dashboard.md) for a full guide
+- **Manage your account** -- update your details, notifications, and calendar export on [Your Account](./account.md) page
+- **Browse your assets** -- learn about [Assets](./assets/assets.md) and how to [find them](./assets/finding-assets.md)
 - **Understand projects** -- see how [Projects](./projects/projects.md) bring assets, crew, and finance together
-- **Check the glossary** -- unfamiliar with a term? See the [Glossary](./glossary)
+- **Check the glossary** -- unfamiliar with a term? See the [Glossary](./glossary.md)
 
 :::caution Please note
-AdamRMS uses a granular permission management system, so some features in this documentation may be disabled by your administrator. See the [Permissions Reference](./business/permissions-reference) for a complete list.
+AdamRMS uses a granular permission management system, so some features in this documentation may be disabled by your administrator. See the [Permissions Reference](./business/permissions-reference.md) for a complete list.
 Screenshots in this guide will contain only the features the documentation is discussing, so the dashboard may look different in each section.
 :::

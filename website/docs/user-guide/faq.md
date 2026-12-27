@@ -18,16 +18,16 @@ Common questions and solutions for issues you might encounter when using AdamRMS
 - **Contact your administrator** -- if your account has been suspended or if you're unable to resolve the issue, contact your AdamRMS administrator.
 
 ### I can't see certain features or pages
-AdamRMS uses a [granular permission system](./business/user-management#permissions). If a feature is missing from your view, it's likely that your role group doesn't include the required permission. Contact your business administrator to request access.
+AdamRMS uses a [granular permission system](./business/user-management.md#permissions). If a feature is missing from your view, it's likely that your role group doesn't include the required permission. Contact your business administrator to request access.
 
 ### How do I switch between businesses?
-Click on the **business name** in the top navigation bar. A dropdown will appear where you can select a different business or join a new one using a signup code. See [Dashboard & Navigation](./dashboard#switching-businesses).
+Click on the **business name** in the top navigation bar. A dropdown will appear where you can select a different business or join a new one using a signup code. See [Dashboard & Navigation](./dashboard.md#switching-businesses).
 
 ### How do I join a new business?
 There are three ways:
 1. **Signup code** -- enter a code provided by the business administrator.
 2. **Trusted domain** -- if your email domain matches a trusted domain configured by the business, you'll be offered to join automatically.
-3. **Direct invitation** -- an administrator can add you by email from the [User Management](./business/user-management) page.
+3. **Direct invitation** -- an administrator can add you by email from the [User Management](./business/user-management.md) page.
 
 ---
 
@@ -47,14 +47,14 @@ Check the following:
 Set an **end date** on the individual asset. Assets with end dates in the past are considered archived and hidden from default searches. They can still be found using the "Show Archived" option. See [Assets](./assets/assets.md#asset-lifecycle).
 
 ### How do I track where an asset is?
-Use [Asset Barcodes](./assets/asset-barcodes) and [Locations](./business/locations). Scanning an asset's barcode at a location records its position. You can also manually set a storage location on each individual asset.
+Use [Asset Barcodes](./assets/asset-barcodes.md) and [Locations](./business/locations.md). Scanning an asset's barcode at a location records its position. You can also manually set a storage location on each individual asset.
 
 ---
 
 ## Projects
 
 ### How do project statuses work?
-Each project has a status that reflects its stage in your workflow (e.g. Confirmed, Dispatched, Returned). Statuses are colour-coded in the menu and calendar. Your business administrator can customise available statuses in [Business Settings](./business/business-settings#project-statuses). See [Projects](./projects/projects.md) for the full colour code reference.
+Each project has a status that reflects its stage in your workflow (e.g. Confirmed, Dispatched, Returned). Statuses are colour-coded in the menu and calendar. Your business administrator can customise available statuses in [Business Settings](./business/business-settings.md#project-statuses). See [Projects](./projects/projects.md) for the full colour code reference.
 
 ### How does asset pricing work?
 AdamRMS calculates hire costs based on:
@@ -62,63 +62,63 @@ AdamRMS calculates hire costs based on:
 - The **hire period** (based on project delivery dates, or a custom duration)
 - Any **day rate multipliers** your business has set in [Business Settings](./business/business-settings#pricing)
 
-You can override pricing per-assignment using **discounts** (percentage) or **custom prices** (fixed amount). See [Project Assets](./projects/assets#discount--custom-price).
+You can override pricing per-assignment using **discounts** (percentage) or **custom prices** (fixed amount). See [Project Assets](./projects/assets.md#discount--custom-price).
 
 ### How do sub-projects work?
-A sub-project is a project linked to a parent project. Sub-projects act as independent projects but are grouped for organisation. They can optionally track their parent's status automatically. It's recommended to use a project type that excludes finance for sub-projects. See [Project Overview](./projects/overview#sub-projects).
+A sub-project is a project linked to a parent project. Sub-projects act as independent projects but are grouped for organisation. They can optionally track their parent's status automatically. It's recommended to use a project type that excludes finance for sub-projects. See [Project Overview](./projects/overview.md#sub-projects).
 
 ---
 
 ## Finance
 
 ### Where do I view all payments across my business?
-Use the [Ledger](./business/ledger) page, which aggregates all payments from all projects into a single searchable view.
+Use the [Ledger](./business/ledger.md) page, which aggregates all payments from all projects into a single searchable view.
 
 ### How do I create an invoice or quote?
-Navigate to the project's finance section, then use the Invoices & Quotes tab. You can customise what information to include and generate a PDF. Invoice and quote footers are configured in [Business Settings](./business/business-settings#basic-settings). See [Project Finance](./projects/finance).
+Navigate to the project's finance section, then use the Invoices & Quotes tab. You can customise what information to include and generate a PDF. Invoice and quote footers are configured in [Business Settings](./business/business-settings.md#basic-settings). See [Project Finance](./projects/finance.md).
 
 ### How do I record a payment?
-Payments are recorded from within a project's finance page. See [Project Finance](./projects/finance#receiving-payments). The payment will then also appear in the business [Ledger](./business/ledger).
+Payments are recorded from within a project's finance page. See [Project Finance](./projects/finance.md#receiving-payments). The payment will then also appear in the business [Ledger](./business/ledger.md).
 
 ---
 
 ## Calendar
 
 ### How do I export my calendar to Google Calendar / Outlook / Apple Calendar?
-Go to your [account page](./account#calendar-export) and copy the calendar URL from the **Export Calendar** tab. Then follow the step-by-step instructions for your calendar application.
+Go to your [account page](./account.md#calendar-export) and copy the calendar URL from the **Export Calendar** tab. Then follow the step-by-step instructions for your calendar application.
 
 ### Why are some projects missing from the calendar?
-The calendar only shows projects that are **not archived** and **not deleted**. Projects whose status has "Release Assets" enabled (e.g. Closed, Cancelled) may also be hidden. Check your [Business Settings](./business/business-settings#calendar-settings) for calendar display options.
+The calendar only shows projects that are **not archived** and **not deleted**. Projects whose status has "Release Assets" enabled (e.g. Closed, Cancelled) may also be hidden. Check your [Business Settings](./business/business-settings.md#calendar-settings) for calendar display options.
 
 ---
 
 ## Crew
 
 ### How do I apply for a crew role?
-Open crew vacancies are displayed on the dashboard vacancies page. Click on a vacancy to view the details and submit an application. See [Project Crew](./projects/crew#crew-recruitment).
+Open crew vacancies are displayed on the dashboard vacancies page. Click on a vacancy to view the details and submit an application. See [Project Crew](./projects/crew.md#crew-recruitment).
 
 ### How do I get notifications when I'm added to a project?
-Notifications are enabled by default for crew assignments. You can manage your notification preferences from your [account page](./account#notifications).
+Notifications are enabled by default for crew assignments. You can manage your notification preferences from your [account page](./account.md#notifications).
 
 ---
 
 ## Administration
 
 ### How do I create a new role group with limited permissions?
-Go to the [User Management](./business/user-management#permissions) page, create a new Role Group, and select only the permissions you want to grant. Assign users to this role group to limit their access. See the [Permissions Reference](./business/permissions-reference) for a complete list of available permissions.
+Go to the [User Management](./business/user-management.md#permissions) page, create a new Role Group, and select only the permissions you want to grant. Assign users to this role group to limit their access. See the [Permissions Reference](./business/permissions-reference.md) for a complete list of available permissions.
 
 ### How do I configure email sending?
-Email configuration is done at the server/installation level. See the [Configuration Reference](../hosting/configuration-reference#email) for all email-related settings, or the [email setup guide](../hosting/email) for provider-specific instructions.
+Email configuration is done at the server/installation level. See the [Configuration Reference](../hosting/configuration-reference.md#email) for all email-related settings, or the [email setup guide](../hosting/email.md) for provider-specific instructions.
 
 ### Where can I find all available configuration options?
-See the [Configuration Reference](../hosting/configuration-reference) for a complete list of all settings with descriptions, types, defaults, and the environment variable that sets each one.
+See the [Configuration Reference](../hosting/configuration-reference.md) for a complete list of all settings with descriptions, types, defaults, and the environment variable that sets each one.
 
 ---
 
 ## Still Need Help?
 
 If your question isn't answered here:
-- Browse the rest of this [User Guide](./intro)
+- Browse the rest of this [User Guide](./intro.md)
 - Check the [API Documentation](/api/adamrms-api) for technical details
 - [Submit a documentation request](https://github.com/adam-rms/adam-rms/issues/new?assignees=&labels=documentation&template=training-request.yml&title=%5BDOCS%5D) on GitHub
 - Visit the [Support page](/support) for further help

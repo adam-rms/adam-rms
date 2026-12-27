@@ -84,10 +84,10 @@ From the assets list, an individual asset can be viewed. The individual asset ho
 ![Editing an individual asset](/img/tutorial/assets/assets-xlr-listing-individual.png "Editing an individual XLR asset in Demo Hire services")
 _Editing an individual XLR asset_
 
-- You can assign assets to a [group](./asset-groups) from the group tab.
+- You can assign assets to a [group](./asset-groups.md) from the group tab.
 - Individual assets can have associated files, usually used for invoices.
 - Assets can be assigned barcodes
-- [Asset Maintenance](./maintenance) can be managed in the individual asset page, although the maintenance pages are more comprehensive.
+- [Asset Maintenance](./maintenance.md) can be managed in the individual asset page, although the maintenance pages are more comprehensive.
 
 #### Asset Linking
 

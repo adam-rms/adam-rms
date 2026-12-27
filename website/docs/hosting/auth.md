@@ -7,7 +7,7 @@ AdamRMS offers authentication with Google and Microsoft as an alternative authen
 
 We use the HybridAuth library, and its [Google Provider](https://hybridauth.github.io/hybridauth/userguide/IDProvider_info_Google.html) has good documentation on how to set this up.
 
-Each setting below can be given in the [configuration menu](./configuration-reference#authentication) or as an environment variable. The secrets are never shown on the configuration page once saved.
+Each setting below can be given in the [configuration menu](./configuration-reference.md#authentication) or as an environment variable. The secrets are never shown on the configuration page once saved.
 
 | Setting | Environment variable |
 |---------|----------------------|
@@ -21,7 +21,7 @@ Each setting below can be given in the [configuration menu](./configuration-refe
 
 To set up Google authentication, you will need to create a new project in the [Google Developer Console](https://console.developers.google.com/), and then create a new OAuth 2.0 Client ID.
 
-You will need to set the following configuration variables in the [configuration menu](./configuration-reference):
+You will need to set the following configuration variables in the [configuration menu](./configuration-reference.md):
 
 ### Google Auth Key
 
@@ -41,7 +41,7 @@ This is normally left as `https://www.googleapis.com/auth/userinfo.profile https
 
 To set up Microsoft authentication, you will need to create a new project in the [Microsoft Azure Portal](https://portal.azure.com/), and then create a new App Registration.
 
-You will need to set the following configuration variables in the [configuration menu](./configuration-reference):
+You will need to set the following configuration variables in the [configuration menu](./configuration-reference.md):
 
 ### Microsoft Auth App ID
 

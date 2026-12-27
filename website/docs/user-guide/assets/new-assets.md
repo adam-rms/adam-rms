@@ -33,10 +33,10 @@ After creating an asset type, you can create individual assets of that asset typ
 Each asset can have additional information:
 - Asset notes, eg when the asset was purchased
 - Values for the asset type definable fields
-- [Asset Groups](./asset-groups)
+- [Asset Groups](./asset-groups.md)
 - Asset Tags
-  - Asset Tags can be auto-generated (A-XXXX by default, or your business's own [asset tag pattern](../business/business-settings#asset-tag-pattern)) or entered manually.
-  - See [Asset Barcodes](./asset-barcodes) for more information.
+  - Asset Tags can be auto-generated (A-XXXX by default, or your business's own [asset tag pattern](../business/business-settings.md#asset-tag-pattern)) or entered manually.
+  - See [Asset Barcodes](./asset-barcodes.md) for more information.
 
 You can add multiple assets at once, and the tags will be added sequentially.
 

@@ -1,0 +1,20 @@
+AdamRMS is starting. The first start sets up the database, which takes a minute or two:
+
+  kubectl --namespace {{ .Release.Namespace }} rollout status deployment/{{ include "adamrms.fullname" . }}
+
+{{- if (include "adamrms.rootUrl" .) }}
+
+Then open {{ include "adamrms.rootUrl" . }}
+{{- else }}
+
+No address was set (rootUrl, or ingress.host with ingress.enabled), so AdamRMS will ask for it the first time it is
+opened. To try it from your own machine:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "adamrms.fullname" . }} 8080:{{ .Values.service.port }}
+
+and open http://localhost:8080
+{{- end }}
+
+Log in with the username "username" and the password "password!", and change that password straight away.
+
+Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/kubernetes
