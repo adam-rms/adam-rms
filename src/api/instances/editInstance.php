@@ -11,10 +11,9 @@ foreach ($_POST['formData'] as $item) {
 
 if (isset($array['instances_termsAndPayment'])) $array['instances_termsAndPayment'] = $bCMS->cleanString($array['instances_termsAndPayment']);
 if (isset($array['instances_quoteTerms'])) $array['instances_quoteTerms'] = $bCMS->cleanString($array['instances_quoteTerms']);
-if (isset($array['instances_assetTagPattern'])) {
-    if ($array['instances_assetTagPattern'] === null) $array['instances_assetTagPattern'] = "A-{4}";
-    if (!is_string($array['instances_assetTagPattern']) or mb_strlen($array['instances_assetTagPattern'], 'UTF-8') > 200 or !preg_match('/^([^{}]*)\{([1-9]|1[0-8])\}([^{}]*)$/D', $array['instances_assetTagPattern'], $matches) or mb_strlen($matches[1], 'UTF-8') + ASSET_TAG_COUNTER_MAX_LENGTH + mb_strlen($matches[3], 'UTF-8') > 200) {
-        finish(false, ["code" => "PARAM-ERROR", "message" => "Enter a pattern with one counter such as E-{7}. The maximum length is 200 characters in total."]);
+if (isset($array['instances_assetTagPattern'])) { //Empty is null, which goes back to the default pattern
+    if (!is_string($array['instances_assetTagPattern']) or mb_strlen($array['instances_assetTagPattern'], 'UTF-8') > 200 or !preg_match(ASSET_TAG_PATTERN_REGEX, $array['instances_assetTagPattern'], $matches) or mb_strlen($matches[1], 'UTF-8') + ASSET_TAG_COUNTER_MAX_LENGTH + mb_strlen($matches[3], 'UTF-8') > 200) {
+        finish(false, ["code" => "PARAM-ERROR", "message" => "Enter a pattern with one counter such as E-{7}. The counter can be {1} to {18}, and there can be up to 182 other characters."]);
     }
 }
 
@@ -131,6 +130,11 @@ Requires Instance Permission BUSINESS:BUSINESS_SETTINGS:EDIT
  *                 property="instances_cableColours", 
  *                 type="json", 
  *                 description="undefined",
+ *             ),
+ *             @OA\Property(
+ *                 property="instances_assetTagPattern", 
+ *                 type="string", 
+ *                 description="The pattern for auto-generated asset tags, with one counter whose number is its minimum digits (1 to 18), such as E-{7}. Empty for the default, A-{4}",
  *             ),
  *             @OA\Property(
  *                 property="instances_publicConfig", 

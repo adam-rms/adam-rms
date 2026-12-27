@@ -32,8 +32,8 @@
             <div class="card-body">
                 <div class="form-group">
                     <label for="instances_assetTagPattern">Pattern</label>
-                    <input type="text" class="form-control" id="instances_assetTagPattern" maxlength="200" value="{{ USERDATA.instance.instances_assetTagPattern|default('A-{4}') }}" placeholder="E-{7}">
-                    <small class="form-text text-muted">Use one counter such as {7}; the number sets its minimum digit count.</small>
+                    <input type="text" class="form-control" id="instances_assetTagPattern" maxlength="200" value="{{ USERDATA.instance.instances_assetTagPattern|default('A-{4}') }}" placeholder="A-{4}"{% if not "BUSINESS:BUSINESS_SETTINGS:EDIT"|instancePermissions %} disabled{% endif %}>
+                    <small class="form-text text-muted">New assets without a tag of their own are given the next one in this pattern. Use one counter, such as {7}: the number sets its minimum digit count, so E-{7} gives E-0000001. Existing tags are not changed. Leave empty for the default, A-{4}.</small>
                 </div>
             </div>
             <div class="card-footer">

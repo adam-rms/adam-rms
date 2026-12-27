@@ -46,7 +46,7 @@ foreach ($ids as $id) {
         $DBLIB->where("assetsBarcodes.assetsBarcodes_value", $asset['assets_tag']);
         $asset['barcode'] = $DBLIB->getone("assetsBarcodes");
         $tagUnusable = ($asset['assets_tag'] === null or $asset['assets_tag'] === '');
-        if (!$asset['barcode'] and ($tagUnusable or checkDuplicate($asset['assets_tag'], $barcodeType))) {
+        if (!$asset['barcode'] and ($tagUnusable or checkDuplicate($asset['assets_tag'], $barcodeType, $AUTH->data['instance']['instances_id']))) {
             //The tag can't be used as a barcode because the asset has none or something else already has it, so reuse the asset's newest barcode
             $DBLIB->orderBy("assetsBarcodes.assetsBarcodes_added", "DESC");
             $DBLIB->where("assetsBarcodes.assetsBarcodes_type", $barcodeType);

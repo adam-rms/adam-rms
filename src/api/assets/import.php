@@ -83,6 +83,7 @@ if ($assetLimit > 0) {
 }
 // continue and return a list of successfully added and failed assets
 for ($i = 1; $i < count($csv); $i++) {
+    releaseNewTagLock($instances_id); //The last row is finished with, so let anyone else adding assets go in between rows
     $row = $csv[$i];
 
     // Strip slashes, trim, and ensure UTF-8 encoding for each value in the row.
@@ -111,7 +112,7 @@ for ($i = 1; $i < count($csv); $i++) {
     } else {
         $row[9] = generateNewTag($instances_id);
         if ($row[9] === false) {
-            array_push($failedAssets, ["row" => $i, "tag" => null, "reason" => "Asset tag counter is exhausted"]);
+            array_push($failedAssets, ["row" => $i, "tag" => null, "reason" => ASSET_TAG_GENERATION_FAILED_MESSAGE]);
             continue;
         }
     }

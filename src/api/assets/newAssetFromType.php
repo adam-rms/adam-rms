@@ -25,7 +25,7 @@ if (isset($array['assets_tag']) and $array['assets_tag'] != null) {
     if ($duplicateAssetTag > 0) finish(false, ["code" => "INSERT-FAIL", "message" => "Sorry that tag you chose was a duplicate - please choose another one"]);
 } else {
     $array['assets_tag'] = generateNewTag($AUTH->data['instance']['instances_id']);
-    if ($array['assets_tag'] === false) finish(false, ["code" => "TAG-COUNTER-EXHAUSTED", "message" => "Could not generate a new asset tag because the counter is exhausted"]);
+    if ($array['assets_tag'] === false) finish(false, ["code" => "TAG-GENERATION-FAIL", "message" => ASSET_TAG_GENERATION_FAILED_MESSAGE]);
 }
 
 // Only keep the IDs of groups the user can see in this business
