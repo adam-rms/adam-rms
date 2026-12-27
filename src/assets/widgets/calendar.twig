@@ -93,12 +93,14 @@
                 weekNumbers: true,
                 {% if USERDATA['instance']['calendarSettings'].useCustomWeekNumbers and USERDATA.instance['instances_weekStartDates'] %}
                 weekNumberContent : function(week) {
-                    var weekStartDates =  {{USERDATA.instance['instances_weekStartDates']|raw}};
+                    // The labels are text a business admin typed, so they are parsed as data and never run as script
+                    var weekStartDates = {};
+                    try { weekStartDates = JSON.parse("{{ USERDATA.instance['instances_weekStartDates']|escape('js') }}") || {}; } catch (error) { weekStartDates = {}; }
                     for (const [date, label] of Object.entries(weekStartDates)) {
                         if (moment(week.date).isSame(date, 'isoWeek')) {
                             //This date is in this week so return the label
                             if (label === " ") return null;
-                            else return label;
+                            else return String(label);
                         }
                     }
                     //default to week number if it doesn't have a label

@@ -81,14 +81,14 @@
                             $("#created-types").append("<tr class='text-center'><td colspan='2'>No new Asset Types created</td></tr>");
                         } else {
                             data.response.createdTypes.forEach(element => {
-                                $("#created-types").append("<tr><td>" + element.assetTypes_id + "</td><td>" + element.assetTypes_name + "</td></tr>")
+                                $("#created-types").append("<tr><td>" + escapeHtml(element.assetTypes_id) + "</td><td>" + escapeHtml(element.assetTypes_name) + "</td></tr>")
                             });
                         }
                         if (data.response.successfulAssets.length == 0) {
                             $("#uploaded-assets").append("<tr class='text-center'><td colspan='3'>No Assets uploaded</td></tr>");
                         } else {
                             data.response.successfulAssets.forEach(element => {
-                                $("#uploaded-assets").append("<tr><td>" + element.row + "</td><td>" + element.assets_tag + "</td><td>" + element.assetTypes_id + "</td></tr>")
+                                $("#uploaded-assets").append("<tr><td>" + escapeHtml(element.row) + "</td><td>" + escapeHtml(element.assets_tag) + "</td><td>" + escapeHtml(element.assetTypes_id) + "</td></tr>")
                             });
                         }
                         
@@ -96,7 +96,7 @@
                             $("#failed-assets").append("<tr class='text-center'><td colspan='3'>All Assets uploaded successfully</td></tr>");
                         } else {
                             data.response.failedAssets.forEach(element => {
-                                $("#failed-assets").append("<tr><td>" + element.row + "</td><td>" + element.tag + "</td><td>" + element.reason + "</td></tr>")
+                                $("#failed-assets").append("<tr><td>" + escapeHtml(element.row) + "</td><td>" + escapeHtml(element.tag) + "</td><td>" + escapeHtml(element.reason) + "</td></tr>")
                             });
                         }
                         
