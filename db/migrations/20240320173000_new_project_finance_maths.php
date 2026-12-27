@@ -22,7 +22,7 @@ final class NewProjectFinanceMaths extends AbstractMigration
         $this->execute("alter table projects add projects_dates_finances_days SMALLINT UNSIGNED default NULL null after projects_dates_deliver_end;
             alter table projects add projects_dates_finances_weeks SMALLINT UNSIGNED default NULL null after projects_dates_finances_days;");
 
-        $builder = $this->getQueryBuilder();
+        $builder = $this->getSelectBuilder();
         $projectsQuery = $builder->select(['projects_id', 'projects_dates_deliver_start', 'projects_dates_deliver_end', 'projects_name'])->from('projects')->execute();
         $projects = $projectsQuery->fetchAll();
         
@@ -81,7 +81,7 @@ final class NewProjectFinanceMaths extends AbstractMigration
                     }
                 }
             }
-            $projectBuilder = $this->getQueryBuilder();
+            $projectBuilder = $this->getUpdateBuilder();
             $projectBuilder
                 ->update('projects')
                 ->set(['projects_dates_finances_days' => $return['days'], 'projects_dates_finances_weeks' => $return['weeks']])
