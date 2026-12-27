@@ -11,6 +11,7 @@ foreach ($_POST['formData'] as $item) {
 
 if (isset($array['instances_termsAndPayment'])) $array['instances_termsAndPayment'] = $bCMS->cleanString($array['instances_termsAndPayment']);
 if (isset($array['instances_quoteTerms'])) $array['instances_quoteTerms'] = $bCMS->cleanString($array['instances_quoteTerms']);
+if (array_key_exists('instances_hideWeekRates', $array)) $array['instances_hideWeekRates'] = filter_var($array['instances_hideWeekRates'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
 if (isset($array['instances_assetTagPattern'])) { //Empty is null, which goes back to the default pattern
     if (!is_string($array['instances_assetTagPattern']) or mb_strlen($array['instances_assetTagPattern'], 'UTF-8') > 200 or !preg_match(ASSET_TAG_PATTERN_REGEX, $array['instances_assetTagPattern'], $matches) or mb_strlen($matches[1], 'UTF-8') + ASSET_TAG_COUNTER_MAX_LENGTH + mb_strlen($matches[3], 'UTF-8') > 200) {
         finish(false, ["code" => "PARAM-ERROR", "message" => "Enter a pattern with one counter such as E-{7}. The counter can be {1} to {18}, and there can be up to 182 other characters."]);
@@ -18,7 +19,7 @@ if (isset($array['instances_assetTagPattern'])) { //Empty is null, which goes ba
 }
 
 $DBLIB->where("instances_id",$AUTH->data['instance']["instances_id"]);
-$result = $DBLIB->update("instances", array_intersect_key($array, array_flip(["instances_name", "instances_address", "instances_phone", "instances_email", "instances_website", "instances_weekStartDates", "instances_logo", "instances_emailHeader", "instances_termsAndPayment", "instances_quoteTerms", "instances_cableColours", "instances_assetTagPattern"])));
+$result = $DBLIB->update("instances", array_intersect_key($array, array_flip(["instances_name", "instances_address", "instances_phone", "instances_email", "instances_website", "instances_weekStartDates", "instances_logo", "instances_emailHeader", "instances_termsAndPayment", "instances_quoteTerms", "instances_cableColours", "instances_assetTagPattern", "instances_hideWeekRates"])));
 echo $DBLIB->getLastError();
 if (!$result) finish(false, ["code" => "UPDATE-FAIL", "message"=> "Could not update instance"]);
 else {
