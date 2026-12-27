@@ -128,6 +128,26 @@ Each asset status includes:
 - **Rank**: The order in which statuses appear.
 - **Availability**: Whether assets with this status are considered available or unavailable for other projects.
 
+## Pricing
+
+By default, an asset is charged its day rate for every day of a project. **Pricing** lets you charge a number of day rates for a hire lasting a number of days instead, for example:
+
+| From (days) | To (days) | Day rates charged |
+| ----------- | --------- | ----------------- |
+| 2 | 2 | 1.5 |
+| 3 | 4 | 2 |
+| 5 | 7 | 3 |
+
+- Hires lasting a number of days that isn't covered are charged one day rate per day.
+- On a project with a custom duration, the multipliers apply to its number of days. Each week is still charged one week rate, so with the example above 1 week and 2 days is charged as 1 week rate and 1.5 day rates.
+- Assets with a custom price on a project aren't affected.
+
+:::warning
+Saving multipliers reprices every project, including past projects.
+:::
+
+If you don't use weekly rates, **Hide weekly rates** removes them from assets and projects. Weekly rates you've already set are kept, and projects with a custom duration in weeks still show it.
+
 ## Custom Categories
 ---
 All Assets have an associated category that groups assets. AdamRMS comes with 29 sub-categories by default, but you can add new subcategories on a business basis.

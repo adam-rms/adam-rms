@@ -286,6 +286,11 @@ test.describe("day rate multipliers", () => {
       expect(page).toMatch(/value="3"[^>]*id="financeDurationMathsDays"/);
       await ok(api("/api/projects/changeProjectFinanceDurationMaths.php", { projects_id: custom, projects_dates_finances_days: 2, projects_dates_finances_weeks: 1 }), "changing it back");
       await expectFinances(asA, a, custom, { ...customFinances, subTotal: 4500, total: 4500, grandTotal: 4500 });
+      // The weeks are part of the hire, so the Finance tab, quotes and invoices say them too
+      expect((await asA.page(`/project/?id=${custom}`)).body).toContain('<small class="text-muted">1 week and 2 days, days charged as 1.5 day rates</small>');
+      const document = await asA.page(`/project/projectInvoice.php?id=${custom}&type=invoice&finance=1`);
+      const [, hireLength] = document.body.match(/\['Hire Length:',"([^"]*)"\]/) ?? [];
+      expect(hireLength && JSON.parse(`"${hireLength}"`)).toBe("1 week and 2 days, days charged as 1.5 day rates");
     });
 
     await test.step("the project page says how the duration is charged", async () => {

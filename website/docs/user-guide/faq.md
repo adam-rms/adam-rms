@@ -60,6 +60,7 @@ Each project has a status that reflects its stage in your workflow (e.g. Confirm
 AdamRMS calculates hire costs based on:
 - The **day rate** and **week rate** set on the asset type (or overridden on the individual asset)
 - The **hire period** (based on project delivery dates, or a custom duration)
+- Any **day rate multipliers** your business has set in [Business Settings](./business/business-settings#pricing)
 
 You can override pricing per-assignment using **discounts** (percentage) or **custom prices** (fixed amount). See [Project Assets](./projects/assets#discount--custom-price).
 
