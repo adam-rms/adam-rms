@@ -364,7 +364,7 @@
                                             var assignErrorMsg = assignResult.error ? assignResult.error.message : "Could not assign asset to project";
                                             Toast.fire({
                                                 type: 'error',
-                                                title: value + ": " + assignErrorMsg
+                                                title: escapeHtml(value + ": " + assignErrorMsg)
                                             });
                                             var resultDiv = $("<div>").addClass("alert alert-danger").text(value + ": " + assignErrorMsg);
                                             $("#barcodeDispatchResult").prepend(resultDiv);
@@ -392,7 +392,7 @@
                     var errorMsg = (result.error && result.error.message) ? result.error.message : "Barcode not found or asset not assigned to project";
                     Toast.fire({
                         type: 'error',
-                        title: value + ": " + errorMsg
+                        title: escapeHtml(value + ": " + errorMsg)
                     });
                     var resultDiv = $("<div>").addClass("alert alert-danger").text(value + ": " + errorMsg);
                     $("#barcodeDispatchResult").prepend(resultDiv);
@@ -468,7 +468,7 @@
                     } else {
                         Toast.fire({
                             type: 'error',
-                            title: assetTag + ": " + result.error.message
+                            title: escapeHtml(assetTag + ": " + result.error.message)
                         });
                         const resultDiv = $("<div>").addClass("alert alert-danger").text(assetTag + ": " + result.error.message);
                         $("#assetTagResultQuickDispatch").prepend(resultDiv);

@@ -141,7 +141,7 @@ $(document).ready(function() {
 					updateDependants($(checkbox).data("positionid"));
 					$("#loading").hide();
 				} else {
-					bootbox.alert(result + "Sorry - Operation could not be completed! Please try again!", function() {
+					bootbox.alert(escapeHtml(result) + "Sorry - Operation could not be completed! Please try again!", function() {
 						location.reload();
 					});
 				}

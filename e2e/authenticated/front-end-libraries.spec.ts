@@ -180,6 +180,26 @@ tenantTest.describe("the libraries that single pages load", () => {
     expect(fonts).toEqual(["200"]);
   });
 
+  tenantTest("a dialog shows text from the server as text, not as HTML", async ({ page }) => {
+    await page.goto("/clients.php", { waitUntil: "load" });
+    const attack = `<img src=x onerror="window.ranScript = true"> & 'quoted' "text"`;
+    expect(await page.evaluate((text) => (window as any).escapeHtml(text), attack)).toBe(
+      "&lt;img src=x onerror=&quot;window.ranScript = true&quot;&gt; &amp; &#39;quoted&#39; &quot;text&quot;",
+    );
+    expect(await page.evaluate(() => [(window as any).escapeHtml(null), (window as any).escapeHtml(undefined), (window as any).escapeHtml(0)])).toEqual(["", "", "0"]);
+
+    // The error a failed request shows comes from the server, and can repeat what somebody typed
+    await page.route("**/api/made/up.php", (route) =>
+      route.fulfill({ contentType: "application/json", body: JSON.stringify({ result: false, error: { code: null, message: attack } }) }),
+    );
+    await page.evaluate(() => (window as any).ajaxcall("made/up.php", {}, () => {}, false));
+    const dialog = page.locator(".bootbox.modal");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".bootbox-body")).toContainText(attack);
+    await expect(dialog.locator("img")).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).ranScript)).toBeUndefined();
+  });
+
   tenantTest("Bootbox asks for a value and hands it back", async ({ page }) => {
     await page.goto("/clients.php", { waitUntil: "load" });
     await page.evaluate(() => {

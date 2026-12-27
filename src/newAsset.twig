@@ -302,7 +302,7 @@
                         $('#assetTag').val("");
                         Toast.fire({
                             type: 'success',
-                            title: (counter + 'x Asset&nbsp;<a href="{{ CONFIG.ROOTURL }}/asset.php?id=' + data.response['assetTypes_id'] + '&asset=' + data.response['assets_id'] + '">' + aTag(data.response['assets_tag']) + ' added</a>'),
+                            title: (counter + 'x Asset&nbsp;<a href="{{ CONFIG.ROOTURL }}/asset.php?id=' + encodeURIComponent(data.response['assetTypes_id']) + '&asset=' + encodeURIComponent(data.response['assets_id']) + '">' + escapeHtml(aTag(data.response['assets_tag'])) + ' added</a>'),
                             timer: 30000
                         });
                         counter +=1;

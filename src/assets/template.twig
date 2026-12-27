@@ -89,6 +89,13 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
                 function aTag(number) {
                 return number;
                 }
+                // Bootbox and SweetAlert2 show their text as HTML, so anything a person typed or the server
+                // sent has to go through this before it is put in a dialog
+                function escapeHtml(text) {
+                return String(text === null || text === undefined ? "" : text).replace(/[&<>"']/g, function (character) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+                });
+                }
                 function insertURLQueryParam(key, value) {
                 // https://stackoverflow.com/questions/486896/adding-a-parameter-to-the-url-with-javascript
                 key = encodeURI(key);
@@ -143,7 +150,7 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
                         }
                         bootbox.alert(
                             "{{ CONFIG.PROJECT_NAME }} encountered an error.{% if CONFIG.LINKS_SUPPORTURL|length > 0 %} <a href='{{ CONFIG.LINKS_SUPPORTURL }}' target='_blank'>Contact Support</a>{% endif %}<br/><br/>" +
-                            errorMessage,
+                            escapeHtml(errorMessage),
                         function () {
                             if (reloadIfError) {
                             location.reload();
