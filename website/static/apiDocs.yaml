@@ -6890,6 +6890,57 @@ paths:
                 type: object
         '404':
           description: 'Permission Error'
+  /projects/updatePayment.php:
+    post:
+      tags:
+        - projects
+      summary: 'Update Payment'
+      description: "Edit a project payment. Fields that are left out keep their current value; its type and project can't be changed  \nRequires Instance Permission PROJECTS:PROJECT_PAYMENTS:EDIT\n"
+      operationId: updatePayment
+      parameters:
+        -
+          name: formData
+          in: query
+          description: 'Form Data'
+          required: 'true'
+          schema:
+            properties:
+              payments_id:
+                description: 'Payment ID'
+                type: number
+              payments_date:
+                description: 'Payment Date'
+                type: string
+              payments_reference:
+                description: 'Payment Reference'
+                type: string
+              payments_method:
+                description: 'Payment Method'
+                type: string
+              payments_quantity:
+                description: 'Payment Quantity'
+                type: number
+              payments_supplier:
+                description: 'Payment Supplier'
+                type: string
+              payments_comment:
+                description: 'Payment Notes'
+                type: string
+              payments_amount:
+                description: 'Payment Amount'
+                type: string
+            type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                properties:
+                  result: { description: 'Whether the request was successful', type: boolean }
+                type: object
+        '404':
+          description: 'Permission Error'
   /s3files/appUploader.php:
     post:
       tags:

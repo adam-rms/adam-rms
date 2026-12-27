@@ -110,7 +110,7 @@ Go to the [User Management](./business/user-management.md#permissions) page, cre
 Email configuration is done at the server/installation level. See the [Configuration Reference](../hosting/configuration-reference.md#email) for all email-related settings, or the [email setup guide](../hosting/email.md) for provider-specific instructions.
 
 ### Where can I find all available configuration options?
-See the [Configuration Reference](../hosting/configuration-reference.md) for a complete list of all settings with descriptions, types, defaults, and environment variable fallbacks.
+See the [Configuration Reference](../hosting/configuration-reference.md) for a complete list of all settings with descriptions, types, defaults, and the environment variable that sets each one.
 
 ---
 

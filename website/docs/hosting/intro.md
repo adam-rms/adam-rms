@@ -77,6 +77,8 @@ Most also set up HTTPS, either with a certificate from Let's Encrypt or through 
 A new installation has one user, with the username `username` and the password `password!`. It has full access to everything, so log in and change its password straight away.
 :::
 
+Every setting can be given either on the Configuration page inside AdamRMS or as an environment variable, and an environment variable always wins. The [Configuration Reference](./configuration-reference.md) lists them all.
+
 [After installing](./after-install.md) covers the first login and the settings worth changing on day one. Then set up [backups](./backups.md) before you put real data in, and read [upgrading](./upgrading.md) so that you know how to move to new versions.
 
 ## Licence and support

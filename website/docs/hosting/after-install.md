@@ -54,8 +54,8 @@ AdamRMS only works at one exact address, its **Root URL**. Every link, script an
 
 When the address changes, for example because you have added a domain name or turned on HTTPS:
 
-1. If your install files set `CONFIG_ROOTURL` (the `.env` file of a Docker Compose install, or the environment variables on a platform), change it there and restart AdamRMS.
-2. Open **Configuration** in AdamRMS at the new address, and check **Root URL** matches. If it doesn't, change it there too.
+- If your install files set `CONFIG_ROOTURL` (the `.env` file of a Docker Compose install, or the environment variables on a platform), change it there and restart AdamRMS. A setting given this way always wins, and **Root URL** shows as locked on the **Configuration** page.
+- If they don't, open **Configuration** in AdamRMS and change **Root URL** there.
 
 The address has no trailing slash: `https://rms.example.com`, not `https://rms.example.com/`.
 

@@ -7,6 +7,16 @@ AdamRMS offers authentication with Google and Microsoft as an alternative authen
 
 We use the HybridAuth library, and its [Google Provider](https://hybridauth.github.io/hybridauth/userguide/IDProvider_info_Google.html) has good documentation on how to set this up.
 
+Each setting below can be given in the [configuration menu](./configuration-reference.md#authentication) or as an environment variable. The secrets are never shown on the configuration page once saved.
+
+| Setting | Environment variable |
+|---------|----------------------|
+| Google Auth Key | `CONFIG_AUTH_PROVIDERS_GOOGLE_KEYS_ID` |
+| Google Auth Secret | `CONFIG_AUTH_PROVIDERS_GOOGLE_KEYS_SECRET` |
+| Google Auth Scope | `CONFIG_AUTH_PROVIDERS_GOOGLE_SCOPE` |
+| Microsoft Auth App ID | `CONFIG_AUTH_PROVIDERS_MICROSOFT_APP_ID` |
+| Microsoft Auth Secret | `CONFIG_AUTH_PROVIDERS_MICROSOFT_KEYS_SECRET` |
+
 ## Google
 
 To set up Google authentication, you will need to create a new project in the [Google Developer Console](https://console.developers.google.com/), and then create a new OAuth 2.0 Client ID.

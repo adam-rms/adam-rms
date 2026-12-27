@@ -12,10 +12,6 @@
 require_once(__DIR__ . '/../../vendor/autoload.php'); //Composer
 require_once __DIR__ . '/libs/Config/Config.php';
 
-use Aws\S3\S3Client;
-use Aws\S3\Exception\S3Exception;
-use Aws\CloudFront\CloudFrontClient;
-use Aws\Exception\AwsException;
 use Twig\Extra\String\StringExtension;
 
 //TWIG
@@ -77,10 +73,10 @@ $CONFIG = $CONFIGCLASS->getConfigArray();
 if (count($CONFIGCLASS->CONFIG_MISSING_VALUES) > 0) {
     $update = false;
     if (isset($_POST['settingUpConfigUsingConfigFormTwig']) and $_POST['settingUpConfigUsingConfigFormTwig'] == "true") {
-        $update = $CONFIGCLASS->formArrayProcess($_POST);
+        $update = $CONFIGCLASS->formArrayProcess($_POST, true);
     }
     if ($update !== true)
-        die($TWIG->render('common/libs/Config/configForm.twig', ["form" => $CONFIGCLASS->formArrayBuild(), "errors" => is_array($update) ? $update : []]));
+        die($TWIG->render('common/libs/Config/configForm.twig', ["form" => $CONFIGCLASS->formArrayBuild(), "errors" => is_array($update) ? $update : [], "environmentWarnings" => $CONFIGCLASS->environmentWarnings()]));
     else {
         header("Location: " . $CONFIG['ROOTURL'] . "?");
         exit;

@@ -191,6 +191,7 @@ The `BUSINESS:ROLES_AND_PERMISSIONS:EDIT` permission is effectively a **super ad
 | `PROJECTS:PROJECT_PAYMENTS:CREATE` | Create | -- | Add a new project payment | `PROJECTS:PROJECT_PAYMENTS:VIEW` | -- |
 | `PROJECTS:PROJECT_PAYMENTS:CREATE:FILE_ATTACHMENTS` | Create | File Attachments | Upload payment file attachments | `FINANCE:PAYMENTS_LEDGER:VIEW` | -- |
 | `PROJECTS:PROJECT_PAYMENTS:DELETE` | Delete | -- | Delete a project payment | `PROJECTS:PROJECT_PAYMENTS:VIEW` | -- |
+| `PROJECTS:PROJECT_PAYMENTS:EDIT` | Edit | -- | Edit a project payment | `PROJECTS:PROJECT_PAYMENTS:VIEW` | -- |
 | `PROJECTS:PROJECT_PAYMENTS:VIEW` | View | -- | View project payments | `PROJECTS:VIEW` | -- |
 | `PROJECTS:PROJECT_PAYMENTS:VIEW:FILE_ATTACHMENTS` | View | File Attachments | View payment file attachments | `FINANCE:PAYMENTS_LEDGER:VIEW` | -- |
 | `PROJECTS:PROJECT_STATUSES:CREATE` | Create | -- | Add a new project status | `PROJECTS:PROJECT_STATUSES:VIEW`, `PROJECTS:PROJECT_STATUSES:EDIT` | -- |

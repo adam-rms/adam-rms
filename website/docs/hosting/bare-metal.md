@@ -68,7 +68,17 @@ export CONFIG_FILES_STORAGE_DRIVER=Local
 export CONFIG_FILES_LOCAL_PATH=/var/www/adamrms/storage
 ```
 
-`CONFIG_ROOTURL` is the exact address people will use, without a trailing slash. Most other settings are changed from within AdamRMS once it is running; the [Configuration Reference](./configuration-reference.md) lists them all.
+`CONFIG_ROOTURL` is the exact address people will use, without a trailing slash. With it set, a new installation goes straight to the login page; without it, the first visitor is asked for it in a setup form that anyone can submit.
+
+Any other setting can be added here too, as `CONFIG_` followed by its key, or changed from within AdamRMS once it is running; the [Configuration Reference](./configuration-reference.md) lists them all. A setting given here always wins over one saved inside AdamRMS, and shows as locked on its configuration page. The JWT signing key is generated for you in the next step.
+
+Whatever you put in this file must also reach the web server (the PHP-FPM pool or `SetEnv` lines below), or AdamRMS won't see it. Once the site is running, check that it does with:
+
+```sh
+sudo sh -c '. /etc/adamrms.env && php8.3 bin/config.php check'
+```
+
+This lists the settings that come from the environment, and warns about any value that can't be used or name that isn't recognised. It reads `/etc/adamrms.env`, so it can't tell you about a line missing from the pool file: the configuration page shows what the web server itself sees.
 
 ## 4. Create the database tables
 
@@ -212,6 +222,8 @@ echo "v1.96.9" | sudo tee src/version/TAG.txt
 sudo sh -c '. /etc/adamrms.env && php8.3 vendor/bin/phinx migrate -e production'
 sudo systemctl restart php8.3-fpm
 ```
+
+Settings in the environment now win over those saved inside AdamRMS, where before they were ignored once a value had been saved. Before upgrading, check every `CONFIG_` line in `/etc/adamrms.env` and the PHP-FPM pool (or your `SetEnv` lines) still holds the value you want: see [Upgrading from earlier versions](./configuration-reference.md#upgrading-from-earlier-versions).
 
 The default email provider is now SMTP. Upgrading keeps Sendgrid for an installation that has a Sendgrid API key, but the migration only sees the settings in `/etc/adamrms.env`: if you set `CONFIG_EMAILS_PROVIDER` or `bCMS__SendGridAPIKEY` only in the PHP-FPM pool or with `SetEnv`, add them to that file before migrating, or check **Email provider** in the configuration menu afterwards.
 

@@ -78,6 +78,28 @@ test("\"Add all\" on the assets page adds only the assets the search found", asy
   expect(assets.map((id) => bookings(id))).toEqual([[project], [project], []]);
 });
 
+// Issue #940: searching for an asset group and using "add all" booked every asset of the type, not just the group's
+test("\"Add all\" on the assets page adds only the group's assets when the search is for a group", async ({ page, asA, tenants: { a } }) => {
+  const type = await asA.api("/api/assets/newAssetType.php", { instances_id: a.instanceId, formData: formData({
+    manufacturers_id: a.manufacturerId, assetCategories_id: a.categoryId, assetTypes_name: `Journey group type ${Date.now()}`, assetTypes_dayRate: "1.00",
+  }) });
+  const typeId = type.json.response.assetTypes_id as number;
+  const assets: number[] = [];
+  for (const inGroup of [true, true, false]) {
+    assets.push((await asA.api("/api/assets/newAssetFromType.php", { instances_id: a.instanceId, formData: formData({
+      assetTypes_id: typeId, ...(inGroup ? { assets_assetGroups: String(a.assetGroupId) } : {}),
+    }) })).json.response.assets_id);
+  }
+  const project = await newProject(asA, a, a.users.full.id, { start: "2036-07-07 09:00:00", end: "2036-07-08 18:00:00" });
+
+  await page.goto(`/assets.php?project=${project}&group[]=${a.assetGroupId}`);
+  await page.locator(`button[data-target="#assetDetailsModal${typeId}"]`).click();
+  await page.locator(`.addToBasketAssetTypeButton[data-assetTypeId="${typeId}"]`).click();
+  await expect(page.locator(`.removeFromBasketAssetButton[data-assetid="${assets[1]}"]`)).toBeVisible();
+
+  expect(assets.map((id) => bookings(id))).toEqual([[project], [project], []]);
+});
+
 test("recording a payment from the project's Finance tab", async ({ page, asA, tenants: { a } }) => {
   const project = await newProject(asA, a, a.users.full.id, { start: "2036-07-03 09:00:00", end: "2036-07-04 18:00:00" });
   await page.goto(`/project/?id=${project}`);
@@ -94,6 +116,62 @@ test("recording a payment from the project's Finance tab", async ({ page, asA, t
     .toEqual([{ payments_type: 1, payments_amount: 1250, payments_reference: "JOURNEY-REF" }]);
   await page.locator('a[href="#payments-view"]').click();
   await expect(page.locator("#payments-view")).toContainText("£12.50");
+});
+
+test("editing and duplicating payments from the project's Finance tab", async ({ page, asA, tenants: { a } }) => {
+  const project = await newProject(asA, a, a.users.full.id, { start: "2036-07-03 09:00:00", end: "2036-07-04 18:00:00" });
+  const add = async (fields: Record<string, string | number>) => expect((await asA.api("/api/projects/newPayment.php", {
+    instances_id: a.instanceId, formData: formData({ projects_id: project, ...fields }),
+  })).json).toMatchObject({ result: true });
+  // Text that looks like JSON or has quotes in it has to come back as it was typed
+  await add({ payments_type: 2, payments_amount: "4.00", payments_quantity: 2, payments_supplier: `"Bob's" <Gaffer>`, payments_comment: "[1]", payments_date: "2024-02-01 09:15" });
+  await add({ payments_type: 1, payments_amount: "12.50", payments_reference: "007", payments_method: "Cash", payments_comment: "Deposit", payments_date: "2024-02-02 14:30" });
+  const rows = () => dbQuery(
+    `SELECT payments_type type, payments_amount amount, payments_quantity quantity, payments_supplier supplier, payments_comment comment,
+       payments_reference reference, payments_method method, DATE_FORMAT(payments_date, '%Y-%m-%d %H:%i') date
+     FROM payments WHERE projects_id = ? AND payments_deleted = 0 ORDER BY payments_id`, [project]);
+  const [sale, received] = rows();
+  const modal = page.locator("#newPaymentModal");
+  const open = async (button: string) => {
+    await page.goto(`/project/?id=${project}`);
+    await page.locator('a[href="#payments-view"]').click();
+    await page.locator(`#payments-view ${button}`).click();
+    await expect(modal).toBeVisible();
+  };
+
+  await open('.editPaymentButton[data-type="2"]');
+  await expect(page.locator("#newPaymentModal-title")).toHaveText("Edit Sales Item");
+  await modal.locator('input[name="payments_amount"]').fill("5.25");
+  await page.locator("#newPaymentModal-button").click();
+  await expect.poll(rows).toEqual([{ ...sale, amount: 525 }, received]);
+
+  await open('.editPaymentButton[data-type="1"]');
+  await expect(page.locator("#newPaymentModal-title")).toHaveText("Edit Payment Received");
+  await modal.locator('textarea[name="payments_comment"]').fill("Deposit, corrected");
+  await page.locator("#newPaymentModal-button").click();
+  await expect.poll(rows).toEqual([{ ...sale, amount: 525 }, { ...received, comment: "Deposit, corrected" }]);
+
+  await open('.duplicatePaymentButton[data-type="1"]');
+  await expect(page.locator("#newPaymentModal-title")).toHaveText("Duplicate Payment Received");
+  await modal.locator('input[name="payments_reference"]').fill("008");
+  await page.locator("#newPaymentModal-button").click();
+  await expect.poll(rows).toEqual([
+    { ...sale, amount: 525 }, { ...received, comment: "Deposit, corrected" }, { ...received, comment: "Deposit, corrected", reference: "008" },
+  ]);
+
+  // Opening "Add" after "Edit" starts a blank form, and adds a payment rather than changing the one edited
+  await open('.editPaymentButton[data-type="2"]');
+  await modal.locator('[data-dismiss="modal"]').first().click();
+  await expect(modal).toBeHidden();
+  await page.locator('.btn-group:has(> .newPayment) .dropdown-toggle').click();
+  await page.locator('a.newPayment[data-type="3"]').click();
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('input[name="payments_supplier"]')).toHaveValue("");
+  await modal.locator('input[name="payments_amount"]').fill("3.00");
+  await page.locator("#newPaymentModal-button").click();
+  await expect.poll(rows).toHaveLength(4);
+  expect(rows()[0]).toEqual({ ...sale, amount: 525 });
+  expect(rows()[3]).toMatchObject({ type: 3, amount: 300, quantity: 1, supplier: "", comment: "" });
 });
 
 test("dispatching an asset on the Asset Dispatch board, with the arrows and by typing its tag", async ({ page, asA, tenants: { a } }) => {

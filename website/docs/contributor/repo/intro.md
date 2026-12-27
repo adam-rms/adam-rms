@@ -43,6 +43,8 @@ When creating the container, a database will be created but it will be empty.
 
 To setup some test data, press `Ctrl+Shift+P` then type `tasks: run task` - then select the `Seed Database` task which will be listed. If you already have a database container **it will be truncated first - meaning all data will be lost**. The database will be available on port 3306, and the webserver on port 8080. VSCode will automatically open the webserver in a browser window.
 
+The devcontainer gives AdamRMS its settings (the Root URL, the test S3 bucket and the Mailpit mail server) as `CONFIG_` environment variables in `.devcontainer/docker-compose.yml`. Environment variables win over values saved on the configuration page, so those settings show as locked there: change them in that file and rebuild the container. See the [Configuration Reference](../../hosting/configuration-reference.md#environment-variables).
+
 You can then press the debug menu on the left and select `Launch AdamRMS with debugger` and the login screen will show. Default credentials are `username` & `password!`
 
 ### Harder: Installing Locally

@@ -75,7 +75,7 @@ docker exec -it adamrms php bin/file-storage.php purge
 
 ## S3 storage
 
-To set up S3 file storage, set the following settings in the [configuration menu](./configuration-reference.md):
+To set up S3 file storage, set the following settings in the [configuration menu](./configuration-reference.md#file-storage). Each can instead be given as an environment variable, listed there: for example `CONFIG_AWS_S3_KEY`, and `CONFIG_AWS_S3_SECRET` or `CONFIG_AWS_S3_SECRET_FILE` for the secret key. The secret key and the CloudFront private key are never shown on the configuration page once saved.
 
 ### File Storage
 

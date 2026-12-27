@@ -1343,6 +1343,17 @@ $instanceActions = [
     'LEGACY-ID' => 35,
     'LEGACY-Sort Rank' => 39,
   ],
+  'PROJECTS:PROJECT_PAYMENTS:EDIT' => [
+    'Category' => 'Projects',
+    'Table' => 'Project Payments',
+    'Type' => 'Edit',
+    'Detail' => null,
+    'Combined Text Description' => 'Projects - Project Payments: Edit ',
+    'Dependencies' => ['PROJECTS:PROJECT_PAYMENTS:VIEW'],
+    'Comment' => null,
+    'Supported Token Types' => ["web-session"],
+    'Caution' => null,
+  ],
   'PROJECTS:PROJECT_PAYMENTS:VIEW' => [
     'Category' => 'Projects',
     'Table' => 'Project Payments',

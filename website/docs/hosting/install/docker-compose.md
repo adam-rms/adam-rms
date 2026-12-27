@@ -82,14 +82,14 @@ If you already run a reverse proxy, or the server isn't reachable from the inter
 
 | Setting in `.env` | What it does |
 |---|---|
-| `CONFIG_ROOTURL` | The exact address people open AdamRMS at, with no trailing slash. Every link, script and redirect AdamRMS produces starts with it, so if pages load without styling or logging in sends you somewhere unexpected, check this first. If you leave it out, AdamRMS asks for it the first time it is opened. |
+| `CONFIG_ROOTURL` | The exact address people open AdamRMS at, with no trailing slash. Every link, script and redirect AdamRMS produces starts with it, so if pages load without styling or logging in sends you somewhere unexpected, check this first. If you leave it out, the first person to open AdamRMS is asked for it in a set-up form that anyone can submit, so always set it on an install others can reach. |
 | `DOMAIN` | The domain name Caddy obtains a certificate for. |
 | `COMPOSE_PROFILES=https` | Starts Caddy. Without this line there is no HTTPS, and AdamRMS is on plain `http` only. |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Passwords the database is created with. Changing them here later does not change them in the database. |
 | `HTTP_BIND`, `HTTP_PORT` | Where the plain `http` port listens. The default, `127.0.0.1` and `8080`, can only be reached from the server itself. Set `HTTP_BIND=0.0.0.0` to reach it from other machines. |
 | `ADAMRMS_VERSION` | The [release](https://github.com/adam-rms/adam-rms/releases) to run, such as `v1.208.0`. The default is `latest`. See [Upgrading](../upgrading.md). |
 
-Email, file storage, sign-in options and everything else are set on the **Configuration** page inside AdamRMS. Settings that have an environment variable in the [Configuration Reference](../configuration-reference.md) can instead go in a file called `adamrms.env`, next to `docker-compose.yml`, one `NAME=value` per line.
+Email, file storage, sign-in options and everything else are set on the **Configuration** page inside AdamRMS. Any of them can instead be given as an environment variable, named `CONFIG_` followed by the setting's key, in a file called `adamrms.env` next to `docker-compose.yml`, one `NAME=value` per line. A setting given this way always wins, and is locked on the Configuration page. The [Configuration Reference](../configuration-reference.md) lists every setting and its variable.
 
 ## Day to day
 

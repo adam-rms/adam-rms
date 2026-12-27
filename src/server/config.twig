@@ -19,6 +19,17 @@
                     </h3>
                 </div>
                 <div class="card-body">
+                    {% if environmentWarnings %}
+                    <div class="alert alert-warning" id="configEnvironmentWarnings">
+                        <h5><i class="icon fas fa-exclamation-triangle"></i> Check your environment variables</h5>
+                        <ul style="margin-bottom: 0;">
+                            {% for warning in environmentWarnings %}
+                            <li>{{ warning }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    <p>Every setting can also be set with an environment variable, named under each one below. A setting that has its environment variable set always uses that value, and can't be changed here.</p>
                     {% if errors %}
                     <p style="color: red;">Could not save - please check the details below</p>
                     {% endif %}
@@ -33,7 +44,10 @@
                             {% if errors[key] %}
                                 <p style="color: red;">{{ errors[key] }}</p>
                             {% endif %}
-                            {% if field.form.type == 'select' %}
+                            {% if field.environment.variable %}
+                                <input type="text" class="form-control" disabled data-config-environment="{{ key|escape('html_attr') }}" value="{{ field.form.type == 'secret' ? '' : field.value|escape('html_attr') }}" placeholder="{{ field.form.type == 'secret' ? 'Hidden' : '' }}"/>
+                                <small class="form-text text-muted">Set by the <code>{{ field.environment.variable }}</code> environment variable, so it can't be changed here.{% if field.environment.overridesStored %} A different value saved here earlier is being ignored.{% endif %}</small>
+                            {% elseif field.form.type == 'select' %}
                                 <select name="{{ key }}" {{ field.form.required ? "required" : ''}} class="form-control">
                                     {% for option in field.form.options %}
                                         <option value="{{ option|escape('html_attr') }}" {{ option == field.value ? 'selected' : '' }}>
@@ -44,6 +58,9 @@
                             {% else %}
                                 {% set secretFieldHasValue = field.form.type == 'secret' and null is not same as(field.value) and field.value is not same as(false) %}
                                 <input type="{{ field.form.type == 'secret' ? 'password' : field.form.type }}" class="form-control" name="{{ key|escape('html_attr') }}" value="{{ secretFieldHasValue ? '' : (null is same as(field.value) ? field.form.default|escape('html_attr') : field.value|escape('html_attr')) }}" placeholder="{{ secretFieldHasValue ? 'Leave blank to keep existing value' : field.form.default|escape('html_attr') }}" {{ (field.form.required and not secretFieldHasValue) ? "required" : ''}} {{ field.form.minlength ? ('minlength="' ~ field.form.minlength ~ '"')|raw : '' }} {{ field.form.maxlength ? ('maxlength="' ~ field.form.maxlength ~ '"')|raw : '' }}/>
+                            {% endif %}
+                            {% if not field.environment.variable %}
+                                <small class="form-text text-muted">Environment variable: <code>{{ field.environment.name }}</code></small>
                             {% endif %}
                         {% endfor %}
                         <br/><br/>

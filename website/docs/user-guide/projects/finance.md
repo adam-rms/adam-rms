@@ -11,6 +11,7 @@ Project finance allows you to track hire, crew and purchasing costs for each pro
 :::note Permissions Required
 PROJECTS:PROJECT_PAYMENTS:VIEW  
 PROJECTS:PROJECT_PAYMENTS:CREATE  
+PROJECTS:PROJECT_PAYMENTS:EDIT  
 PROJECTS:PROJECT_PAYMENTS:DELETE  
 PROJECTS:EDIT:INVOICE_NOTES  
 PROJECTS:PROJECT_PAYMENTS:VIEW:FILE_ATTACHMENTS  
@@ -57,6 +58,16 @@ A payment consists of the following information:
 
 ![Recording Payment](/img/tutorial/projects/payment-recieved.png)
 *Adding a payment record*
+
+## Editing and Duplicating
+---
+
+Each cost and payment in the Finance tab has buttons to:
+
+- **Edit** it, for example to correct an amount. You can't change a cost into a different category: delete it and add it again instead. This needs the `PROJECTS:PROJECT_PAYMENTS:EDIT` permission.
+- **Duplicate** it, which opens the form to add a new one with the same details already filled in. Files attached to the original aren't copied. This needs the `PROJECTS:PROJECT_PAYMENTS:CREATE` permission.
+
+When upgrading from a version without the `PROJECTS:PROJECT_PAYMENTS:EDIT` permission, it is given to every role that could already both create and delete payments. You can give it to other roles in the business's permission settings.
 
 ## Quotes
 ---
