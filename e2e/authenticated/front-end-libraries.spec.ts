@@ -216,7 +216,8 @@ tenantTest.describe("the libraries that single pages load", () => {
         return [holder.textContent, holder.children.length];
       })).toEqual([name, 0]);
     } finally {
-      seedTenants();
+      // The seeding finds a business by its name, so the name has to go back before anything is seeded again
+      dbQuery("UPDATE instances SET instances_name = ? WHERE instances_id = ?", [`${a.marker} Ltd`, a.instanceId]);
     }
   });
 
