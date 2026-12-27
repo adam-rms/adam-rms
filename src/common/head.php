@@ -306,19 +306,16 @@ $CSP = [
         ["value" => "'self'", "comment" => ""],
         ["value" => "'unsafe-inline'", "comment" => "We have loads of inline JS"],
         ["value" => "'unsafe-eval'", "comment" => ""],
-        ["value" => "https://cdnjs.cloudflare.com", "comment" => ""],
         ["value" => "https://www.youtube.com", "comment" => "Training modules allow youtube embed"],
         ["value" => "https://*.ytimg.com", "comment" => "Training modules allow youtube embed"]
     ],
     "style-src" => [
         ["value" => "'unsafe-inline'", "comment" => "We have loads of inline CSS"],
-        ["value" => "'self'", "comment" => ""],
-        ["value" => "https://cdnjs.cloudflare.com", "comment" => ""]
+        ["value" => "'self'", "comment" => ""]
     ],
     "font-src" => [
         ["value" => "'self'", "comment" => ""],
-        ["value" => "data:", "comment" => ""],
-        ["value" => "https://cdnjs.cloudflare.com", "comment" => "Libraries referenced in HTML"]
+        ["value" => "data:", "comment" => ""]
     ],
     "manifest-src" => [
         ["value" => "'self'", "comment" => ""]
@@ -331,7 +328,6 @@ $CSP = [
     ],
     "connect-src" => [
         ["value" => "'self'", "comment" => ""],
-        ["value" => "https://cdnjs.cloudflare.com", "comment" => "Browser fetches source maps from CDN scripts"],
     ],
     "frame-src" => [
         ["value" => "https://www.youtube.com", "comment" => "Training modules allow youtube embed"]

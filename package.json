@@ -9,14 +9,23 @@
     "@fontsource/source-sans-pro": "5.2.5",
     "@fortawesome/fontawesome-free": "5.15.4",
     "bootbox": "5.3.4",
-    "bootstrap": "4.4.1",
+    "bootstrap": "4.6.2",
+    "chart.js": "4.4.0",
+    "datatables.net": "1.10.21",
+    "datatables.net-bs4": "1.10.21",
     "daterangepicker": "3.0.5",
+    "fullcalendar": "5.11.5",
     "jquery": "3.8.0",
+    "jquery-ui-dist": "1.12.1",
     "moment": "2.24.0",
     "overlayscrollbars": "1.12.0",
     "pace-js": "1.0.2",
+    "pdfmake": "0.2.6",
     "select2": "4.0.13",
     "slick-carousel": "1.8.1",
-    "sweetalert2": "8.19.0"
+    "spectrum-colorpicker": "1.8.1",
+    "summernote": "0.8.12",
+    "sweetalert2": "8.19.0",
+    "uppy": "1.24.0"
   }
 }

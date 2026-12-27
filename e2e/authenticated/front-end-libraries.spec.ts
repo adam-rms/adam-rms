@@ -1,5 +1,8 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures";
 import { BASE_URL } from "../env";
+import { blockOtherSites } from "../offline";
+import { dbQuery, seedTenants, test as tenantTest } from "../tenants";
 
 /**
  * The libraries and the typeface every logged-in page uses (jQuery, Bootstrap, Font Awesome and so on, loaded by
@@ -10,12 +13,9 @@ test("a logged-in page gets its libraries from this server, and works with every
   const outside: string[] = [];
   const missing: string[] = [];
   const served: string[] = [];
-  // Routes added to the page run before the CDN cache the fixture set up, so nothing outside is reachable from here on
-  await page.route(/^https?:\/\//, (route) => {
-    const url = route.request().url();
-    if (url.startsWith(BASE_URL)) return route.fallback();
-    outside.push(url);
-    return route.abort("internetdisconnected");
+  // The fixture has already made every other site unreachable (../offline.ts)
+  page.on("request", (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(BASE_URL)) outside.push(request.url());
   });
   page.on("response", (response) => {
     if (!response.url().startsWith(`${BASE_URL}/static-assets/`)) return;
@@ -36,7 +36,7 @@ test("a logged-in page gets its libraries from this server, and works with every
     const w = window as any;
     return {
       jQuery: w.jQuery?.fn?.jquery,
-      bootstrap: typeof w.jQuery?.fn?.modal,
+      bootstrap: w.jQuery?.fn?.modal?.Constructor?.VERSION,
       bootbox: typeof w.bootbox?.confirm,
       overlayScrollbars: typeof w.OverlayScrollbars,
       pace: typeof w.Pace?.start,
@@ -49,7 +49,7 @@ test("a logged-in page gets its libraries from this server, and works with every
   });
   expect(loaded).toEqual({
     jQuery: "3.8.0",
-    bootstrap: "function",
+    bootstrap: "4.6.2",
     bootbox: "function",
     overlayScrollbars: "function",
     pace: "function",
@@ -85,3 +85,47 @@ test("SweetAlert2 is a release without the code that blocks the page on some sit
   expect(script).not.toContain("swal-initiation");
   expect(script).not.toMatch(/createElement\("audio"\)/);
 });
+
+/** Opens a page with every other site unreachable, and returns what it asked other sites for and what this server didn't have */
+async function open(page: Page, url: string) {
+  const outside: string[] = [];
+  const missing: string[] = [];
+  const errors: string[] = [];
+  await blockOtherSites(page.context());
+  page.on("request", (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(BASE_URL)) outside.push(request.url());
+  });
+  page.on("response", (response) => {
+    if (response.url().startsWith(`${BASE_URL}/static-assets/`) && response.status() !== 200) missing.push(response.url().slice(BASE_URL.length));
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(url, { waitUntil: "load" });
+  const loaded = await page.evaluate(() => {
+    const w = window as any;
+    return { jQuery: w.jQuery?.fn?.jquery, bootstrap: w.jQuery?.fn?.modal?.Constructor?.VERSION };
+  });
+  return { outside, missing, errors, loaded };
+}
+
+tenantTest("the login page gets its libraries from this server", async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  expect(await open(page, "/login/")).toEqual({ outside: [], missing: [], errors: [], loaded: { jQuery: "3.8.0", bootstrap: "4.6.2" } });
+  await expect(page.locator("#emailInput")).toBeVisible();
+  // Its styles are Bootstrap's own stylesheet, not the theme's
+  expect(await page.getByRole("button", { name: "Login" }).evaluate((element) => getComputedStyle(element).display)).toBe("inline-block");
+  await context.close();
+});
+
+tenantTest("a business's public vacancies page gets its libraries from this server", async ({ browser, tenants: { a } }) => {
+  dbQuery("UPDATE instances SET instances_publicConfig = ? WHERE instances_id = ?", [JSON.stringify({ enabled: true, enableVacancies: true }), a.instanceId]);
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    expect(await open(page, `/public/embed/jobs.php?i=${a.instanceId}`)).toEqual({ outside: [], missing: [], errors: [], loaded: { jQuery: "3.8.0", bootstrap: "4.6.2" } });
+    await context.close();
+  } finally {
+    seedTenants();
+  }
+});
+

@@ -1,4 +1,4 @@
-import { cacheCdn } from "../cdn";
+import { blockOtherSites } from "../offline";
 import { login } from "../fixtures";
 import { dbQuery, expect, test } from "../tenants";
 
@@ -11,7 +11,7 @@ test("ticking a permission on the business permissions page saves it without rel
   expect(actions(), "the limited role starts without either permission").not.toEqual(expect.arrayContaining([VIEW]));
   expect(actions()).not.toContain(EDIT);
 
-  await cacheCdn(page.context());
+  await blockOtherSites(page.context());
   await login(page, a.users.full.email, password);
   await page.goto("/instances/permissions.php");
   await page.evaluate(() => { (window as any).e2eSamePage = true; });

@@ -139,7 +139,7 @@ Settings that control user signup and authentication security.
 :::
 
 :::tip
-When the Content Security Policy is enabled, browsers may only load from this installation, the CDN AdamRMS itself uses (`cdnjs.cloudflare.com`), YouTube (for training modules) and your file storage. The storage addresses are worked out from the **File Storage** settings (the browser endpoint, with and without the bucket name in front, the CDN endpoint if enabled and the Cloudflare image transform domain), so MinIO, Backblaze B2, Cloudflare R2 and other S3-compatible providers work without extra setup.
+When the Content Security Policy is enabled, browsers may only load from this installation, YouTube (for training modules) and your file storage. The storage addresses are worked out from the **File Storage** settings (the browser endpoint, with and without the bucket name in front, the CDN endpoint if enabled and the Cloudflare image transform domain), so MinIO, Backblaze B2, Cloudflare R2 and other S3-compatible providers work without extra setup.
 
 If you add something that loads from another site, such as a tracker in **Analytics Tracking Links**, list that site in **Content Security Policy extra sources**. Each entry is a host, optionally with a scheme, a leading `*.` and a port; paths aren't accepted.
 :::

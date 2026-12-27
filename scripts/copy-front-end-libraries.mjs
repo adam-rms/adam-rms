@@ -48,18 +48,30 @@ const libraries = {
     "webfonts/fa-solid-900.woff2",
   ],
   bootbox: ["dist/bootbox.min.js"],
-  bootstrap: ["dist/js/bootstrap.bundle.min.js"],
+  // The main layout takes Bootstrap's styles from AdminLTE's stylesheet; the login and public pages use this one
+  bootstrap: ["dist/js/bootstrap.bundle.min.js", "dist/css/bootstrap.min.css"],
+  "chart.js": ["dist/chart.umd.js"],
+  "datatables.net": ["js/jquery.dataTables.min.js"],
+  "datatables.net-bs4": ["js/dataTables.bootstrap4.min.js", "css/dataTables.bootstrap4.min.css"],
   daterangepicker: ["daterangepicker.js", "daterangepicker.css"],
+  fullcalendar: ["main.min.js", "main.min.css"],
   jquery: ["dist/jquery.min.js"],
+  // Only the script: the pages use its sorting and dragging, not its styled widgets
+  "jquery-ui-dist": ["jquery-ui.min.js"],
   moment: ["min/moment.min.js"],
   overlayscrollbars: ["js/OverlayScrollbars.min.js", "css/OverlayScrollbars.min.css"],
   "pace-js": ["pace.min.js"],
+  // vfs_fonts.js is the Roboto typeface the PDFs are set in
+  pdfmake: ["build/pdfmake.min.js", "build/vfs_fonts.js"],
   select2: ["dist/js/select2.full.min.js", "dist/css/select2.min.css"],
   "slick-carousel": ["slick/slick.min.js", "slick/slick.css", "slick/slick-theme.css", "slick/ajax-loader.gif", "slick/fonts/"],
   // Not 8.19.1, which was published three years after 8.19.0 with code added that, for Russian-language
   // browsers on .ru and .su sites, blocks the page and plays audio from another site (GHSA-8jh9-wqpf-q52c).
   // Every release from 8.19.1 until 11.22.4 carries it
+  "spectrum-colorpicker": ["spectrum.js", "spectrum.css"],
+  summernote: ["dist/summernote-bs4.min.js", "dist/summernote-bs4.css", "dist/font/"],
   sweetalert2: ["dist/sweetalert2.min.js"],
+  uppy: ["dist/uppy.min.js", "dist/uppy.min.css"],
 };
 
 const licenceFile = /^(licen[cs]e|copying)(\.|$)/i;
