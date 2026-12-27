@@ -74,7 +74,7 @@ You can enable different pieces of information to be shared from the Public site
 
 ## Project Types
 ---
-Project types are a way to change what elements of [Projects](./../projects/overview) are available to each project. AdamRMS provides a “Full Project” by default which has all elements enabled.
+Project types are a way to change what elements of [Projects](./../projects/overview.md) are available to each project. AdamRMS provides a “Full Project” by default which has all elements enabled.
 
 :::note Permissions Required
 PROJECTS:PROJECT_TYPES:VIEW  

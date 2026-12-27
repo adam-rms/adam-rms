@@ -30,14 +30,14 @@ BUSINESS:BUSINESS_STATS:VIEW
 :::
 
 :::tip
-Administrators can set up [Custom Dashboards](./cms/custom-dashboards) to replace the default dashboard with a CMS page for specific role groups. This is useful for displaying tailored information to different teams.
+Administrators can set up [Custom Dashboards](./cms/custom-dashboards.md) to replace the default dashboard with a CMS page for specific role groups. This is useful for displaying tailored information to different teams.
 :::
 
 ### Calendar
 
 Below the widgets, the dashboard features a **calendar view** showing all projects in your business that are not archived or deleted. The calendar displays project dates colour-coded by their status, giving you a visual overview of your schedule.
 
-The calendar can be exported to external calendar applications (Google Calendar, Outlook, Apple Calendar, etc.) via the iCal export feature on your [account page](./account#calendar-export).
+The calendar can be exported to external calendar applications (Google Calendar, Outlook, Apple Calendar, etc.) via the iCal export feature on your [account page](./account.md#calendar-export).
 
 ## Navigation
 
@@ -54,7 +54,7 @@ The top bar contains the following controls (left to right):
 - **Project search** -- quickly find and jump to a project
 - **Business name** -- shows your current business; click to switch between businesses or join a new one
 - **Light/Dark mode** -- toggle between light and dark themes
-- **Asset search** -- open the [asset search](./assets/finding-assets) page
+- **Asset search** -- open the [asset search](./assets/finding-assets.md) page
 
 ### Side Menu
 
@@ -62,20 +62,20 @@ The side menu provides access to all major sections of AdamRMS, organised under 
 
 - **Dashboard** -- return to the home page
 - **Business** -- expands to show business-wide tools:
-  - **Stats** -- business statistics and [dashboard widget](./business/business-utilities#statistics--widgets) configuration
+  - **Stats** -- business statistics and [dashboard widget](./business/business-utilities.md#statistics--widgets) configuration
   - **Calendar** -- business-wide calendar view
-  - **Clients** -- manage your [client directory](./business/clients)
-  - **Payments** -- view [payment records](./business/ledger) (the ledger)
-  - **Locations** -- manage [venues and storage locations](./business/locations)
-  - **Manufacturers** -- manage [equipment manufacturers](./assets/manufacturers)
-  - **CMS Pages** -- [content management pages](./cms/cms-pages) (if visible to your role)
-  - **Users & Settings** -- [user management](./business/user-management) and [business configuration](./business/business-settings) (if you have permission)
+  - **Clients** -- manage your [client directory](./business/clients.md)
+  - **Payments** -- view [payment records](./business/ledger.md) (the ledger)
+  - **Locations** -- manage [venues and storage locations](./business/locations.md)
+  - **Manufacturers** -- manage [equipment manufacturers](./assets/manufacturers.md)
+  - **CMS Pages** -- [content management pages](./cms/cms-pages.md) (if visible to your role)
+  - **Users & Settings** -- [user management](./business/user-management.md) and [business configuration](./business/business-settings.md) (if you have permission)
 - **ASSETS** header:
-  - **Assets** -- browse and [search your equipment](./assets/finding-assets) catalogue
-  - **New Asset** -- [create a new asset type](./assets/new-assets)
-  - **Groups** -- manage [asset groups](./assets/asset-groups)
-  - **Maintenance** -- manage [maintenance jobs](./assets/maintenance)
-  - **Barcode Scanner** -- scan [asset barcodes](./assets/asset-barcodes)
+  - **Assets** -- browse and [search your equipment](./assets/finding-assets.md) catalogue
+  - **New Asset** -- [create a new asset type](./assets/new-assets.md)
+  - **Groups** -- manage [asset groups](./assets/asset-groups.md)
+  - **Maintenance** -- manage [maintenance jobs](./assets/maintenance.md)
+  - **Barcode Scanner** -- scan [asset barcodes](./assets/asset-barcodes.md)
 - **PROJECTS** header:
   - All non-archived projects are listed individually, with icons and colours indicating your role and the project status (see [Projects](./projects/projects.md) for the colour code reference)
   - **Training** -- [training modules](./training/training.md) and progress
@@ -94,7 +94,7 @@ If your account belongs to multiple businesses, you can switch between them by c
 
 ## Related Features
 
-- [Getting Started](./getting-started) -- setting up your account
-- [Custom Dashboards](./cms/custom-dashboards) -- replacing the default dashboard for specific role groups
+- [Getting Started](./getting-started.md) -- setting up your account
+- [Custom Dashboards](./cms/custom-dashboards.md) -- replacing the default dashboard for specific role groups
 - [Search](./search/search.md) -- using the global search
-- [Business Settings](./business/business-settings) -- configuring your business
+- [Business Settings](./business/business-settings.md) -- configuring your business

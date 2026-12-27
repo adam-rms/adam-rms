@@ -49,8 +49,8 @@ Each individual asset has:
 - **Notes** -- free-text notes (e.g. purchase date, condition)
 - **Custom Field Values** -- values for the fields defined on the asset type
 - **Storage Location** -- where the asset is currently stored
-- **Asset Groups** -- groups the asset belongs to (see [Asset Groups](./asset-groups))
-- **Barcodes** -- physical barcodes attached to the asset (see [Asset Barcodes](./asset-barcodes))
+- **Asset Groups** -- groups the asset belongs to (see [Asset Groups](./asset-groups.md))
+- **Barcodes** -- physical barcodes attached to the asset (see [Asset Barcodes](./asset-barcodes.md))
 - **Files** -- per-asset documents (e.g. purchase invoices)
 - **Linked Assets** -- assets that should be assigned together (e.g. a lamp linked to its case)
 
@@ -68,7 +68,7 @@ This is useful for tracking when equipment is retired, sold, or otherwise taken 
 Assets can have **flags** and **blocks** that affect their availability:
 
 - **Flags** are informational warnings (e.g. "requires PAT testing") that appear on the asset but don't prevent assignment.
-- **Blocks** prevent an asset from being assigned to projects. These are typically set by [maintenance jobs](./maintenance).
+- **Blocks** prevent an asset from being assigned to projects. These are typically set by [maintenance jobs](./maintenance.md).
 
 ## Asset Categories
 
@@ -79,7 +79,7 @@ Assets are organised into **categories**, which are themselves grouped into **ca
   - **Category**: Moving Lights
   - **Category**: LED Fixtures
 
-Categories help you filter and find assets quickly in the [asset search](./finding-assets).
+Categories help you filter and find assets quickly in the [asset search](./finding-assets.md).
 
 :::note Permissions Required
 ASSETS:CREATE  
@@ -89,8 +89,8 @@ ASSETS:ASSET_TYPES:EDIT
 
 ## What's Next?
 
-- [Creating New Assets](./new-assets) -- how to add asset types and individual assets
-- [Finding Assets](./finding-assets) -- searching, filtering, and browsing your asset catalogue
-- [Asset Groups](./asset-groups) -- organising assets into custom groups
-- [Asset Barcodes](./asset-barcodes) -- barcode scanning and tracking
-- [Maintenance](./maintenance) -- managing maintenance jobs for your assets
+- [Creating New Assets](./new-assets.md) -- how to add asset types and individual assets
+- [Finding Assets](./finding-assets.md) -- searching, filtering, and browsing your asset catalogue
+- [Asset Groups](./asset-groups.md) -- organising assets into custom groups
+- [Asset Barcodes](./asset-barcodes.md) -- barcode scanning and tracking
+- [Maintenance](./maintenance.md) -- managing maintenance jobs for your assets

@@ -53,5 +53,5 @@ If you need to revert changes, there is a revision history for each page. This l
 
 ## Related Features
 
-- [Custom Dashboards](./custom-dashboards) -- using CMS pages as role-group-specific dashboards
-- [Public Sites](./public-sites) -- embedding public-facing content on external websites
+- [Custom Dashboards](./custom-dashboards.md) -- using CMS pages as role-group-specific dashboards
+- [Public Sites](./public-sites.md) -- embedding public-facing content on external websites

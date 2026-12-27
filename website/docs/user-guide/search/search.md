@@ -30,7 +30,7 @@ The global search covers the following types of content:
 Clicking on a search result takes you directly to that item's page.
 
 :::tip
-For searching **assets** specifically, use the dedicated [Asset Search](../assets/finding-assets) page, which provides advanced filtering by category, manufacturer, group, availability dates, and more. A link to the asset search is provided directly on the search results page.
+For searching **assets** specifically, use the dedicated [Asset Search](../assets/finding-assets.md) page, which provides advanced filtering by category, manufacturer, group, availability dates, and more. A link to the asset search is provided directly on the search results page.
 :::
 
 ## Pagination
@@ -42,5 +42,5 @@ The search page also shows how many total results were found and how long the se
 ## Tips for Effective Searching
 
 - **Be specific**: Use distinctive keywords to narrow down results. For example, search for a client's name rather than a generic term.
-- **Use asset search for equipment**: The global search does not include assets -- use the [dedicated asset search](../assets/finding-assets) for finding equipment.
+- **Use asset search for equipment**: The global search does not include assets -- use the [dedicated asset search](../assets/finding-assets.md) for finding equipment.
 - **Check different categories**: Results are mixed together from all types. Look at the coloured tags to identify what type each result is.

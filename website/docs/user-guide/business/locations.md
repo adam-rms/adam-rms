@@ -62,7 +62,7 @@ Click the **edit** icon next to a location to update its details. You can change
 
 ## Location Barcodes
 
-Each location automatically has a barcode assigned to it. These barcodes can be used with the [asset barcode scanning](../assets/asset-barcodes) system to track which assets are at which locations.
+Each location automatically has a barcode assigned to it. These barcodes can be used with the [asset barcode scanning](../assets/asset-barcodes.md) system to track which assets are at which locations.
 
 When an asset's barcode is scanned at a location, AdamRMS records the asset's position, building up a history of where each asset has been.
 
@@ -87,6 +87,6 @@ Click on a location's file icon to view and manage its attached files.
 
 ## Related Features
 
-- [Asset Barcodes](../assets/asset-barcodes) -- scanning assets at locations
-- [Clients](./clients) -- locations can be linked to clients
+- [Asset Barcodes](../assets/asset-barcodes.md) -- scanning assets at locations
+- [Clients](./clients.md) -- locations can be linked to clients
 - [Projects](../projects/projects.md) -- projects reference locations for delivery and use
