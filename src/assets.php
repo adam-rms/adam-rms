@@ -12,20 +12,10 @@ if (count($dates) == 2) {
     $dateEnd = false;
 }
 
-$searchGroupTerms = [];
-if (isset($_GET['group'])) {
-    if (is_array($_GET['group'])) $searchGroupTerms = $_GET['group'];
-    elseif ($_GET['group'] !== '') $searchGroupTerms = [$_GET['group']];
-}
-$searchGroupTerms = array_map('intval', $searchGroupTerms);
-$searchGroupTerms = array_filter($searchGroupTerms, function ($groupId) {
-    return $groupId > 0;
-});
-$searchGroupTerms = array_values($searchGroupTerms);
-
 $DBLIB->setTrace(true, $_SERVER['SERVER_ROOT']);
 $SEARCH = [
     "INSTANCE_ID" => in_array($_GET['instance_id'],$AUTH->data['instance_ids']) ? $_GET['instance_id'] : $AUTH->data['instance']['instances_id'],
+    "LOCATION_ID" => false,
     "PROJECT_ID" => $_GET['project'] ?: false,
     "PROJECT_REFERER" => $_GET['project_referer'] ?: false,
     "PAGE" =>  $_GET['page'] ? intval($_GET['page']) : 1,
@@ -39,7 +29,7 @@ $SEARCH = [
         "CATEGORY" => is_array($_GET['category']) ? $_GET['category'] : [],
         "KEYWORDS" => is_array($_GET['keyword']) ? $_GET['keyword'] : [],
         "MANUFACTURER" => is_array($_GET['manufacturer']) ? $_GET['manufacturer'] : [],
-        "GROUPS" => $searchGroupTerms,
+        "GROUPS" => is_array($_GET['group']) ? $_GET['group'] : [],
         "DATE-START" => $dateStart,
         "DATE-END" => $dateEnd,
         "SORT" => $_GET['sort'] ?: "alphabet-a",
@@ -51,6 +41,17 @@ $SEARCH = [
       "GROUPS" => [],
     ]
 ];
+if (isset($_GET['location'])) {
+    if (!is_string($_GET['location']) || !ctype_digit($_GET['location'])) die($TWIG->render('404.twig', $PAGEDATA));
+    $DBLIB->where("locations_id", (int) $_GET['location']);
+    $DBLIB->where("instances_id", $SEARCH['INSTANCE_ID']);
+    $DBLIB->where("locations_deleted", 0);
+    $DBLIB->where("locations_archived", 0);
+    $location = $DBLIB->getOne("locations", ["locations_id", "locations_name"]);
+    if (!$location) die($TWIG->render('404.twig', $PAGEDATA));
+    $SEARCH['LOCATION_ID'] = (int) $location['locations_id'];
+    $SEARCH['LOCATION_NAME'] = $location['locations_name'];
+}
 $RETURN = [
     "PAGINATION" => [
         "PAGE" => $SEARCH['PAGE']
@@ -74,14 +75,14 @@ if ($SEARCH['PROJECT_ID'] and $AUTH->instancePermissionCheck("PROJECTS:PROJECT_A
     $DBLIB->where("projects.projects_deleted", 0);
     $DBLIB->where("projects.projects_dates_deliver_start",NULL,"IS NOT");
     $DBLIB->where("projects.projects_dates_deliver_end",NULL,"IS NOT");
-    $thisProject = $DBLIB->getone("projects",["projects_name", "projects_dates_deliver_start","projects_dates_deliver_end"]);
+    $thisProject = $DBLIB->getone("projects",["projects_id", "projects_name", "projects_dates_deliver_start","projects_dates_deliver_end"]);
     if (!$thisProject) {
         $dateStart = false;
         $dateEnd = false;
     } else {
         $dateStart = strtotime($thisProject['projects_dates_deliver_start']);
         $dateEnd = strtotime($thisProject['projects_dates_deliver_end']);
-        $RETURN['PROJECT']['ID'] = $SEARCH['PROJECT_ID'];
+        $RETURN['PROJECT']['ID'] = $thisProject['projects_id'];
         $RETURN['PROJECT']['NAME'] = $thisProject['projects_name'];
     }
 } elseif ($dateStart and $dateEnd) {
@@ -142,6 +143,7 @@ if (count($SEARCH['TERMS']['KEYWORDS']) > 0) {
 $subQuery = $DBLIB->subQuery();
 $subQuery->where("assets.instances_id",$SEARCH['INSTANCE_ID']);
 $subQuery->where("assets_deleted",0);
+if ($SEARCH['LOCATION_ID']) $subQuery->where("assets.assets_storageLocation", $SEARCH['LOCATION_ID']);
 if (!$SEARCH['SETTINGS']['SHOWARCHIVED']) $subQuery->where ("(assets.assets_endDate IS NULL OR assets.assets_endDate >= '" . date ("Y-m-d H:i:s") . "')");
 
 if ($SEARCH['TERMS']['GROUPS']) {
@@ -187,6 +189,7 @@ foreach ($assets as $asset) {
     $DBLIB->where("assets.assetTypes_id", $asset['assetTypes_id']);
     $DBLIB->where("assets.instances_id",$SEARCH['INSTANCE_ID']);
     $DBLIB->where("assets_deleted",0);
+    if ($SEARCH['LOCATION_ID']) $DBLIB->where("assets.assets_storageLocation", $SEARCH['LOCATION_ID']);
     if (!$SEARCH['SETTINGS']['SHOWARCHIVED']) $DBLIB->where ("(assets.assets_endDate IS NULL OR assets.assets_endDate >= '" . date ("Y-m-d H:i:s") . "')");
     if ($SEARCH['TERMS']['GROUPS']) {
         $thisWhere = false;
@@ -236,7 +239,7 @@ foreach ($assets as $asset) {
             $DBLIB->join("projectsStatuses", "projects.projectsStatuses_id=projectsStatuses.projectsStatuses_id", "LEFT");
             if ($RETURN['PROJECT']['ID']) {
                 // If a project is being searched for specifically then we need to check if the asset is assigned to that project or if it is assigned to another project
-                $DBLIB->where("(projectsStatuses.projectsStatuses_assetsReleased = 0 OR projects.projects_id = '" . $RETURN['PROJECT']['ID'] . "')");
+                $DBLIB->where("(projectsStatuses.projectsStatuses_assetsReleased = 0 OR projects.projects_id = ?)", [$RETURN['PROJECT']['ID']]);
             } else $DBLIB->where("projectsStatuses.projectsStatuses_assetsReleased", 0);
             $tag['assignment'] = $DBLIB->get("assetsAssignments", null, ["assetsAssignments.assetsAssignments_id", "assetsAssignments.projects_id", "projects.projects_name"]);
         }

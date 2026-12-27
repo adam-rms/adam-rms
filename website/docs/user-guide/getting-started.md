@@ -8,7 +8,7 @@ title: Getting Started
 
 Welcome to AdamRMS!
 
-This short guide will help you set up an account on the platform and join a business.
+This short guide will help you set up an account on your organisation's AdamRMS installation and join a business. Your AdamRMS administrator will give you the address to log in at.
 
 ## Signing Up
 ---
@@ -26,7 +26,7 @@ You will need to provide the following information when creating an account:
 - An email address
 - A username
 
-You also need to accept the terms of use, that can be found here: https://adam-rms.com/legal/
+You may also need to accept the terms of use set by whoever runs your installation, which are linked from the login page.
 
 Finally, you’ll need to confirm your email address by clicking the link sent to your email address. Don’t forget to check your spam folder if you’ve not received it.
 If you have any issues creating an account, contact your AdamRMS administrator.
@@ -77,8 +77,8 @@ The top bar of the rms contains the following icons:
 Here are some recommended next steps:
 - **Explore your dashboard** -- see [Dashboard & Navigation](./dashboard) for a full guide
 - **Manage your account** -- update your details, notifications, and calendar export on [Your Account](./account) page
-- **Browse your assets** -- learn about [Assets](./assets/assets) and how to [find them](./assets/finding-assets)
-- **Understand projects** -- see how [Projects](./projects/projects) bring assets, crew, and finance together
+- **Browse your assets** -- learn about [Assets](./assets/assets.md) and how to [find them](./assets/finding-assets)
+- **Understand projects** -- see how [Projects](./projects/projects.md) bring assets, crew, and finance together
 - **Check the glossary** -- unfamiliar with a term? See the [Glossary](./glossary)
 
 :::caution Please note

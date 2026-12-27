@@ -178,6 +178,38 @@ class bCMS
     $DBLIB->where("s3files_meta_physicallyStored", 1);
     return $DBLIB->getValue("s3files", "SUM(s3files_meta_size)");
   }
+  function s3SubTypeIsInInstance($typeid, $subtype)
+  { //Files are listed by type and subtype (the record they're attached to) whatever business uploaded them, so an uploaded file may only be attached to the current business's records
+    global $DBLIB, $AUTH;
+    if (!is_numeric($typeid) or !in_array((int) $typeid, [2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22])) return false; //Only the file types AdamRMS uses (see the files docs)
+    if ($subtype === null or $subtype === "") return true; //Not attached to anything
+    if (!is_numeric($subtype)) return false;
+    $instanceId = $AUTH->data['instance']['instances_id'];
+    if (in_array($typeid, [5, 10, 15, 16, 17])) return $subtype == $instanceId; //The business's own branding and public site
+    if ($typeid == 9) return $subtype == $AUTH->data['users_userid'] or $AUTH->serverPermissionCheck("USERS:EDIT:THUMBNAIL"); //User thumbnails
+    $records = [ // type => [table, id column, SQL limiting the table to the business]
+      2 => ["assetTypes", "assetTypes_id", "(assetTypes.instances_id IS NULL OR assetTypes.instances_id = ?)"], //Shared types too
+      3 => ["assetTypes", "assetTypes_id", "(assetTypes.instances_id IS NULL OR assetTypes.instances_id = ?)"],
+      4 => ["assets", "assets_id", "assets.instances_id = ?"],
+      7 => ["projects", "projects_id", "projects.instances_id = ?"],
+      8 => ["maintenanceJobs", "maintenanceJobs_id", "maintenanceJobs.instances_id = ?"],
+      11 => ["locations", "locations_id", "locations.instances_id = ?"],
+      12 => ["modules", "modules_id", "modules.instances_id = ?"],
+      13 => ["modulesSteps", "modulesSteps_id", "modulesSteps.modules_id IN (SELECT modules_id FROM modules WHERE instances_id = ?)"],
+      14 => ["payments", "payments_id", "payments.projects_id IN (SELECT projects_id FROM projects WHERE instances_id = ?)"],
+      18 => ["projectsVacantRoles", "projectsVacantRoles_id", "projectsVacantRoles.projects_id IN (SELECT projects_id FROM projects WHERE instances_id = ?)"],
+      19 => ["cmsPages", "cmsPages_id", "cmsPages.instances_id = ?"],
+      20 => ["projects", "projects_id", "projects.instances_id = ?"],
+      21 => ["projects", "projects_id", "projects.instances_id = ?"],
+      22 => ["projects", "projects_id", "projects.instances_id = ?"],
+    ];
+    if (!isset($records[$typeid])) return false; //Unknown types can't be attached to anything
+    [$table, $idColumn, $inBusiness] = $records[$typeid];
+    $DBLIB->where($idColumn, $subtype);
+    //Server admins can edit any business's (and shared) asset types
+    if (!in_array($typeid, [2, 3]) or !$AUTH->serverPermissionCheck("ASSETS:EDIT:ANY_ASSET_TYPE")) $DBLIB->where($inBusiness, [$instanceId]);
+    return (bool) $DBLIB->getOne($table, [$idColumn]);
+  }
   function s3List($typeid, $subTypeid = false, $sort = 's3files_meta_uploaded', $sortOrder = 'ASC', $limit = null)
   {
     global $DBLIB, $CONFIG;
@@ -186,7 +218,10 @@ class bCMS
     $DBLIB->where("(s3files_meta_deleteOn >= '" . date("Y-m-d H:i:s") . "' OR s3files_meta_deleteOn IS NULL)"); //If the file is to be deleted soon or has been deleted don't let them download it
     $DBLIB->where("s3files_meta_physicallyStored", 1); //If we've lost the file or deleted it we can't actually let them download it
     $DBLIB->orderBy($sort, $sortOrder);
-    return $DBLIB->get("s3files", $limit, ["s3files_id", "s3files_extension", "s3files_name", "s3files_meta_size", "s3files_meta_uploaded", "s3files_shareKey"]);
+    $files = $DBLIB->get("s3files", $limit, ["s3files_id", "s3files_extension", "s3files_name", "s3files_meta_size", "s3files_meta_uploaded", "s3files_shareKey"]);
+    //The key a share link carries is a hash of the stored one (see share.php and s3URL)
+    foreach ($files as &$file) $file['s3files_shareKeyHash'] = empty($file['s3files_shareKey']) ? null : hash('sha256', $file['s3files_shareKey'] . "|" . $file['s3files_id']);
+    return $files;
   }
   function s3DataUri($fileid)
   {
@@ -215,13 +250,14 @@ class bCMS
     $DBLIB->where("(s3files_meta_deleteOn >= '" . date("Y-m-d H:i:s") . "' OR s3files_meta_deleteOn IS NULL)"); //If the file is to be deleted soon or has been deleted don't let them download it
     $DBLIB->where("s3files_meta_physicallyStored", 1); //If we've lost the file or deleted it we can't actually let them download it
     $DBLIB->where("s3files_meta_size", 10485760, "<="); //Limit files to 10mb for this function
-    $file = $DBLIB->getone("s3files", ["s3files_extension", "s3files_id"]);
+    $file = $DBLIB->getone("s3files", ["s3files_extension", "s3files_id", "s3files_path", "s3files_filename", "s3files_storage"]);
     if (!$file) return false;
 
-    $url = $this->s3URL($file["s3files_id"], false);
+    $url = $this->s3URL($file["s3files_id"], false); //Checks the user may see the file
     if (!$url) return false;
 
-    $data = file_get_contents($url);
+    //Read the file from the server's side of the storage, rather than fetching the link made for browsers, which the server may not be able to reach (e.g. MinIO in Docker)
+    $data = FileStorage::forFile($file)->get(FileStorage::key($file));
     if (!$data) return false;
 
     return [
@@ -234,7 +270,7 @@ class bCMS
   {
     global $DBLIB, $CONFIG, $AUTH, $CONFIGCLASS;
     /*
-         * File interface for Amazon AWS S3.
+         * File interface for the file storage (S3 or local, see FileStorage).
          *  Parameters
          *      f (required) - the file id as specified in the database
          *      d (optional, default false) - should a download be forced or should it be displayed in the browser? (if set it will download)
@@ -247,12 +283,12 @@ class bCMS
     $DBLIB->where("s3files_meta_physicallyStored", 1); //If we've lost the file or deleted it we can't actually let them download it
     $file = $DBLIB->getone("s3files");
     if (!$file) return false;
-    if ($expire == null or $expire === false) $expire = '+1 minute';
+    if ($expire == null or $expire === false or !is_string($expire)) $expire = '+1 minute';
     $file['expiry'] = $expire;
 
 
     // File visibility is based on their type (stored as s3files_meta_type).
-    // @see https://adam-rms.com/docs/v1/contributor/files for full file types 
+    // @see https://open-source.adam-rms.com/docs/v1/contributor/files for full file types 
     // This list is also used to populate the files deletion suggestor
     // A file that requiresInstance is one that requires the user to have the same instance as the file to view that file
     // A file that is secure requires an authenticated user to view it.
@@ -263,8 +299,8 @@ class bCMS
     $requireInstance = !in_array($file['s3files_meta_type'], [2, 5, 9, 10, 15, 16, 17]);
     $secure = !in_array($file['s3files_meta_type'], [2, 5, 10, 15, 16, 17]);
 
-    //File has been shared publicly, and the key matches?
-    if ($shareKey and ($shareKey == hash('sha256', $file['s3files_shareKey'] . "|" . $file['s3files_id']))) $secure = false; 
+    //File has been shared publicly, and the key matches? An unshared file has no share key, so never accept one for it
+    if ($shareKey and !empty($file['s3files_shareKey']) and is_string($shareKey) and hash_equals(hash('sha256', $file['s3files_shareKey'] . "|" . $file['s3files_id']), $shareKey)) $secure = false;
 
     if ($secure and !$GLOBALS['AUTH']->login) return false;
     elseif ($secure and $requireInstance and $file["instances_id"] != $AUTH->data['instance']['instances_id']) return false;
@@ -277,54 +313,9 @@ class bCMS
     // attachment header is preserved and the documented `d` parameter keeps working.
     $useCloudflareTransform = (!$forceDownload && $this->isCloudflareImageTransformable($file['s3files_extension']));
 
-    if ($CONFIGCLASS->get('AWS_CLOUDFRONT_ENABLED') === 'Enabled') {
-      // Create a CloudFront Client to sign the string
-      $CloudFrontClient = new Aws\CloudFront\CloudFrontClient([
-        'profile' => 'default',
-        'version' => '2014-11-06',
-        'region' => 'us-east-2'
-      ]);
-
-      $cloudFrontUrl = $CONFIGCLASS->get("AWS_CLOUDFRONT_ENDPOINT") . "/" . $file['s3files_path'] . "/" . $file['s3files_filename'] . '.' . $file['s3files_extension'];
-      if (!$useCloudflareTransform) {
-        $cloudFrontUrl .= "?response-content-disposition=" . rawurlencode(
-          ($forceDownload ? 'attachment' : 'inline') . '; filename=' . utf8_encode(preg_replace('/[^A-Za-z0-9 _\-]/', '_', $file['s3files_name']) . '.' . $file['s3files_extension'])
-        );
-      }
-
-      $signedUrlCannedPolicy = $CloudFrontClient->getSignedUrl([
-        'url' => $cloudFrontUrl,
-        'expires' => strtotime($file['expiry']),
-        'private_key' => str_replace(["BEGIN\nRSA\nPRIVATE\nKEY", "END\nRSA\nPRIVATE\nKEY"], ["BEGIN RSA PRIVATE KEY", "END RSA PRIVATE KEY"], str_replace(" ", "\n", $CONFIGCLASS->get('AWS_CLOUDFRONT_PRIVATEKEY'))),
-        'key_pair_id' => $CONFIGCLASS->get('AWS_CLOUDFRONT_KEYPAIRID')
-      ]);
-      return $this->applyCloudflareImageTransform($signedUrlCannedPolicy, $file['s3files_extension'], $size);
-    } else {
-      //Download direct from S3
-      $s3Client = new Aws\S3\S3Client([
-        'region' => $CONFIGCLASS->get('AWS_S3_REGION'),
-        'endpoint' => $CONFIGCLASS->get('AWS_S3_BROWSER_ENDPOINT'),
-        'use_path_style_endpoint' => $CONFIGCLASS->get('AWS_S3_ENDPOINT_PATHSTYLE') === 'Enabled',
-        'version' => 'latest',
-        'credentials' => array(
-          'key' => $CONFIGCLASS->get('AWS_S3_KEY'),
-          'secret' => $CONFIGCLASS->get('AWS_S3_SECRET'),
-        )
-      ]);
-
-      $parameters = [
-        'Bucket' => $CONFIGCLASS->get('AWS_S3_BUCKET'),
-        'Key' => $file['s3files_path'] . "/" . $file['s3files_filename'] . '.' . $file['s3files_extension'],
-      ];
-      if (!$useCloudflareTransform) {
-        $parameters['ResponseContentDisposition'] = ($forceDownload ? 'attachment' : 'inline') . '; filename="' . preg_replace('/[^A-Za-z0-9 _\-]/', '_', $file['s3files_name']) . '.' . $file['s3files_extension'] . '"';
-      }
-
-      $cmd = $s3Client->getCommand('GetObject', $parameters);
-      $request = $s3Client->createPresignedRequest($cmd, $file['expiry']);
-      $presignedUrl = (string)$request->getUri();
-      return $this->applyCloudflareImageTransform($presignedUrl, $file['s3files_extension'], $size);
-    }
+    $url = FileStorage::forFile($file)->url($file, (bool) $forceDownload, $file['expiry'], !$useCloudflareTransform);
+    if (!$url) return false;
+    return $this->applyCloudflareImageTransform($url, $file['s3files_extension'], $size);
   }
 
   /**
@@ -403,6 +394,15 @@ class bCMS
     }
     return ["userData" => $user, "settings" => $configReturn];
   }
+  function positionIsInInstance($positionid, $instanceid)
+  { //Whether the role (instance position) exists and belongs to the business
+    global $DBLIB;
+    if (!is_numeric($positionid)) return false;
+    $DBLIB->where("instancePositions_id", $positionid);
+    $DBLIB->where("instances_id", $instanceid);
+    $DBLIB->where("instancePositions_deleted", 0);
+    return $DBLIB->getValue("instancePositions", "COUNT(*)") > 0;
+  }
   function usersWatchingGroup($groupid)
   {
     global $DBLIB;
@@ -428,6 +428,52 @@ class bCMS
       return "Version Unknown";
     }
   }
+  function instanceLimitReachedMessage($instanceid, $type)
+  { //What to tell someone who has hit a limit a server administrator set for the business. $type is user, asset or project
+    global $DBLIB;
+    $DBLIB->where("instances_id", $instanceid);
+    $limit = $DBLIB->getValue("instances", "instances_" . $type . "Limit");
+    return "This business has reached its limit of " . $limit . " " . $type . ($limit == 1 ? "" : "s") . " set by your server administrator.";
+  }
+  /**
+   * Delete page view and API call events (analyticsEvents) older than the ANALYTICS_RETENTION_DAYS config value.
+   * At most $limit rows go in one call, oldest first, so it is cheap enough to run from an ordinary request.
+   * @return int The number of events deleted
+   */
+  function pruneAnalyticsEvents($limit = 5000)
+  {
+    global $DBLIB, $CONFIG;
+    $days = is_numeric($CONFIG['ANALYTICS_RETENTION_DAYS'] ?? null) ? intval($CONFIG['ANALYTICS_RETENTION_DAYS']) : 90; // Left blank means the default
+    if ($days < 1) return 0; // 0 keeps events forever
+    $cutoff = date("Y-m-d H:i:s", time() - ($days * 86400));
+    try {
+      // Events are added in time order, so if the first one is recent enough there is nothing to delete, and this avoids searching the whole table
+      $DBLIB->orderBy("analyticsEvents_id", "ASC");
+      $oldest = $DBLIB->getOne("analyticsEvents", ["analyticsEvents_timestamp"]);
+      if (!$oldest or $oldest['analyticsEvents_timestamp'] >= $cutoff) return 0;
+      // Only the oldest $limit events are looked at: the timestamp has no index, so searching by it alone reads (and locks) the whole table whenever fewer than $limit events have expired
+      $firstKept = $DBLIB->rawQuery("SELECT MIN(analyticsEvents_id) AS id FROM (SELECT analyticsEvents_id, analyticsEvents_timestamp FROM analyticsEvents ORDER BY analyticsEvents_id ASC LIMIT " . intval($limit) . ") AS oldest WHERE analyticsEvents_timestamp >= ?", [$cutoff])[0]['id'] ?? null;
+      if ($firstKept !== null) $DBLIB->where("analyticsEvents_id", $firstKept, "<");
+      else $DBLIB->where("analyticsEvents_timestamp", $cutoff, "<"); // Every one of them has expired
+      $DBLIB->orderBy("analyticsEvents_id", "ASC");
+      $DBLIB->delete("analyticsEvents", intval($limit));
+      return max(0, (int) $DBLIB->count);
+    } catch (Exception $e) {
+      $this->resetDatabaseQuery();
+      return 0; // Housekeeping must never break the request it happens to run in
+    }
+  }
+  /**
+   * The database class only clears the conditions of the query it was building once that query has succeeded, so
+   * after catching a failed query call this, or the next query is built with the failed one's conditions and fails too.
+   */
+  function resetDatabaseQuery()
+  {
+    global $DBLIB;
+    (function () {
+      $this->reset();
+    })->call($DBLIB);
+  }
   function instanceHasUserCapacity($instanceid)
   {
     global $DBLIB;
@@ -442,6 +488,19 @@ class bCMS
     if ($userCapacity > 0 and $userUsed >= $userCapacity)
       return false;
     return true;
+  }
+  function userIsInInstance($userid, $instanceid)
+  { //Whether the user is a current (not deleted, removed or archived) member of the business
+    global $DBLIB;
+    $DBLIB->join("instancePositions", "userInstances.instancePositions_id=instancePositions.instancePositions_id", "LEFT");
+    $DBLIB->join("users", "userInstances.users_userid=users.users_userid", "LEFT");
+    $DBLIB->where("users.users_deleted", 0); //Deleting an account leaves its memberships in place
+    $DBLIB->where("userInstances.users_userid", $userid);
+    $DBLIB->where("instancePositions.instances_id", $instanceid);
+    $DBLIB->where("userInstances.userInstances_deleted", 0);
+    $DBLIB->where("instancePositions.instancePositions_deleted", 0);
+    $DBLIB->where("(userInstances.userInstances_archived IS NULL OR userInstances.userInstances_archived >= '" . date('Y-m-d H:i:s') . "')");
+    return $DBLIB->getValue("userInstances", "COUNT(*)") > 0;
   }
   function instanceHasProjectCapacity($instanceid)
   {

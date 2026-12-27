@@ -149,7 +149,10 @@
         var selectedDeviceId;
         var scanningActive = false;
 
-        if (codeReader.canEnumerateDevices) {
+        if (!window.isSecureContext) {
+            // Browsers only let a page use the camera over https (or on localhost), so say that rather than "No camera found"
+            handleDeviceHasNoCamera('<i class="fas fa-lock"></i> Camera scanning needs a secure (https) connection - browsers block camera access on pages loaded over http. Ask your server administrator to set up HTTPS for AdamRMS. You can still use a USB or Bluetooth barcode scanner, or type a barcode value manually below.');
+        } else if (codeReader.canEnumerateDevices) {
             codeReader.listVideoInputDevices().then(function(videoInputDevices) {
                 if (videoInputDevices.length < 1) {
                     throw new Error('NO-DEVICE');
@@ -216,8 +219,9 @@
             handleDeviceHasNoCamera();
         }
 
-        function handleDeviceHasNoCamera() {
+        function handleDeviceHasNoCamera(message) {
             $('#barcodeScanStartButton' + suffix).prop("disabled", true);
+            if (message) $('#errorCardContainer' + suffix).find('.alert').html(message);
             $('#errorCardContainer' + suffix).show();
             // Focus the text input since camera is not available
             $('#barcodeScanTextInput' + suffix).focus();

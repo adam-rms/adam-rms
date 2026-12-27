@@ -84,7 +84,7 @@ The account page shows a personal calendar view of all your crew assignments, gi
 
 ## Positions
 
-If you have the appropriate server permissions, the **Positions** tab shows your positions (roles) within the AdamRMS platform, including the position title and the start/end dates. Server administrators can manage positions for other users from this tab.
+If you have the appropriate server permissions, the **Positions** tab shows your positions (roles) within the AdamRMS platform, Server administrators can give other users positions from this tab, and remove them when they should no longer have them.
 
 ## Crew Roles & Projects Managed
 

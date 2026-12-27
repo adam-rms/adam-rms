@@ -30,13 +30,13 @@ $DBLIB->orderBy("clients.clients_name", "ASC");
 if (strlen($PAGEDATA['search']) > 0) {
 	//Search
 	$DBLIB->where("(
-		clients.clients_name LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' OR
-		clients.clients_address LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' OR
-		clients.clients_email LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' OR
-		clients.clients_website LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' OR
-		clients.clients_phone LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' OR
-		clients.clients_notes LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' 
-    )");
+		clients.clients_name LIKE ? OR
+		clients.clients_address LIKE ? OR
+		clients.clients_email LIKE ? OR
+		clients.clients_website LIKE ? OR
+		clients.clients_phone LIKE ? OR
+		clients.clients_notes LIKE ? 
+    )", array_fill(0, 6, '%' . $PAGEDATA['search'] . '%'));
 }
 $clients = $DBLIB->arraybuilder()->paginate('clients', $page, ["*"]);
 $PAGEDATA['pagination'] = ["page" => $page, "total" => $DBLIB->totalPages];

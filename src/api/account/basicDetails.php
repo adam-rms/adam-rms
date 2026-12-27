@@ -10,6 +10,8 @@ foreach ($_POST['formData'] as $item) {
 
 $userid = $array['users_userid'];
 if (!$AUTH->serverPermissionCheck("USERS:EDIT")) $userid = $AUTH->data['users_userid'];
+// Changing someone's email lets you reset their password, so only allow it for accounts with no more server permissions than yours
+if ($userid != $AUTH->data['users_userid'] and !$AUTH->hasServerPermissionsOf($userid)) finish(false, ["code" => "AUTH-ERROR", "message" => "You can't edit a user who has server permissions you don't"]);
 
 $DBLIB->where("users.users_deleted", 0);
 $DBLIB->where("users.users_suspended", 0);

@@ -1,4 +1,6 @@
-{# TO GET THIS TO WORK YOU NEED TO MAKE SURE THE FOLLOWING IS ALLOWED IN THE CORS CONFIG ON S3
+{# With the Local storage driver files are uploaded through api/s3files/appUploader.php and none of this applies.
+
+WITH S3, TO GET THIS TO WORK YOU NEED TO MAKE SURE THE FOLLOWING IS ALLOWED IN THE CORS CONFIG ON S3
 
 Allowed Methods = PUT & POST
 ALlowed Headers = (ideally you want x-amz-meta-* but DigitalOcean don't allow that in the way aws does)
@@ -39,10 +41,13 @@ x-amz-meta-size
             },
             meta: {
                 "typeid": "{{ typeId }}",
-                "subtype": "{{ subTypeId }}"
+                "subtype": "{{ subTypeId }}",
+                "typename": "{{ type }}",
+                "public": "{{ (publicBool ? 1 : 0) }}"
             },
             onBeforeFileAdded: (currentFile, files) => {
                 var updatedFile = currentFile;
+                updatedFile.meta.filename = currentFile.name; //The name it had on the user's computer
                 var safeFilename = currentFile.name.replace(/[^a-z0-9]/gi, '').toLowerCase() + "." + getExtension(currentFile.name);
                 updatedFile.name = "uploads/" + "{{ type }}" + "/" + Date.now() + "-" + (Math.floor(Math.random() * (99999999999999999999 - 9999999999 + 1)) + 9999999999) + "." + getExtension(currentFile.name);
                 return updatedFile;
@@ -86,6 +91,15 @@ x-amz-meta-size
                     } }
                 {% endif %}
             ]
+        {% if CONFIG.FILES_STORAGE_DRIVER == "Local" %}
+        }).use(Uppy.XHRUpload, {
+            // With the Local storage driver files are uploaded to AdamRMS itself, which stores and records them
+            endpoint: '{{ CONFIG.ROOTURL }}/api/s3files/appUploader.php',
+            fieldName: 'file',
+            formData: true,
+            metaFields: ['filename', 'typeid', 'subtype', 'typename', 'public'],
+            limit: 2
+        {% else %}
         }).use(Uppy.AwsS3, {
             metaFields: ['name','typeid','subtype'],
             getUploadParameters (file) {
@@ -116,6 +130,7 @@ x-amz-meta-size
                     }
                 })
             }
+        {% endif %}
         /*}).use(Uppy.ImageEditor, {
             quality: 0.8,
             cropperOptions: {
@@ -144,6 +159,9 @@ x-amz-meta-size
                 'video-audio'
             ]
         }).on('upload-success', (file, response) => {
+            {% if CONFIG.FILES_STORAGE_DRIVER == "Local" %}
+            {{ thisElementID }}Uploaded(response.body); // appUploader.php has already recorded the file
+            {% else %}
             $.ajax({
                 url: "{{ CONFIG.ROOTURL }}/api/s3files/uploadSuccess.php",
                 type: "JSON",
@@ -156,28 +174,31 @@ x-amz-meta-size
                     "subtype":  file.meta.subtype,
                     "originalName": file.data.name
                 },
-                success: function (result) {
-                    if (!result.result) {
-                        bootbox.alert("Sorry - Upload encountered a problem", function () {
-                            location.reload();
-                        });
-                    } else {
-                        var responseJson = result.response;
-                        var url = responseJson.url;
-                        {% block success %}
-                        {% endblock %}
-                        {% if resetAfter is defined and resetAfter %}
-                            uppy.reset();
-                        {% endif %}
-                    }
-                },
+                success: {{ thisElementID }}Uploaded,
                 error: function (error) {
                     bootbox.alert("Sorry - Upload encountered a problem", function () {
                         location.reload();
                     });
                 }
             });
+            {% endif %}
         })
+
+        function {{ thisElementID }}Uploaded(result) {
+            if (!result || !result.result) {
+                bootbox.alert("Sorry - Upload encountered a problem" + (result && result.error && result.error.message ? ": " + result.error.message : ""), function () {
+                    location.reload();
+                });
+            } else {
+                var responseJson = result.response;
+                var url = responseJson.url;
+                {% block success %}
+                {% endblock %}
+                {% if resetAfter is defined and resetAfter %}
+                    uppy.reset();
+                {% endif %}
+            }
+        }
 
         //Update the theme when a themChange is triggered.
         $(document).on('themeChange', function(event, theme) {

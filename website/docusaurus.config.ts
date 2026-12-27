@@ -11,30 +11,62 @@ if (!fs.existsSync("./api-docs")) {
   fs.mkdirSync("./api-docs", { recursive: true });
 }
 
-// Microsoft Clarity project ID for adam-rms.com — hardcoded as this website is
-// only ever deployed by the AdamRMS team, not by self-hosters.
-const CLARITY_PROJECT_ID = "ree0pnhyh9";
-
 const config: Config = {
   title: "AdamRMS",
-  // Inject Clarity on production builds only so that development previews do not
-  // pollute analytics data.
-  headTags: production
-    ? [
-        {
-          tagName: "script",
-          attributes: { type: "text/javascript" },
-          innerHTML: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY_PROJECT_ID}");`,
-        },
-      ]
-    : [],
+  headTags: [
+    {
+      tagName: "link",
+      attributes: {
+        rel: "icon",
+        href: "/img/logoicon.svg",
+        type: "image/svg+xml",
+      },
+    },
+    {
+      tagName: "link",
+      attributes: {
+        rel: "apple-touch-icon",
+        href: "/img/apple-touch-icon.png",
+      },
+    },
+    {
+      tagName: "link",
+      attributes: { rel: "manifest", href: "/site.webmanifest" },
+    },
+    {
+      tagName: "script",
+      attributes: { type: "application/ld+json" },
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://open-source.adam-rms.com/#organization",
+            name: "AdamRMS",
+            url: "https://open-source.adam-rms.com",
+            logo: "https://open-source.adam-rms.com/img/logosmall.png",
+            sameAs: ["https://github.com/adam-rms"],
+          },
+          {
+            "@type": "SoftwareApplication",
+            name: "AdamRMS",
+            url: "https://open-source.adam-rms.com",
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            license: "https://www.gnu.org/licenses/agpl-3.0.html",
+            publisher: { "@id": "https://open-source.adam-rms.com/#organization" },
+          },
+        ],
+      }),
+    },
+  ],
   tagline:
     "AdamRMS is a free, open source advanced Rental Management System for Theatre, AV & Broadcast",
-  url: "https://adam-rms.com",
+  url: "https://open-source.adam-rms.com",
   baseUrl: "/",
   onBrokenLinks: "warn",
   noIndex: !production,
-  favicon: "img/favicon.ico",
+  favicon: "favicon.ico",
   markdown: {
     hooks: {
       onBrokenMarkdownLinks: "warn",
@@ -45,6 +77,24 @@ const config: Config = {
   plugins: [
     "@docusaurus/plugin-ideal-image",
     "docusaurus-plugin-sass",
+    [
+      "docusaurus-plugin-llms",
+      {
+        docsDir: [
+          { path: "docs", routeBasePath: "docs/v1", label: "Documentation" },
+        ],
+        includeOrder: [
+          "docs/user-guide/**",
+          "docs/hosting/**",
+          "docs/contributor/**",
+        ],
+        rootContent:
+          "AdamRMS is a free, open source (AGPLv3) rental management system for theatre, AV and broadcast. This site documents the open source, self-hosted edition, which is maintained by its community. Hosted AdamRMS accounts are at https://adam-rms.com. The REST API is described by the OpenAPI spec at https://open-source.adam-rms.com/apiDocs.yaml. Every page below is available as Markdown, and https://open-source.adam-rms.com/llms-full.txt has them all in one file.",
+        generateMarkdownFiles: true,
+        excludeImports: true,
+        removeDuplicateHeadings: true,
+      },
+    ],
     ...(apiSpecExists
       ? [
           [
@@ -87,10 +137,6 @@ const config: Config = {
       },
       items: [
         {
-          label: "Pricing",
-          to: "/pricing",
-        },
-        {
           type: "doc",
           docId: "user-guide/intro",
           position: "left",
@@ -117,20 +163,17 @@ const config: Config = {
           label: "API Documentation",
         },
         {
-          label: "Environment",
-          to: "/environment",
-        },
-        {
-          href: "https://dash.adam-rms.com",
-          label: "Login",
+          href: "https://github.com/adam-rms/adam-rms",
+          label: "GitHub",
           position: "right",
         },
       ],
     },
     footer: {
       style: "dark",
-      copyright: `Copyright © 2019-${new Date().getFullYear()} Bithell Studios Ltd. <a href="/legal">Terms</a>`,
+      copyright: `Copyright © 2019-${new Date().getFullYear()} Bithell Studios Ltd. <a href="/legal">Legal</a>`,
     },
+    metadata: [{ name: "theme-color", content: "#f77e9d" }],
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
@@ -140,7 +183,7 @@ const config: Config = {
       announcementBar: {
         id: "dev_build",
         content:
-          'This is a draft version of our website, to view the current version please visit <a href="https://adam-rms.com/">adam-rms.com</a>',
+          'This is a draft version of our website, to view the current version please visit <a href="https://open-source.adam-rms.com/">open-source.adam-rms.com</a>',
         backgroundColor: "#fafbfc",
         textColor: "#091E42",
         isCloseable: false,
@@ -181,9 +224,7 @@ const config: Config = {
             },
           },
         },
-        blog: {
-          showReadingTime: true,
-        },
+        blog: false,
         theme: {
           customCss: "./src/css/custom.css",
         },

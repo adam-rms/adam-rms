@@ -85,6 +85,7 @@ class bID
             //Download the user
             $DBLIB->where("users_userid", $this->token["users_userid"]);
             $DBLIB->where("users_deleted", 0);
+            if ($this->token["authTokens_adminId"] == null) $DBLIB->where("users_suspended", 0); // A suspended user can't use any token, but an admin can still view the site as them
             $this->data = $DBLIB->getOne("users");
             if (!$this->data) throw new AuthFail('User not found');
 
@@ -105,20 +106,22 @@ class bID
 
 
         // Get the users server permissions
-        $DBLIB->orderBy("positions_rank", "ASC");
-        $DBLIB->orderBy("positions_displayName", "ASC");
-        $DBLIB->join("positions", "userPositions.positions_id=positions.positions_id", "LEFT");
-        $DBLIB->where("users_userid", $this->data['users_userid']);
-        $positions = $DBLIB->get("userPositions");
+        $positions = [];
+        if ($this->login) { // Nobody is logged in, so there are no positions to look up
+            $DBLIB->orderBy("positions_rank", "ASC");
+            $DBLIB->orderBy("positions_displayName", "ASC");
+            $DBLIB->join("positions", "userPositions.positions_id=positions.positions_id", "LEFT");
+            $DBLIB->where("users_userid", $this->data['users_userid']);
+            $positions = $DBLIB->get("userPositions");
+        }
         $this->data['positions'] = [];
         $permissionCodes = [];
+        $positionsGroupsActions = $this->positionsGroupsActions($positions);
         foreach ($positions as $position) {
             $this->data['positions'][] = $position;
-            $position['groups'] = explode(",", $position['positions_positionsGroups']);
+            $position['groups'] = explode(",", (string) $position['positions_positionsGroups']);
             foreach ($position['groups'] as $positiongroup) {
-                $DBLIB->where("positionsGroups_id", $positiongroup);
-                $positiongroup = $DBLIB->getone("positionsGroups", ["positionsGroups_actions"]);
-                $permissionCodes = array_merge($permissionCodes, explode(",", $positiongroup['positionsGroups_actions']), explode(",", $position['userPositions_extraPermissions']));
+                $permissionCodes = array_merge($permissionCodes, explode(",", (string) ($positionsGroupsActions[intval($positiongroup)] ?? "")), explode(",", (string) $position['userPositions_extraPermissions']));
             }
         }
 
@@ -131,14 +134,17 @@ class bID
         $this->serverPermissions = array_unique($this->serverPermissions);
 
         // Get the users instance permissions
-        $DBLIB->orderBy("instances.instances_id", "ASC");
-        $DBLIB->join("instancePositions", "userInstances.instancePositions_id=instancePositions.instancePositions_id", "LEFT");
-        $DBLIB->join("instances", "instancePositions.instances_id=instances.instances_id", "LEFT");
-        $DBLIB->where("users_userid", $this->data['users_userid']);
-        $DBLIB->where("userInstances_deleted", 0);
-        $DBLIB->where("(userInstances.userInstances_archived IS NULL OR userInstances.userInstances_archived >= '" . date('Y-m-d H:i:s') . "')");
-        $DBLIB->where("instances.instances_deleted", 0);
-        $instances = $DBLIB->get("userInstances", null, ["instancePositions.*", "instances.*", "userInstances.*"]);
+        $instances = [];
+        if ($this->login) { // Nobody is logged in, so there are no businesses to look up
+            $DBLIB->orderBy("instances.instances_id", "ASC");
+            $DBLIB->join("instancePositions", "userInstances.instancePositions_id=instancePositions.instancePositions_id", "LEFT");
+            $DBLIB->join("instances", "instancePositions.instances_id=instances.instances_id", "LEFT");
+            $DBLIB->where("users_userid", $this->data['users_userid']);
+            $DBLIB->where("userInstances_deleted", 0);
+            $DBLIB->where("(userInstances.userInstances_archived IS NULL OR userInstances.userInstances_archived >= '" . date('Y-m-d H:i:s') . "')");
+            $DBLIB->where("instances.instances_deleted", 0);
+            $instances = $DBLIB->get("userInstances", null, ["instancePositions.*", "instances.*", "userInstances.*"]);
+        }
         $this->data['instances'] = [];
         $this->data['instance_ids'] = [];
         foreach ($instances as $instance) {
@@ -200,10 +206,49 @@ class bID
 
     
 
+    // The actions of every position group the given positions are in, keyed by group id, in one query rather than one per group
+    private function positionsGroupsActions($positions) {
+        global $DBLIB;
+        $groupIds = [];
+        foreach ($positions as $position) {
+            foreach (explode(",", (string) $position['positions_positionsGroups']) as $positiongroup) {
+                $groupIds[intval($positiongroup)] = true;
+            }
+        }
+        if (count($groupIds) < 1) return [];
+        $DBLIB->where("positionsGroups_id", array_keys($groupIds), "IN");
+        $actions = [];
+        foreach ($DBLIB->get("positionsGroups", null, ["positionsGroups_id", "positionsGroups_actions"]) as $group) {
+            $actions[$group['positionsGroups_id']] = (string) $group['positionsGroups_actions'];
+        }
+        return $actions;
+    }
+
     public function serverPermissionCheck($permissionKey) {
         if (!$this->login) return false; //Not logged in
         if (in_array($permissionKey, $this->serverPermissions)) return true;
         else return false;
+    }
+
+    // Whether this user has every server permission that $userid has, so changing that account (e.g. the email a password reset goes to) can't gain them any
+    public function hasServerPermissionsOf($userid) {
+        global $DBLIB, $serverActions;
+        if (!$this->login) return false; //Not logged in
+        // The same positions the constructor counts
+        $DBLIB->join("positions", "userPositions.positions_id=positions.positions_id", "LEFT");
+        $DBLIB->where("users_userid", $userid);
+        $positions = $DBLIB->get("userPositions", null, ["positions.positions_positionsGroups", "userPositions.userPositions_extraPermissions"]);
+        $positionsGroupsActions = $this->positionsGroupsActions($positions);
+        foreach ($positions as $position) {
+            $permissionCodes = explode(",", (string) $position['userPositions_extraPermissions']);
+            foreach (explode(",", (string) $position['positions_positionsGroups']) as $positiongroup) {
+                if (isset($positionsGroupsActions[intval($positiongroup)])) $permissionCodes = array_merge($permissionCodes, explode(",", $positionsGroupsActions[intval($positiongroup)]));
+            }
+            foreach ($permissionCodes as $permission) {
+                if (in_array($permission, array_keys($serverActions)) and !in_array($permission, $this->serverPermissions)) return false;
+            }
+        }
+        return true;
     }
 
     public function instancePermissionCheck($permissionKey) {
@@ -325,6 +370,21 @@ class bID
         else return false;
     }
 
+    /**
+     * A free username for an account created by signing in with Google or Microsoft. Built from the person's name,
+     * or the start of their email address if the provider gave no usable name, so it is never empty.
+     */
+    public function generateUsername($firstName, $lastName, $email)
+    {
+        $username = preg_replace("/[^a-zA-Z0-9]+/", "", $firstName . $lastName);
+        if (strlen($username) < 1) $username = preg_replace("/[^a-zA-Z0-9]+/", "", explode("@", (string) $email)[0]);
+        if (strlen($username) < 1) $username = "user";
+        while ($this->usernameTaken($username)) {
+            $username .= "1";
+        }
+        return $username;
+    }
+
     function verifyEmail($userid = null)
     { //Verify a user's E-Mail address
         global $DBLIB, $CONFIG;
@@ -389,6 +449,7 @@ class bID
         $DBLIB->where("users_email", $email);
         $DBLIB->where("users_emailVerified", 1);
         $DBLIB->where("users_email IS NOT NULL");
+        $DBLIB->where("users_suspended", 0);
         $userID = $DBLIB->getValue("users", "users_userid");
         if (!$userID) return false;
 

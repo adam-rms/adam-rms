@@ -6,7 +6,7 @@ use Money\Money;
 
 if (!$AUTH->instancePermissionCheck("PROJECTS:PROJECT_ASSETS:CREATE:ASSIGN_AND_UNASSIGN") or !isset($_POST['projects_id'])) die("404");
 
-$DBLIB->where("projects.instances_id", $AUTH->data['instance_ids'], 'IN');
+$DBLIB->where("projects.instances_id", $AUTH->data['instance']['instances_id']);
 $DBLIB->where("projects.projects_deleted", 0);
 $DBLIB->where("projects.projects_id", $_POST['projects_id']);
 $project = $DBLIB->getone("projects", ["projects_id","projects_dates_deliver_start","projects_dates_deliver_end","projects_defaultDiscount","projects_name"]);
@@ -19,35 +19,18 @@ $projectFinanceCacher = new projectFinanceCacher($project['projects_id']);
 $priceMaths = $projectFinanceHelper->durationMaths($project['projects_id']);
 
 $assetRequiredFields = ["assetTypes_name","assets_tag","assets_id","assets_dayRate","assets_weekRate","assetTypes_dayRate","assetTypes_weekRate","assetTypes_mass","assetTypes_value","assets_value","assets_mass","assets_assetGroups"];
-$assetTypeId = null;
-if (isset($_POST['assetTypes_id'])) {
-    $assetTypeId = intval($_POST['assetTypes_id']);
-    if ($assetTypeId < 1) finish(false,["message"=>"Invalid asset type"]);
-}
 
 if (isset($_POST['assetGroups_id'])) {
-    $groupIds = $_POST['assetGroups_id'];
-    if (!is_array($groupIds)) $groupIds = [$groupIds];
-    $groupIds = array_values(array_unique(array_map('intval', $groupIds)));
-    $groupIds = array_filter($groupIds, function ($groupId) {
-        return $groupId > 0;
-    });
-    $groupIds = array_values($groupIds);
-    if (count($groupIds) < 1) finish(false,["message"=>"Group not found"]);
-
     $DBLIB->where("(users_userid IS NULL OR users_userid = '" . $AUTH->data['users_userid'] . "')");
     $DBLIB->where("instances_id",$AUTH->data['instance']["instances_id"]);
-    $DBLIB->where("assetGroups_id", $groupIds, "IN");
+    $DBLIB->where("assetGroups_id", $_POST['assetGroups_id']);
     $DBLIB->where("assetGroups_deleted",0);
-    $groups = $DBLIB->get("assetGroups", null,["assetGroups_id"]);
-    if (!$groups or count($groups) != count($groupIds)) finish(false,["message"=>"Group not found"]);
+    $group = $DBLIB->getOne("assetGroups",["assetGroups_id"]);
+    if (!$group) finish(false,["message"=>"Group not found"]);
 
-    $groupWhere = [];
-    foreach ($groupIds as $groupId) $groupWhere[] = "FIND_IN_SET(" . (int)$groupId . ", assets.assets_assetGroups)";
-    $DBLIB->where("(" . implode(" OR ", $groupWhere) . ")");
-    if ($assetTypeId !== null) $DBLIB->where("assets.assetTypes_id", $assetTypeId);
+    $DBLIB->where("FIND_IN_SET(" . $group['assetGroups_id'] . ", assets.assets_assetGroups)");
 } elseif (isset($_POST['assets_id'])) $DBLIB->where("assets_id", $_POST['assets_id']);
-elseif ($assetTypeId !== null) $DBLIB->where("assets.assetTypes_id", $assetTypeId);
+elseif (isset($_POST['assetTypes_id'])) $DBLIB->where("assets.assetTypes_id", $_POST['assetTypes_id']);
 elseif ($AUTH->instancePermissionCheck("PROJECTS:PROJECT_ASSETS:CREATE:ASSIGN_ALL_BUSINESS_ASSETS")) {
     $DBLIB->where("(assets_linkedTo IS NULL)"); //We'll handle linked assets later in the script but for now add all assets
     $DBLIB->where("assets.instances_id", $AUTH->data['instance']['instances_id']);
@@ -55,6 +38,14 @@ elseif ($AUTH->instancePermissionCheck("PROJECTS:PROJECT_ASSETS:CREATE:ASSIGN_AL
 $DBLIB->where("(assets.assets_endDate IS NULL OR assets.assets_endDate >= '" . $project["projects_dates_deliver_end"] . "')");
 $DBLIB->where("assets.instances_id", $AUTH->data['instance_ids'], 'IN');
 $DBLIB->where("assets_deleted", 0);
+if (isset($_POST['assets_ids'])) {
+    //Narrows whichever set of assets was chosen above to the ones listed, such as the ones a search of an asset type found
+    $onlyAssetIds = array_values(array_filter(array_map('intval', explode(",", strval($_POST['assets_ids']))), function ($assetId) {
+        return $assetId > 0;
+    }));
+    if (count($onlyAssetIds) < 1) finish(false,["message"=>"No assets to add"]);
+    $DBLIB->where("assets.assets_id", $onlyAssetIds, "IN");
+}
 $DBLIB->join("assetTypes","assets.assetTypes_id=assetTypes.assetTypes_id", "LEFT");
 $assetIDs = $DBLIB->get("assets", null, $assetRequiredFields);
 
@@ -192,6 +183,14 @@ Requires Instance Permission PROJECTS:PROJECT_ASSETS:CREATE:ASSIGN_AND_UNASSIGN
  *         required="false", 
  *         @OA\Schema(
  *             type="number"), 
+ *         ), 
+ *     @OA\Parameter(
+ *         name="assets_ids",
+ *         in="query",
+ *         description="Comma-separated Asset IDs: only these assets, of the ones the other parameters select, are assigned",
+ *         required="false", 
+ *         @OA\Schema(
+ *             type="string"), 
  *         ), 
  * )
  */

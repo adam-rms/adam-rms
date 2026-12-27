@@ -70,11 +70,8 @@ $lastLoginByUser = [];
 $lastAnalyticsByUser = [];
 
 if (count($userIds) > 0) {
-    // Fetch current positions for all users on this page
+    // Fetch the positions of all users on this page
     $DBLIB->where("users_userid", $userIds, "IN");
-    $now = date('Y-m-d H:i:s');
-    $DBLIB->where("userPositions_end >= '" . $now . "'");
-    $DBLIB->where("userPositions_start <= '" . $now . "'");
     $DBLIB->orderBy("positions_rank", "ASC");
     $DBLIB->orderBy("positions_displayName", "ASC");
     $DBLIB->join("positions", "positions.positions_id=userPositions.positions_id", "LEFT");
@@ -91,7 +88,7 @@ if (count($userIds) > 0) {
     $DBLIB->where("instances.instances_deleted", 0);
     $DBLIB->join("instancePositions", "userInstances.instancePositions_id=instancePositions.instancePositions_id", "LEFT");
     $DBLIB->join("instances", "instancePositions.instances_id=instances.instances_id", "LEFT");
-    $allInstances = $DBLIB->get("userInstances", null, ["userInstances.users_userid", "instances.instances_name", "instances.instances_planName", "userInstances.userInstances_label", "userInstances.userInstances_archived", "instancePositions.instancePositions_displayName"]);
+    $allInstances = $DBLIB->get("userInstances", null, ["userInstances.users_userid", "instances.instances_name", "userInstances.userInstances_label", "userInstances.userInstances_archived", "instancePositions.instancePositions_displayName"]);
     if ($allInstances) {
         foreach ($allInstances as $inst) {
             $instancesByUser[$inst['users_userid']][] = $inst;

@@ -43,8 +43,8 @@ $DBLIB->where("projects.projects_parent_project_id IS NULL");
 if (strlen($PAGEDATA['search']) > 0) {
     //Search
     $DBLIB->where("(
-		projects.projects_name LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%'
-    )");
+		projects.projects_name LIKE ?
+    )", ['%' . $PAGEDATA['search'] . '%']);
 }
 if ($PAGEDATA['CLIENT']) $DBLIB->where("projects.clients_id", $PAGEDATA['CLIENT']['clients_id']);
 if ($PAGEDATA['LOCATION']) $DBLIB->where("projects.locations_id", $PAGEDATA['LOCATION']['locations_id']);

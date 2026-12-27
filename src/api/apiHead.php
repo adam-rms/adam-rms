@@ -20,6 +20,16 @@ foreach ($_GET as $key=>$item) {
 }
 //POST is now the authoritarian copy
 
+//Many endpoints use the names of the fields they're sent as column names, which the database class doesn't escape, so drop any name that isn't a plain identifier
+foreach (array_keys($_POST) as $key) {
+    if (!preg_match('/^\w+$/', $key)) unset($_POST[$key]);
+}
+if (isset($_POST['formData']) and is_array($_POST['formData'])) {
+    $_POST['formData'] = array_values(array_filter($_POST['formData'], function ($item) {
+        return is_array($item) and isset($item['name']) and is_string($item['name']) and preg_match('/^\w+$/', $item['name']);
+    }));
+}
+
 
 require_once __DIR__ . '/../common/head.php';
 require_once __DIR__ . '/notifications/main.php';
@@ -28,7 +38,8 @@ if (getenv('DEV_MODE') == "true") {
     error_reporting(E_ERROR | E_PARSE);
     ini_set('display_errors', 1);
 } else {
-    error_reporting(0);
+    // Errors are logged rather than shown - see common/head.php
+    error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED & ~E_USER_DEPRECATED);
     ini_set('display_errors', 0);
 }
 
@@ -67,7 +78,7 @@ class assetAssignmentSelector
         if ($assignmentid) $DBLIB->where("assetsAssignments_id", $assignmentid);
         elseif ($linkedassigmentid) $DBLIB->where("assetsAssignments_linkedTo", $linkedassigmentid);
         else return false;
-        $DBLIB->where("projects.instances_id", $AUTH->data['instance_ids'], 'IN');
+        $DBLIB->where("projects.instances_id", $AUTH->data['instance']['instances_id']);
         $DBLIB->where("projects.projects_deleted", 0);
         $DBLIB->where("assets_deleted", 0);
         $DBLIB->where("assetsAssignments_deleted", 0);

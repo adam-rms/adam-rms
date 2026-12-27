@@ -125,11 +125,12 @@ if (count($PAGEDATA['assets']) == 1) {
     unset($assetsLinked);
 
     //Groups
-    if ($PAGEDATA['assets'][0]['assets_assetGroups']) {
+    $groupIds = array_values(array_filter(explode(",", (string) $PAGEDATA['assets'][0]['assets_assetGroups']), 'ctype_digit'));
+    if (count($groupIds) > 0) {
         $DBLIB->where("(users_userid IS NULL OR users_userid = '" . $AUTH->data['users_userid'] . "')");
         $DBLIB->where("instances_id", $PAGEDATA['ASSET_INSTANCE']["instances_id"]);
         $DBLIB->where("assetGroups_deleted", 0);
-        $DBLIB->where("assetGroups_id IN (" . $PAGEDATA['assets'][0]['assets_assetGroups'] . ")");
+        $DBLIB->where("assetGroups_id", $groupIds, "IN");
         $PAGEDATA['assets'][0]['groups'] = $DBLIB->get("assetGroups", null, ["assetGroups_id", "assetGroups_name"]);
     } else $PAGEDATA['assets'][0]['groups'] = [];
 
