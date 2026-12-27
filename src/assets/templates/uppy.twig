@@ -188,7 +188,7 @@ x-amz-meta-size
 
         function {{ thisElementID }}Uploaded(result) {
             if (!result || !result.result) {
-                bootbox.alert("Sorry - Upload encountered a problem" + (result && result.error && result.error.message ? ": " + result.error.message : ""), function () {
+                bootbox.alert("Sorry - Upload encountered a problem" + (result && result.error && result.error.message ? ": " + escapeHtml(result.error.message) : ""), function () {
                     location.reload();
                 });
             } else {

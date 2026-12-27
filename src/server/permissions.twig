@@ -102,7 +102,7 @@ $(document).ready(function() {
 					$("#loading").hide();
                     location.reload();
 				} else {
-					bootbox.alert(result + "Sorry - Operation could not be completed! Please try again!", function() {
+					bootbox.alert(escapeHtml(result) + "Sorry - Operation could not be completed! Please try again!", function() {
 						location.reload();
 					});
 				}

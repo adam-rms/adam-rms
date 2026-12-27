@@ -36,7 +36,7 @@
 		<!-- Bootstrap 3.3.5 -->
 		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/bootstrap/4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 		<!--Bootbox -->
-		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/bootbox/5.3.4/dist/bootbox.min.js"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/bootbox/6.0.4/dist/bootbox.min.js"></script>
 		<!--Scrollbars-->
 		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/overlayscrollbars/1.12.0/js/OverlayScrollbars.min.js"></script>
 		<link
@@ -71,7 +71,7 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
 		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/sweetalert2/8.19.0/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/libs/sweetalert2/sweetAlert2-bootstrap-4.min.css"/>
 
-		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/moment/2.24.0/min/moment.min.js"></script>
+		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/moment/2.31.0/min/moment.min.js"></script>
 		<link rel="stylesheet" href="{{ CONFIG.ROOTURL }}/static-assets/npm/daterangepicker/3.0.5/daterangepicker.css"/>
 		<script src="{{ CONFIG.ROOTURL }}/static-assets/npm/daterangepicker/3.0.5/daterangepicker.js"></script>
 
@@ -99,6 +99,13 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
                 }
                 function aTag(number) {
                 return number;
+                }
+                // Bootbox and SweetAlert2 show their text as HTML, so anything a person typed or the server
+                // sent has to go through this before it is put in a dialog
+                function escapeHtml(text) {
+                return String(text === null || text === undefined ? "" : text).replace(/[&<>"']/g, function (character) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+                });
                 }
                 function insertURLQueryParam(key, value) {
                 // https://stackoverflow.com/questions/486896/adding-a-parameter-to-the-url-with-javascript
@@ -154,7 +161,7 @@ ignoreURLs: ['searchUser.php'] // Ignore user searches
                         }
                         bootbox.alert(
                             "{{ CONFIG.PROJECT_NAME }} encountered an error.{% if CONFIG.LINKS_SUPPORTURL|length > 0 %} <a href='{{ CONFIG.LINKS_SUPPORTURL }}' target='_blank'>Contact Support</a>{% endif %}<br/><br/>" +
-                            errorMessage,
+                            escapeHtml(errorMessage),
                         function () {
                             if (reloadIfError) {
                             location.reload();

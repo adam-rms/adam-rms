@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures";
+import { test, expect, login } from "../fixtures";
 import { BASE_URL } from "../env";
 import { blockOtherSites } from "../offline";
 import { dbQuery, seedTenants, test as tenantTest } from "../tenants";
@@ -55,7 +55,7 @@ test("a logged-in page gets its libraries from this server, and works with every
     pace: "function",
     slick: "function",
     sweetAlert: "function",
-    moment: "2.24.0",
+    moment: "2.31.0",
     dateRangePicker: "function",
     select2: "function",
   });
@@ -129,3 +129,122 @@ tenantTest("a business's public vacancies page gets its libraries from this serv
   }
 });
 
+
+/**
+ * The libraries that single pages load. These tests use what AdamRMS uses of each, so that an upgrade which
+ * changes it is noticed.
+ */
+tenantTest.describe("the libraries that single pages load", () => {
+  tenantTest.beforeEach(async ({ page, tenants: { a, password } }) => {
+    await blockOtherSites(page.context());
+    await login(page, a.users.full.email, password);
+  });
+
+  tenantTest("DataTables sorts and searches the users table", async ({ page, tenants: { a } }) => {
+    await page.goto("/instances/users.php", { waitUntil: "load" });
+    expect(await page.evaluate(() => (window as any).jQuery.fn.dataTable.version)).toBe("1.13.11");
+    const rows = page.locator("#userTable tbody tr");
+    await expect(page.locator("#userTable_info")).toContainText("Showing 1 to");
+    const before = await rows.count();
+    expect(before).toBeGreaterThan(1);
+    await page.locator("#userTable_filter input").fill(a.users.full.email);
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText(a.users.full.email);
+    await page.locator("#userTable_filter input").fill("");
+    await expect(rows).toHaveCount(before);
+  });
+
+  tenantTest("jQuery UI makes the project statuses list sortable", async ({ page }) => {
+    await page.goto("/instances/projectStatuses.php", { waitUntil: "load" });
+    expect(await page.evaluate(() => (window as any).jQuery.ui.version)).toBe("1.14.2");
+    await expect(page.locator("#pageListSortable.ui-sortable")).toBeVisible();
+    const order = await page.evaluate(() => (window as any).jQuery("#pageListSortable").sortable("toArray", { attribute: "value" }));
+    expect(order.length).toBeGreaterThan(1);
+  });
+
+  tenantTest("Summernote edits a page's text, and its toolbar icons come from this server", async ({ page, tenants: { a } }) => {
+    const fonts: string[] = [];
+    page.on("response", (response) => {
+      if (/\/static-assets\/npm\/summernote\/.*\/font\//.test(response.url())) fonts.push(`${response.status()}`);
+    });
+    await page.goto(`/cms/edit.php?p=${a.cmsPageId}`, { waitUntil: "load" });
+    expect(await page.evaluate(() => (window as any).jQuery.summernote.version)).toBe("0.10.1");
+    expect(await page.evaluate(() => {
+      const $ = (window as any).jQuery;
+      $("#summernote").summernote("code", "<p>Hello <b>there</b></p>");
+      return $("#summernote").summernote("code");
+    })).toBe("<p>Hello <b>there</b></p>");
+    expect(await page.locator(".note-editor .note-toolbar button").count()).toBeGreaterThan(10);
+    await page.evaluate(() => document.fonts.load('16px "summernote"'));
+    expect(await page.evaluate(() => document.fonts.check('16px "summernote"'))).toBe(true);
+    expect(fonts).toEqual(["200"]);
+  });
+
+  tenantTest("a dialog shows text from the server as text, not as HTML", async ({ page }) => {
+    await page.goto("/clients.php", { waitUntil: "load" });
+    const attack = `<img src=x onerror="window.ranScript = true"> & 'quoted' "text"`;
+    expect(await page.evaluate((text) => (window as any).escapeHtml(text), attack)).toBe(
+      "&lt;img src=x onerror=&quot;window.ranScript = true&quot;&gt; &amp; &#39;quoted&#39; &quot;text&quot;",
+    );
+    expect(await page.evaluate(() => [(window as any).escapeHtml(null), (window as any).escapeHtml(undefined), (window as any).escapeHtml(0)])).toEqual(["", "", "0"]);
+
+    // The error a failed request shows comes from the server, and can repeat what somebody typed
+    await page.route("**/api/made/up.php", (route) =>
+      route.fulfill({ contentType: "application/json", body: JSON.stringify({ result: false, error: { code: null, message: attack } }) }),
+    );
+    await page.evaluate(() => (window as any).ajaxcall("made/up.php", {}, () => {}, false));
+    const dialog = page.locator(".bootbox.modal");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".bootbox-body")).toContainText(attack);
+    await expect(dialog.locator("img")).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).ranScript)).toBeUndefined();
+  });
+
+  tenantTest("a business name with script characters in it is only ever text on the barcode page", async ({ page, tenants: { a } }) => {
+    const name = "Evil `${window.ranScript = true}` \\ <img src=x onerror=\"window.ranScript = true\">";
+    dbQuery("UPDATE instances SET instances_name = ? WHERE instances_id = ?", [name, a.instanceId]);
+    try {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto("/maintenance/barcode.php", { waitUntil: "load" });
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => (window as any).ranScript)).toBeUndefined();
+      // The page's own copy of the name is the name, escaped for HTML
+      expect(await page.evaluate(() => {
+        const holder = document.createElement("div");
+        holder.innerHTML = (window as any).businessName;
+        return [holder.textContent, holder.children.length];
+      })).toEqual([name, 0]);
+
+      // Names the server sends while scanning are shown as text too: the location label and a scanned asset's card
+      const markup = '<img src=x onerror="window.ranScript = true">';
+      await page.evaluate((text) => {
+        const w = window as any;
+        w.setScanLocation(1, text, "barcode");
+        w.appendAssetToList({ assets_tag: text, assetTypes_name: text, assetCategoriesGroups_name: text, assetCategories_name: text, manufacturers_name: text, assetTypes_id: 1, assets_id: 1 }, text);
+      }, markup);
+      await expect(page.locator("#currentLocationText")).toHaveText(`Current Location: ${markup}`);
+      await expect(page.locator("#assetsScannedList h2")).toHaveText(`${markup} ${markup}`);
+      await expect(page.locator("#currentLocationText img, #assetsScannedList img")).toHaveCount(0);
+      expect(await page.evaluate(() => (window as any).ranScript)).toBeUndefined();
+      await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.startsWith("adamrms-barcode-scan-location")) localStorage.removeItem(key); });
+    } finally {
+      // The seeding finds a business by its name, so the name has to go back before anything is seeded again
+      dbQuery("UPDATE instances SET instances_name = ? WHERE instances_id = ?", [`${a.marker} Ltd`, a.instanceId]);
+    }
+  });
+
+  tenantTest("Bootbox asks for a value and hands it back", async ({ page }) => {
+    await page.goto("/clients.php", { waitUntil: "load" });
+    await page.evaluate(() => {
+      (window as any).bootbox.prompt({ title: "Name of the thing", value: "first", callback: (result: string | null) => ((window as any).answer = result) });
+    });
+    const dialog = page.locator(".bootbox.modal");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Name of the thing");
+    await dialog.locator("input.bootbox-input").fill("second");
+    await dialog.getByRole("button", { name: "OK" }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).answer)).toBe("second");
+  });
+});
