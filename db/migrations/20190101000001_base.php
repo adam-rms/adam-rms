@@ -19,7 +19,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('actions_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('actions_name', 'string', [
                 'null' => false,
@@ -69,7 +69,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('actionsCategories_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('actionsCategories_name', 'string', [
                 'null' => false,
@@ -97,7 +97,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetCategories_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assetCategories_name', 'string', [
                 'null' => false,
@@ -166,7 +166,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetCategoriesGroups_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assetCategoriesGroups_name', 'string', [
                 'null' => false,
@@ -201,7 +201,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetGroups_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assetGroups_name', 'string', [
                 'null' => false,
@@ -264,7 +264,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assets_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assets_tag', 'string', [
                 'null' => true,
@@ -389,8 +389,8 @@ class Base extends Phinx\Migration\AbstractMigration
             ])
             ->addColumn('assets_mass', 'decimal', [
                 'null' => true,
-                'precision' => '55',
-                'scale' => '5',
+                'precision' => 55,
+                'scale' => 5,
                 'after' => 'assets_value',
             ])
             ->addColumn('assets_deleted', 'boolean', [
@@ -477,7 +477,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetsAssignments_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assets_id', 'integer', [
                 'null' => false,
@@ -579,7 +579,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetsAssignmentsStatus_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instances_id', 'integer', [
                 'null' => false,
@@ -621,7 +621,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetsBarcodes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assets_id', 'integer', [
                 'null' => true,
@@ -696,7 +696,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetsBarcodesScans_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assetsBarcodes_id', 'integer', [
                 'null' => false,
@@ -778,7 +778,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('assetTypes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('assetTypes_name', 'string', [
                 'null' => false,
@@ -825,8 +825,8 @@ class Base extends Phinx\Migration\AbstractMigration
             ])
             ->addColumn('assetTypes_mass', 'decimal', [
                 'null' => true,
-                'precision' => '55',
-                'scale' => '5',
+                'precision' => 55,
+                'scale' => 5,
                 'after' => 'assetTypes_definableFields',
             ])
             ->addColumn('assetTypes_inserted', 'timestamp', [
@@ -888,7 +888,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('auditLog_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('auditLog_actionType', 'string', [
                 'null' => true,
@@ -973,7 +973,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('authTokens_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('authTokens_token', 'string', [
                 'null' => false,
@@ -1053,7 +1053,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('clients_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('clients_name', 'string', [
                 'null' => false,
@@ -1130,7 +1130,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('cmsPages_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instances_id', 'integer', [
                 'null' => false,
@@ -1242,7 +1242,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('cmsPagesDrafts_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('cmsPages_id', 'integer', [
                 'null' => false,
@@ -1310,7 +1310,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('cmsPagesViews_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('cmsPages_id', 'integer', [
                 'null' => false,
@@ -1368,7 +1368,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('crewAssignments_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('users_userid', 'integer', [
                 'null' => true,
@@ -1444,7 +1444,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('emailSent_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('users_userid', 'integer', [
                 'null' => false,
@@ -1520,7 +1520,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('emailVerificationCodes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('emailVerificationCodes_code', 'string', [
                 'null' => false,
@@ -1573,7 +1573,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('instanceActions_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instanceActions_name', 'string', [
                 'null' => false,
@@ -1623,7 +1623,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('instanceActionsCategories_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instanceActionsCategories_name', 'string', [
                 'null' => false,
@@ -1651,7 +1651,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('instancePositions_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instances_id', 'integer', [
                 'null' => false,
@@ -1706,7 +1706,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('instances_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instances_name', 'string', [
                 'null' => false,
@@ -1828,7 +1828,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('locations_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('locations_name', 'string', [
                 'null' => false,
@@ -1912,7 +1912,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('locationsBarcodes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('locations_id', 'integer', [
                 'null' => false,
@@ -1978,7 +1978,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('loginAttempts_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('loginAttempts_timestamp', 'timestamp', [
                 'null' => false,
@@ -2022,7 +2022,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('maintenanceJobs_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('maintenanceJobs_assets', 'string', [
                 'null' => false,
@@ -2129,7 +2129,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('maintenanceJobsMessages_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('maintenanceJobs_id', 'integer', [
                 'null' => true,
@@ -2196,7 +2196,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('maintenanceJobsStatuses_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instances_id', 'integer', [
                 'null' => true,
@@ -2250,7 +2250,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('manufacturers_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('manufacturers_name', 'string', [
                 'null' => false,
@@ -2307,7 +2307,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('modules_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instances_id', 'integer', [
                 'null' => false,
@@ -2404,7 +2404,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('modulesSteps_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('modules_id', 'integer', [
                 'null' => false,
@@ -2490,7 +2490,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('passwordResetCodes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('passwordResetCodes_code', 'string', [
                 'null' => false,
@@ -2543,7 +2543,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('payments_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('payments_amount', 'integer', [
                 'null' => false,
@@ -2632,7 +2632,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('positions_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('positions_displayName', 'string', [
                 'null' => false,
@@ -2668,7 +2668,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('positionsGroups_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('positionsGroups_name', 'string', [
                 'null' => false,
@@ -2697,7 +2697,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('projects_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('projects_name', 'string', [
                 'null' => false,
@@ -2844,7 +2844,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('projectsFinanceCache_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('projects_id', 'integer', [
                 'null' => false,
@@ -2906,8 +2906,8 @@ class Base extends Phinx\Migration\AbstractMigration
             ])
             ->addColumn('projectsFinanceCache_mass', 'decimal', [
                 'null' => true,
-                'precision' => '55',
-                'scale' => '5',
+                'precision' => 55,
+                'scale' => 5,
                 'after' => 'projectsFinanceCache_value',
             ])
             ->addIndex(['projects_id'], [
@@ -2936,7 +2936,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('projectsNotes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('projectsNotes_title', 'string', [
                 'null' => false,
@@ -2999,7 +2999,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('projectsTypes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('projectsTypes_name', 'string', [
                 'null' => false,
@@ -3083,7 +3083,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('projectsVacantRoles_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('projects_id', 'integer', [
                 'null' => false,
@@ -3200,7 +3200,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('projectsVacantRolesApplications_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('projectsVacantRoles_id', 'integer', [
                 'null' => false,
@@ -3293,7 +3293,7 @@ class Base extends Phinx\Migration\AbstractMigration
             ->addColumn('s3files_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('instances_id', 'integer', [
                 'null' => false,
@@ -3453,7 +3453,7 @@ Rest are set out in corehead
             ->addColumn('signupCodes_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('signupCodes_name', 'string', [
                 'null' => false,
@@ -3533,7 +3533,7 @@ Rest are set out in corehead
             ->addColumn('userInstances_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('users_userid', 'integer', [
                 'null' => false,
@@ -3614,7 +3614,7 @@ Rest are set out in corehead
             ->addColumn('userModules_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('modules_id', 'integer', [
                 'null' => false,
@@ -3686,7 +3686,7 @@ Rest are set out in corehead
             ->addColumn('userModulesCertifications_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('modules_id', 'integer', [
                 'null' => false,
@@ -3760,7 +3760,7 @@ Rest are set out in corehead
             ->addColumn('userPositions_id', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
             ])
             ->addColumn('users_userid', 'integer', [
                 'null' => true,
@@ -3856,7 +3856,7 @@ Rest are set out in corehead
             ->addColumn('users_userid', 'integer', [
                 'null' => false,
                 'limit' => MysqlAdapter::INT_REGULAR,
-                'identity' => 'enable',
+                'identity' => true,
                 'after' => 'users_name2',
             ])
             ->addColumn('users_salty1', 'string', [
