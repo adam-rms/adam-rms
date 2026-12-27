@@ -88,7 +88,7 @@ Payments are recorded from within a project's finance page. See [Project Finance
 Go to your [account page](./account.md#calendar-export) and copy the calendar URL from the **Export Calendar** tab. Then follow the step-by-step instructions for your calendar application.
 
 ### Why are some projects missing from the calendar?
-The calendar only shows projects that are **not archived** and **not deleted**. Projects whose status has "Release Assets" enabled (e.g. Closed, Cancelled) may also be hidden. Check your [Business Settings](./business/business-settings.md#calendar-settings) for calendar display options.
+The calendar only shows projects that are **not archived** and **not deleted**. Projects whose status has "Cancelled (release assets)" enabled are also hidden. Check your [Business Settings](./business/business-settings.md#calendar-settings) for calendar display options.
 
 ---
 

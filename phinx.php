@@ -17,7 +17,7 @@ return
                 'user' => getenv('DB_USERNAME'),
                 'pass' => getenv('DB_PASSWORD'),
                 'port' => getenv('DB_PORT') ?: 3306,
-                'charset' => 'utf8',
+                'charset' => 'utf8mb4',
             ],
             'development' => [
                 'adapter' => 'mysql',
@@ -26,7 +26,7 @@ return
                 'user' => getenv('DB_USERNAME'),
                 'pass' => getenv('DB_PASSWORD'),
                 'port' => getenv('DB_PORT') ?: 3306,
-                'charset' => 'utf8',
+                'charset' => 'utf8mb4',
             ]
         ],
         'version_order' => 'creation'
