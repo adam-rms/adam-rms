@@ -72,7 +72,7 @@ $TWIG->addFilter(new \Twig\TwigFilter('cableColourParse', function ($raw,$length
                 $closest = $key;
             }
         }
-        if ($closest != null) return $data[$closest][($text ? "text":"background")];
+        if ($closest !== null) return $data[$closest][($text ? "text":"background")];
         else return ($text ? "white":"black");
     }
 }));
