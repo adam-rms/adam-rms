@@ -71,6 +71,7 @@ The `main` branch is AdamRMS Open Source. The [`dash.adam-rms.com`](https://gith
 ├── db/
 │   ├── migrations/         #   Phinx database migrations
 │   └── seeds/              #   Database seed data
+├── deploy/                 # Installers: install script, Docker Compose, NAS, panels, cloud, Helm
 ├── website/                # Docusaurus website & documentation
 │   ├── docs/               #   User guide, self-hosting, contributor docs
 │   └── src/                #   React components & custom pages
@@ -90,6 +91,15 @@ AdamRMS follows a server-rendered architecture with a JSON API layer:
 5. **Database**: All entities use soft deletes (`*_deleted` flags) rather than hard deletes
 
 ## Self-Hosting with Docker
+
+On a Linux server, one script installs Docker, AdamRMS, a MySQL database and HTTPS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/adam-rms/adam-rms/main/deploy/install.sh -o install.sh
+sudo bash install.sh
+```
+
+The [`deploy`](deploy) folder also has installers for Docker Compose, Synology, QNAP, TrueNAS, Unraid, CasaOS, Coolify, Dokploy, CapRover, DigitalOcean, Render and Kubernetes, each with a guide in the [self-hosting documentation](https://open-source.adam-rms.com/self-hosting).
 
 A maintained Docker image is published to GitHub Packages as [`adam-rms/adam-rms`](https://github.com/orgs/adam-rms/packages?repo_name=adam-rms), supporting both `linux/amd64` and `linux/arm64` platforms.
 

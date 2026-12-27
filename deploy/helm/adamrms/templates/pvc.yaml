@@ -1,0 +1,20 @@
+{{- if and .Values.files.enabled (eq .Values.files.driver "Local") (not .Values.files.persistence.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "adamrms.fullname" . }}-files
+  labels:
+    {{- include "adamrms.labels" . | nindent 4 }}
+  annotations:
+    # Uninstalling the chart leaves the uploaded files behind. Delete this claim yourself to remove them
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - {{ .Values.files.persistence.accessMode }}
+  {{- with .Values.files.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.files.persistence.size }}
+{{- end }}

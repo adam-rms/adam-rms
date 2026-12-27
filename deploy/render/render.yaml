@@ -1,0 +1,72 @@
+# AdamRMS on Render, as a Blueprint: AdamRMS as a web service, and MySQL as a private service with a disk.
+#
+# In Render: New > Blueprint, connect a repository that has this file at its root as render.yaml (your own
+# repository holding just this file works), and fill in the values it asks for.
+#
+# Uploaded files go in S3-compatible storage rather than on a Render disk. Leave the four storage values empty
+# to start without file uploads.
+#
+# Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/render
+
+services:
+  - type: web
+    name: adamrms
+    runtime: image
+    image:
+      url: ghcr.io/adam-rms/adam-rms:latest
+    plan: starter
+    healthCheckPath: /api/onlineCheck.php
+    # Uses the address Render gives the service, unless CONFIG_ROOTURL is set to your own domain
+    dockerCommand: sh -c 'export CONFIG_ROOTURL="${CONFIG_ROOTURL:-$RENDER_EXTERNAL_URL}"; exec /var/www/html/migrate.sh'
+    envVars:
+      - key: DB_HOSTNAME
+        fromService:
+          name: adamrms-db
+          type: pserv
+          property: host
+      - key: DB_PORT
+        value: 3306
+      - key: DB_DATABASE
+        value: adamrms
+      - key: DB_USERNAME
+        value: adamrms
+      - key: DB_PASSWORD
+        fromService:
+          name: adamrms-db
+          type: pserv
+          envVarKey: MYSQL_PASSWORD
+      - key: DB_WAIT_SECONDS
+        value: 300
+      # Uploaded files: an S3-compatible bucket (AWS S3, Cloudflare R2, Backblaze B2...)
+      - key: CONFIG_FILES_STORAGE_DRIVER
+        value: S3
+      - key: CONFIG_AWS_S3_BUCKET
+        sync: false
+      - key: CONFIG_AWS_S3_REGION
+        sync: false
+      - key: CONFIG_AWS_S3_KEY
+        sync: false
+      - key: CONFIG_AWS_S3_SECRET
+        sync: false
+
+  - type: pserv
+    name: adamrms-db
+    runtime: image
+    image:
+      url: docker.io/library/mysql:8.4
+    plan: starter
+    # A disk has a lost+found folder at its top, which MySQL refuses to start beside, so the data goes one level down
+    dockerCommand: docker-entrypoint.sh mysqld --datadir=/var/lib/mysql/data
+    disk:
+      name: adamrms-db
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_DATABASE
+        value: adamrms
+      - key: MYSQL_USER
+        value: adamrms
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true

@@ -23,7 +23,7 @@ PROJECTS:PROJECT_ASSETS:EDIT:ASSIGNMENT_STATUS
 
 ---
 
-Assets are assigned using the [Asset Search functionality](../assets/finding-assets).  
+Assets are assigned using the [Asset Search functionality](../assets/finding-assets.md).  
 To select the project you are assigning assets to, either use the `+ Add Assets` button on the project toolbar, or select a project when searching assets.
 You can also assign all assets to the project, using the add all button.
 
@@ -116,4 +116,4 @@ If you scan a barcode for an asset that is not currently assigned to the project
 
 This feature requires the **PROJECTS:PROJECT_ASSETS:CREATE:ASSIGN_AND_UNASSIGN** permission in addition to the dispatch status permission. If you do not have this permission, you will see the standard error message instead.
 
-For more information about barcode scanning methods, see [Asset Barcodes](../assets/asset-barcodes#scanning-barcodes).
+For more information about barcode scanning methods, see [Asset Barcodes](../assets/asset-barcodes.md#scanning-barcodes).

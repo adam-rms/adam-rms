@@ -1,0 +1,97 @@
+# Settings for the AdamRMS Helm chart.
+# Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/kubernetes
+
+# The exact address people open AdamRMS at, with no trailing slash, such as https://rms.example.com.
+# Left empty, it is https://<ingress.host> when the ingress is enabled; otherwise AdamRMS asks for it the first
+# time it is opened.
+rootUrl: ""
+
+image:
+  repository: ghcr.io/adam-rms/adam-rms
+  # The AdamRMS release to run, such as v1.208.0. Left empty, the chart's appVersion is used.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Other AdamRMS settings, as environment variables. See
+# https://open-source.adam-rms.com/docs/v1/hosting/configuration-reference
+#   config:
+#     CONFIG_EMAILS_ENABLED: Enabled
+#     CONFIG_EMAILS_SMTP_SERVER: smtp.example.com
+config: {}
+
+# More environment variables, in Kubernetes form - for values that come from your own Secrets
+#   extraEnv:
+#     - name: CONFIG_AWS_S3_SECRET
+#       valueFrom:
+#         secretKeyRef: { name: my-s3, key: secret }
+extraEnv: []
+
+# Uploaded files and images
+files:
+  enabled: true
+  # Local keeps uploads in the volume below. S3 keeps them in S3-compatible storage, set up with CONFIG_AWS_S3_*
+  # values in config above; no volume is created then.
+  driver: Local
+  persistence:
+    size: 10Gi
+    # Left empty, the cluster's default storage class is used
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    # Use a volume claim you have already made instead of creating one
+    existingClaim: ""
+
+# The MySQL database that comes with the chart. Set enabled to false to use your own (externalDatabase below).
+mysql:
+  enabled: true
+  image:
+    repository: mysql
+    tag: "8.4"
+    pullPolicy: IfNotPresent
+  auth:
+    # Left empty, passwords are generated on install and kept across upgrades
+    password: ""
+    rootPassword: ""
+  persistence:
+    size: 8Gi
+    storageClass: ""
+    accessMode: ReadWriteOnce
+  resources: {}
+
+# Your own MySQL or MariaDB server, used when mysql.enabled is false
+externalDatabase:
+  host: ""
+  port: 3306
+  database: adamrms
+  username: adamrms
+  password: ""
+  # Read the password from a Secret you have already made, instead of putting it here
+  existingSecret: ""
+  existingSecretPasswordKey: password
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  # The domain name AdamRMS is served at, such as rms.example.com
+  host: ""
+  annotations:
+    # Lets files of up to 64MB be uploaded through ingress-nginx, the limit AdamRMS itself has
+    nginx.ingress.kubernetes.io/proxy-body-size: 64m
+  tls:
+    enabled: true
+    # The Secret holding the certificate. With cert-manager, add its annotation above and it fills this Secret in
+    secretName: adamrms-tls
+
+# How long AdamRMS waits for the database each time it starts, in seconds
+databaseWaitSeconds: 300
+
+resources: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}

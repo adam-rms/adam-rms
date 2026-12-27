@@ -14,39 +14,39 @@ It describes the open source edition of AdamRMS, which is run by your own organi
 ## Guide Overview
 
 ### Getting Started
-- [Getting Started](./getting-started) -- creating your account, joining a business, and first steps
-- [Dashboard & Navigation](./dashboard) -- understanding the dashboard, widgets, calendar, and navigation
-- [Your Account](./account) -- managing your profile, notifications, password, and calendar export
+- [Getting Started](./getting-started.md) -- creating your account, joining a business, and first steps
+- [Dashboard & Navigation](./dashboard.md) -- understanding the dashboard, widgets, calendar, and navigation
+- [Your Account](./account.md) -- managing your profile, notifications, password, and calendar export
 
 ### Assets
 - [Assets](./assets/assets.md) -- understanding asset types, individual assets, and the asset lifecycle
-- [Creating New Assets](./assets/new-assets) -- adding asset types and individual assets
-- [Finding Assets](./assets/finding-assets) -- searching, filtering, and browsing your equipment
-- [Asset Groups](./assets/asset-groups) -- organising assets into named collections
-- [Asset Barcodes](./assets/asset-barcodes) -- barcode scanning, generation, and tracking
-- [Manufacturers](./assets/manufacturers) -- managing equipment manufacturers
-- [Maintenance](./assets/maintenance) -- tracking repairs, servicing, and compliance
+- [Creating New Assets](./assets/new-assets.md) -- adding asset types and individual assets
+- [Finding Assets](./assets/finding-assets.md) -- searching, filtering, and browsing your equipment
+- [Asset Groups](./assets/asset-groups.md) -- organising assets into named collections
+- [Asset Barcodes](./assets/asset-barcodes.md) -- barcode scanning, generation, and tracking
+- [Manufacturers](./assets/manufacturers.md) -- managing equipment manufacturers
+- [Maintenance](./assets/maintenance.md) -- tracking repairs, servicing, and compliance
 
 ### Projects
 - [Projects](./projects/projects.md) -- creating, managing, and understanding project statuses
-- [Project Overview](./projects/overview) -- project details, comments, files, and sub-projects
-- [Project Assets](./projects/assets) -- assigning assets, dispatch, pricing, and barcode scanning
-- [Project Crew](./projects/crew) -- crew management and recruitment
-- [Project Finance](./projects/finance) -- costs, payments, invoices, and quotes
+- [Project Overview](./projects/overview.md) -- project details, comments, files, and sub-projects
+- [Project Assets](./projects/assets.md) -- assigning assets, dispatch, pricing, and barcode scanning
+- [Project Crew](./projects/crew.md) -- crew management and recruitment
+- [Project Finance](./projects/finance.md) -- costs, payments, invoices, and quotes
 
 ### Business Management
-- [Business Settings](./business/business-settings) -- configuring your business, project types, statuses, and categories
-- [Business Utilities](./business/business-utilities) -- statistics widgets and calendar
-- [User Management](./business/user-management) -- managing users, roles, signup codes, and trusted domains
-- [Clients](./business/clients) -- managing your client directory
-- [Locations](./business/locations) -- venues, storage areas, and hierarchical locations
-- [Ledger](./business/ledger) -- viewing payment records across your business
+- [Business Settings](./business/business-settings.md) -- configuring your business, project types, statuses, and categories
+- [Business Utilities](./business/business-utilities.md) -- statistics widgets and calendar
+- [User Management](./business/user-management.md) -- managing users, roles, signup codes, and trusted domains
+- [Clients](./business/clients.md) -- managing your client directory
+- [Locations](./business/locations.md) -- venues, storage areas, and hierarchical locations
+- [Ledger](./business/ledger.md) -- viewing payment records across your business
 - [Asset Import](./assets/asset-import.md) -- bulk importing assets from CSV files
 
 ### CMS & Customisation
-- [CMS Pages](./cms/cms-pages) -- creating and managing content pages
-- [Custom Dashboards](./cms/custom-dashboards) -- replacing the default dashboard for role groups
-- [Public Sites](./cms/public-sites) -- embedding crew vacancies on external websites
+- [CMS Pages](./cms/cms-pages.md) -- creating and managing content pages
+- [Custom Dashboards](./cms/custom-dashboards.md) -- replacing the default dashboard for role groups
+- [Public Sites](./cms/public-sites.md) -- embedding crew vacancies on external websites
 
 ### Training
 - [Training](./training/training.md) -- creating training modules and tracking user progress
@@ -55,10 +55,10 @@ It describes the open source edition of AdamRMS, which is run by your own organi
 - [Search](./search/search.md) -- using the global search to find projects, clients, locations, and more
 
 ### Reference
-- [Permissions Reference](./business/permissions-reference) -- complete list of all permissions
-- [Configuration Reference](../hosting/configuration-reference) -- all configuration options for self-hosted installations
-- [Glossary](./glossary) -- definitions of key AdamRMS terms
-- [FAQ & Troubleshooting](./faq) -- common questions and solutions
+- [Permissions Reference](./business/permissions-reference.md) -- complete list of all permissions
+- [Configuration Reference](../hosting/configuration-reference.md) -- all configuration options for self-hosted installations
+- [Glossary](./glossary.md) -- definitions of key AdamRMS terms
+- [FAQ & Troubleshooting](./faq.md) -- common questions and solutions
 
 ## Contributing to This Guide
 

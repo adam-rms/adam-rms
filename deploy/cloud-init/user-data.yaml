@@ -1,0 +1,29 @@
+#cloud-config
+#
+# AdamRMS on a new cloud server (DigitalOcean, Hetzner, AWS, Vultr, Linode, Oracle Cloud, Azure, Google Cloud...).
+#
+# When you create the server, choose Ubuntu 24.04 or Debian 12 or newer, and paste this whole file into the box
+# called "User data" or "Cloud-init". The server then installs Docker and AdamRMS by itself, which takes about
+# five minutes. Progress is logged to /var/log/adamrms-install.log on the server.
+#
+# Guide: https://open-source.adam-rms.com/docs/v1/hosting/platforms/cloud-server
+
+write_files:
+  - path: /etc/adamrms-install.env
+    permissions: "0600"
+    content: |
+      # The domain name AdamRMS will be served at, such as rms.example.com. Point its DNS record at the server
+      # as soon as the server has an address, so that the HTTPS certificate can be issued.
+      # Leave empty to serve AdamRMS over plain http on port 8080, without a domain.
+      ADAMRMS_DOMAIN=
+
+      # The AdamRMS release to install, such as v1.208.0. Leave empty for the latest.
+      ADAMRMS_VERSION=
+
+packages:
+  - curl
+  - ca-certificates
+
+runcmd:
+  - curl -fsSL https://raw.githubusercontent.com/adam-rms/adam-rms/main/deploy/install.sh -o /root/adamrms-install.sh
+  - [bash, -c, "set -a; . /etc/adamrms-install.env; set +a; ADAMRMS_YES=true bash /root/adamrms-install.sh > /var/log/adamrms-install.log 2>&1"]

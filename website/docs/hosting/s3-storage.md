@@ -3,7 +3,7 @@ sidebar_position: 10
 title: File & Image Storage
 ---
 
-AdamRMS can keep uploaded images and files in one of two places, chosen with the **File storage driver** setting in the [configuration menu](./configuration-reference):
+AdamRMS can keep uploaded images and files in one of two places, chosen with the **File storage driver** setting in the [configuration menu](./configuration-reference.md):
 
 - **Local** - a folder on the AdamRMS server. Nothing else needs to be set up, which makes it the simplest choice for a self-hosted installation, but the folder needs to be kept (in Docker, on a volume) and backed up along with the database.
 - **S3** - an [AWS S3 Bucket](https://aws.amazon.com/s3/), or a bucket from an S3-compatible service such as [Backblaze](https://www.backblaze.com/), [DigitalOcean Spaces](https://www.digitalocean.com/products/spaces), [Cloudflare R2](https://developers.cloudflare.com/r2/) or MinIO. Files are uploaded straight from users' browsers to the bucket, and downloaded from it, so they don't pass through the AdamRMS server.
@@ -14,7 +14,7 @@ AdamRMS remembers which driver holds each file, so changing the setting only aff
 
 ## Local storage
 
-Set the following in the [configuration menu](./configuration-reference), or with the environment variables shown:
+Set the following in the [configuration menu](./configuration-reference.md), or with the environment variables shown:
 
 | Setting | Environment variable | Value |
 |---------|----------------------|-------|
@@ -75,7 +75,7 @@ docker exec -it adamrms php bin/file-storage.php purge
 
 ## S3 storage
 
-To set up S3 file storage, set the following settings in the [configuration menu](./configuration-reference#file-storage). Each can instead be given as an environment variable, listed there: for example `CONFIG_AWS_S3_KEY`, and `CONFIG_AWS_S3_SECRET` or `CONFIG_AWS_S3_SECRET_FILE` for the secret key. The secret key and the CloudFront private key are never shown on the configuration page once saved.
+To set up S3 file storage, set the following settings in the [configuration menu](./configuration-reference.md#file-storage). Each can instead be given as an environment variable, listed there: for example `CONFIG_AWS_S3_KEY`, and `CONFIG_AWS_S3_SECRET` or `CONFIG_AWS_S3_SECRET_FILE` for the secret key. The secret key and the CloudFront private key are never shown on the configuration page once saved.
 
 ### File Storage
 
@@ -221,7 +221,7 @@ You need to setup the CORS on the bucket to allow uploads
 aws s3api put-bucket-cors --bucket=<BUCKETNAME> --endpoint-url=https://s3.eu-central-003.backblazeb2.com --cors-configuration=file://backblaze-cors.json
 ```
 
-The region is usually `eu-central-003` for setting in [configuration menu](./configuration-reference) of AdamRMS
+The region is usually `eu-central-003` for setting in [configuration menu](./configuration-reference.md) of AdamRMS
 
 CDN Url is `https://s3.eu-central-003.backblazeb2.com/<BUCKETNAME>`
 

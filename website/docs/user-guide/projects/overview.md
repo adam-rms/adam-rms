@@ -67,8 +67,8 @@ _Notes and Projects for the project_
 
 Notes are intended to be used for meeting notes and event plans.
 
-Invoices and Quotes have different footers, which can be set in [the settings page](../business/business-settings#basic-settings).  
-More information about Invoices and Quotes can be found in the [finance overview](./finance).
+Invoices and Quotes have different footers, which can be set in [the settings page](../business/business-settings.md#basic-settings).  
+More information about Invoices and Quotes can be found in the [finance overview](./finance.md).
 
 ## Sub-projects
 

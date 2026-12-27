@@ -55,7 +55,7 @@ The **Root URL** is critically important. If it is misconfigured, it will preven
 Email settings control whether and how AdamRMS sends emails to users. When email is enabled, users will also be required to verify their email addresses on signup.
 
 :::tip
-You will need to configure an email provider before enabling email sending. AdamRMS supports SMTP, Sendgrid, Mailgun, Postmark and Cloudflare. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email).
+You will need to configure an email provider before enabling email sending. AdamRMS supports SMTP, Sendgrid, Mailgun, Postmark and Cloudflare. For more information on setting up email for a self-hosted installation, see the [email setup documentation](./email.md).
 :::
 
 ### Core Email Settings
@@ -221,7 +221,7 @@ If you are running AdamRMS as a white-label product for your organisation, set t
 
 ## File Storage
 
-AdamRMS keeps uploaded files such as asset images and project documents either in a folder on the server (the Local driver) or in AWS S3 (or S3-compatible storage). These settings must be configured before users can upload files. See [File & Image Storage](./s3-storage) for how to set up each.
+AdamRMS keeps uploaded files such as asset images and project documents either in a folder on the server (the Local driver) or in AWS S3 (or S3-compatible storage). These settings must be configured before users can upload files. See [File & Image Storage](./s3-storage.md) for how to set up each.
 
 ### Core Storage Settings
 
@@ -416,7 +416,7 @@ A warning never stops AdamRMS from starting: the setting falls back to its saved
 docker exec -it adamrms php bin/config.php check
 ```
 
-Without Docker, run `php8.3 bin/config.php check` from the AdamRMS folder with the same environment as the web server (see the [bare metal guide](./bare-metal)). It exits with `1` if there are warnings.
+Without Docker, run `php8.3 bin/config.php check` from the AdamRMS folder with the same environment as the web server (see the [bare metal guide](./bare-metal.md)). It exits with `1` if there are warnings.
 
 The one setting that is used even when its check fails is `CONFIG_FILES_LOCAL_PATH`. A folder that can't be written to is still reported, but AdamRMS won't quietly switch to a different folder, as that would hide the files already stored.
 

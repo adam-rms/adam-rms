@@ -131,7 +131,7 @@ If you have the `BUSINESS:USERS:VIEW:INDIVIDUAL_USER` permission, you can view o
 
 ## Related Features
 
-- [Getting Started](./getting-started) -- initial account setup
-- [Dashboard & Navigation](./dashboard) -- the main dashboard and navigation
-- [Project Crew](./projects/crew) -- how crew assignments work
-- [User Management](./business/user-management) -- managing users within your business (admin)
+- [Getting Started](./getting-started.md) -- initial account setup
+- [Dashboard & Navigation](./dashboard.md) -- the main dashboard and navigation
+- [Project Crew](./projects/crew.md) -- how crew assignments work
+- [User Management](./business/user-management.md) -- managing users within your business (admin)
