@@ -14,8 +14,8 @@ $DBLIB->orderBy("signupCodes_name", "ASC");
 if (strlen($PAGEDATA['search']) > 0) {
     //Search
     $DBLIB->where("(
-		signupCodes_name LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' 
-    )");
+		signupCodes_name LIKE ? 
+    )", ['%' . $PAGEDATA['search'] . '%']);
 }
 $PAGEDATA['codes'] = $DBLIB->get("signupCodes",null,["signupCodes.*", "(SELECT COUNT(*) FROM userInstances WHERE userInstances.signupCodes_id=signupCodes.signupCodes_id) AS count"]);
 

@@ -28,17 +28,41 @@ if ($hasType) {
     $DBLIB->join("locations", "locations.locations_id=locationsBarcodes.locations_id", "LEFT");
     $locations = $DBLIB->get("locationsBarcodes", null, ["locationsBarcodes.locations_id", "locationsBarcodes.locationsBarcodes_id", "locations.locations_name"]);
     if (is_array($locations) && count($locations) > 1) {
-        finish(false, [
-            "code" => "LOCATION-BARCODE-NOT-UNIQUE",
-            "message" => "Multiple locations share this barcode value in this instance"
-        ]);
-    } elseif (is_array($locations) && count($locations) === 1) {
+        // Only treat as ambiguous if the matches belong to different locations
+        $uniqueLocationIds = array_unique(array_column($locations, 'locations_id'));
+        if (count($uniqueLocationIds) > 1) {
+            finish(false, [
+                "code" => "LOCATION-BARCODE-NOT-UNIQUE",
+                "message" => "Multiple locations share this barcode value in this instance"
+            ]);
+        }
+        // All matches belong to the same location – treat as a single result
+        $locations = [$locations[0]];
+    }
+    if (is_array($locations) && count($locations) === 1) {
         $location = $locations[0];
         $location['barcode'] = $location['locationsBarcodes_id'];
         //Location has been found
     } else {
         $location = false;
     }
+}
+
+//Where the asset is being scanned: a location barcode or an asset in this business, or a place typed in by hand
+$scanLocation = ["locationsBarcodes_id" => null, "location_assets_id" => null, "assetsBarcodes_customLocation" => null];
+if (isset($_POST['locationType']) and isset($_POST['location'])) {
+    if ($_POST['locationType'] == "barcode" and is_numeric($_POST['location'])) {
+        $DBLIB->where("locationsBarcodes.locationsBarcodes_id", intval($_POST['location']));
+        $DBLIB->where("locationsBarcodes.locationsBarcodes_deleted", 0);
+        $DBLIB->where("locations.instances_id", $AUTH->data['instance']['instances_id']);
+        $DBLIB->join("locations", "locations.locations_id=locationsBarcodes.locations_id", "LEFT");
+        $scanLocation['locationsBarcodes_id'] = $DBLIB->getValue("locationsBarcodes", "locationsBarcodes.locationsBarcodes_id") ?: null;
+    } elseif ($_POST['locationType'] == "asset" and is_numeric($_POST['location'])) {
+        $DBLIB->where("assets_id", intval($_POST['location']));
+        $DBLIB->where("assets_deleted", 0);
+        $DBLIB->where("instances_id", $AUTH->data['instance']['instances_id']);
+        $scanLocation['location_assets_id'] = $DBLIB->getValue("assets", "assets_id") ?: null;
+    } elseif ($_POST['locationType'] == "Custom") $scanLocation['assetsBarcodes_customLocation'] = $_POST['location'];
 }
 
 //See if Barcode is in database
@@ -54,9 +78,9 @@ if ($hasType) {
             "assetsBarcodes_id" => $barcode['assetsBarcodes_id'],
             "users_userid" => $AUTH->data['users_userid'],
             "assetsBarcodesScans_timestamp" => date('Y-m-d H:i:s'),
-            "locationsBarcodes_id" => (isset($_POST['locationType']) && $_POST['locationType'] == "barcode" && isset($_POST['location']) ? $_POST['location'] : null),
-            "location_assets_id" => (isset($_POST['locationType']) && $_POST['locationType'] == "asset" && isset($_POST['location']) ? $_POST['location'] : null),
-            "assetsBarcodes_customLocation" => (isset($_POST['locationType']) && $_POST['locationType'] == "Custom" && isset($_POST['location']) ? $_POST['location'] : null),
+            "locationsBarcodes_id" => $scanLocation['locationsBarcodes_id'],
+            "location_assets_id" => $scanLocation['location_assets_id'],
+            "assetsBarcodes_customLocation" => $scanLocation['assetsBarcodes_customLocation'],
             "assetsBarcodesScans_barcodeWasScanned" => (isset($_POST['scanned']) && $_POST['scanned'] == "true" ? 1 : 0),
             "assetsBarcodesScans_validation" => isset($_POST['validation']) ? $_POST['validation'] : null,
         ];
@@ -71,19 +95,26 @@ if ($hasType) {
     $DBLIB->where("assetsBarcodes_deleted", 0);
     $barcodes = $DBLIB->get("assetsBarcodes", null, ["assetsBarcodes.assets_id", "assetsBarcodes.assetsBarcodes_id"]);
     if (is_array($barcodes) && count($barcodes) > 1) {
-        finish(false, [
-            "code" => "ASSET-BARCODE-NOT-UNIQUE",
-            "message" => "Multiple assets share this barcode value in this instance"
-        ]);
-    } elseif (is_array($barcodes) && count($barcodes) === 1) {
+        // Only treat as ambiguous if the matches belong to different assets
+        $uniqueAssetIds = array_unique(array_column($barcodes, 'assets_id'));
+        if (count($uniqueAssetIds) > 1) {
+            finish(false, [
+                "code" => "ASSET-BARCODE-NOT-UNIQUE",
+                "message" => "Multiple assets share this barcode value in this instance"
+            ]);
+        }
+        // All matches belong to the same asset – treat as a single result
+        $barcodes = [$barcodes[0]];
+    }
+    if (is_array($barcodes) && count($barcodes) === 1) {
         $barcode = $barcodes[0];
         $scan = [
             "assetsBarcodes_id" => $barcode['assetsBarcodes_id'],
             "users_userid" => $AUTH->data['users_userid'],
             "assetsBarcodesScans_timestamp" => date('Y-m-d H:i:s'),
-            "locationsBarcodes_id" => (isset($_POST['locationType']) && $_POST['locationType'] == "barcode" && isset($_POST['location']) ? $_POST['location'] : null),
-            "location_assets_id" => (isset($_POST['locationType']) && $_POST['locationType'] == "asset" && isset($_POST['location']) ? $_POST['location'] : null),
-            "assetsBarcodes_customLocation" => (isset($_POST['locationType']) && $_POST['locationType'] == "Custom" && isset($_POST['location']) ? $_POST['location'] : null),
+            "locationsBarcodes_id" => $scanLocation['locationsBarcodes_id'],
+            "location_assets_id" => $scanLocation['location_assets_id'],
+            "assetsBarcodes_customLocation" => $scanLocation['assetsBarcodes_customLocation'],
             "assetsBarcodesScans_barcodeWasScanned" => (isset($_POST['scanned']) && $_POST['scanned'] == "true" ? 1 : 0),
             "assetsBarcodesScans_validation" => isset($_POST['validation']) ? $_POST['validation'] : null,
         ];

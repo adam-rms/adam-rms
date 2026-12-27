@@ -5,7 +5,7 @@ if (!$AUTH->instancePermissionCheck("LOCATIONS:LOCATION_BARCODES:VIEW")) die($TW
 
 $DBLIB->where("locations.instances_id", $AUTH->data['instance']['instances_id']);
 $DBLIB->where("locations.locations_deleted", 0);
-$DBLIB->join("clients","locations.clients_id=clients.clients_id","LEFT");
+$DBLIB->join("clients","locations.clients_id=clients.clients_id AND clients.instances_id=locations.instances_id","LEFT");
 $DBLIB->where("locations.locations_id",$_GET['location']);
 $PAGEDATA['location'] = $DBLIB->getOne('locations', ["locations.*", "clients.clients_name"]);
 if (!$PAGEDATA['location']) die($TWIG->render('404.twig', $PAGEDATA));

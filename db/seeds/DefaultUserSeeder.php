@@ -44,8 +44,6 @@ class DefaultUserSeeder extends AbstractSeed
             [
                 "userPositions_id" => 1,
                 "users_userid" => 1,
-                "userPositions_start" => date('Y-m-d H:i:s'),
-                "userPositions_end" => null,
                 "positions_id" => 1,
                 "userPositions_displayName" => null,
                 "userPositions_extraPermissions" => null,

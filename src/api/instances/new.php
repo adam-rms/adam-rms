@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../apiHeadSecure.php';
 require_once __DIR__ . '/../../common/libs/Auth/instanceActions.php';
 if (($CONFIG["NEW_INSTANCE_ENABLED"] !== "Enabled" and !$AUTH->serverPermissionCheck("INSTANCES:CREATE")) or !isset($_POST['instances_name'])) die("404");
+$currency = !empty($_POST['instances_config_currency']) ? $_POST['instances_config_currency'] : 'GBP';
+//Every amount the business shows is formatted in this currency, so an unknown one would break its pages (and the server's list of businesses)
+if (!is_string($currency) or !(new \Money\Currencies\ISOCurrencies())->contains(new \Money\Currency($currency))) finish(false, ["code" => "PARAM-ERROR", "message" => "Unknown currency"]);
 
 $instance = $DBLIB->insert("instances", [
     "instances_name" => $_POST['instances_name'],
@@ -9,15 +12,10 @@ $instance = $DBLIB->insert("instances", [
     "instances_website" => $_POST['instances_website'],
     "instances_email" => $_POST['instances_email'],
     "instances_phone" => $_POST['instances_phone'],
-    "instances_config_currency" => $_POST['instances_config_currency'],
-    "instances_billingUser" => $PAGEDATA['USERDATA']['users_userid'],
+    "instances_config_currency" => $currency,
     "instances_storageLimit" => 0,
     "instances_storageEnabled" => 1,
-    "instances_assetLimit" => 0,
-    "instances_userLimit" => 0,
-    "instances_planName" => "",
     "instances_suspended" => ($CONFIGCLASS->get('NEW_INSTANCE_SUSPENDED') == "Suspended") ? 1 : 0,
-    "instances_suspendedReasonType" => $CONFIGCLASS->get('NEW_INSTANCE_SUSPENDED_REASON_TYPE'),
     "instances_suspendedReason" => $CONFIGCLASS->get('NEW_INSTANCE_SUSPENDED_REASON'),
     "instances_calendarConfig" => '{"showProjectStatus":true,"showSubProjects":true,"useCustomWeekNumbers":true,"defaultView":"dayGridMonth"}',
 ]);

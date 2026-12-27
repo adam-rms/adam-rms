@@ -33,7 +33,7 @@ class PostmarkEmailHandler extends EmailHandler
       }
       return false;
     } catch (Exception $e) {
-      trigger_error($e, E_USER_ERROR);
+      error_log("AdamRMS - Postmark email could not be sent: " . $e->getMessage());
       return false;
     }
   }

@@ -69,13 +69,13 @@
 									<td>
 										{% for dependentactionid in action.Dependencies %}
 											{% if dependentactionid != "" and dependentactionid not in position.instancePositions_actions|split(',') %}
-												<span class="badge badge-warning" title="Requires {{ dependentactionid }} to be enabled first">*</span>
+												<span class="badge badge-warning dependencyBadge" title="Requires {{ dependentactionid }} to be enabled first">*</span>
 												{% set positioncannotbecausedep = "true" %}
 											{% endif %}
 										{% endfor %}
 
 										{% if "BUSINESS:ROLES_AND_PERMISSIONS:EDIT"|instancePermissions %}
-											<input type="checkbox" data-permissionid="{{action.key}}" data-cautiontext="{{ action.Caution|escape("html_attr") }}" data-positionid="{{position.instancePositions_id}}" {% if action.key in position.instancePositions_actions|split(',') %}checked{% endif %}  {% if positioncannotbecausedep == "true" %}disabled{% endif %} />
+											<input type="checkbox" data-permissionid="{{action.key}}" data-cautiontext="{{ action.Caution|escape("html_attr") }}" data-positionid="{{position.instancePositions_id}}" data-dependencies="{{ action.Dependencies|join(',')|escape("html_attr") }}" {% if action.key in position.instancePositions_actions|split(',') %}checked{% endif %}  {% if positioncannotbecausedep == "true" %}disabled{% endif %} />
 										{% else %}
 											{% if action.key in position.instancePositions_actions|split(',') %}
 												<div class="custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
@@ -106,6 +106,25 @@
 <script>
 $(document).ready(function() {
 
+	//Works out again which of a role's permissions are waiting on another permission, as the page does when it loads, so a change doesn't need a reload (which sent the page back to the top)
+	function updateDependants(positionid) {
+		let boxes = $(':checkbox[data-positionid="' + positionid + '"]');
+		let enabled = {};
+		boxes.each(function() {
+			if ($(this).is(":checked")) enabled[$(this).data("permissionid")] = true;
+		});
+		boxes.each(function() {
+			let cell = $(this).closest("td");
+			cell.find(".dependencyBadge").remove();
+			String($(this).data("dependencies") || "").split(",").reverse().forEach(function(dependency) {
+				if (dependency !== "" && !enabled[dependency]) {
+					cell.prepend($('<span class="badge badge-warning dependencyBadge">*</span>').attr("title", "Requires " + dependency + " to be enabled first"), " ");
+				}
+			});
+			$(this).prop("disabled", cell.find(".dependencyBadge").length > 0);
+		});
+	}
+
 	function updatePermission(checkbox){
 		let permissionid = $(checkbox).data("permissionid");
 		$("#loading").show();
@@ -119,8 +138,8 @@ $(document).ready(function() {
 			cache : false,
 			success: function(result){
 				if (result == '1') {
+					updateDependants($(checkbox).data("positionid"));
 					$("#loading").hide();
-                    location.reload();
 				} else {
 					bootbox.alert(result + "Sorry - Operation could not be completed! Please try again!", function() {
 						location.reload();
@@ -152,7 +171,7 @@ $(document).ready(function() {
 					if (result){
 						updatePermission(checkbox);
 					} else {
-						location.reload();
+						checkbox.prop("checked", false);
 					}
 				}
 			})

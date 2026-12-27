@@ -82,7 +82,7 @@
                         {% for thumb in asset.thumbnail %}
                             <div>
                                 <img class="img-fluid" style="max-height: 340px;"
-                                     src="{{ thumb.s3files_id|s3URL("small") }}"
+                                     src="{{ thumb.s3files_id|s3URL("large") }}"
                                      alt="{{asset.assetTypes_name}}"
                                      loading="lazy">
                             </div>
@@ -1045,7 +1045,7 @@
                                             </div>
                                             <div class="input-group">
                                                 <div class="input-group-prepend"><span class="input-group-text">Description</span></div>
-                                                <textarea class="form-control" rows="3" name="assetTypes_description" id="addNewType-description"  placeholder="">{{ asset.assetTypes_description}}</textarea>
+                                                <textarea class="form-control" rows="3" name="assetTypes_description" id="addNewType-description"  placeholder="" maxlength="1000">{{ asset.assetTypes_description}}</textarea>
                                             </div>
                                             <div class="input-group">
                                                 <div class="input-group-prepend"><span class="input-group-text">Product Link</span></div>

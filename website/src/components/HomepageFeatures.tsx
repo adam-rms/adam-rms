@@ -13,7 +13,7 @@ const FeatureList: FeatureItem[] = [
   {
     title: "Asset Management",
     image: require("./../../static/img/features/assetManagement.png"),
-    description: "Keep track of assets across multiple sites and events, preventing clashing hires",
+    description: "Keep track of assets across multiple sites and events, and prevent clashing hires",
   },
   {
     title: "Project Management",
@@ -28,47 +28,47 @@ const FeatureList: FeatureItem[] = [
   {
     title: "Dashboard & Calendar",
     image: require("./../../static/img/features/calendarDash.png"),
-    description: "Keep track of a busy organizational schedule, as well as monitoring your key stats",
+    description: "See what is scheduled across your organisation, alongside your key statistics",
   },
   {
     title: "Maintenance",
     image: require("./../../static/img/features/maintenance.png"),
-    description: "Raise, manage and track jobs for when things go wrong, as well as managing compliance such as PAT and LOLER",
+    description: "Raise, manage and track jobs when things go wrong, and manage compliance such as PAT and LOLER",
   },
   {
     title: "Ledger",
     image: require("./../../static/img/features/ledger.png"),
-    description: "Keep track of late-paying clients and issue highly-customizable and configurable invoices, including support for part-payment.",
+    description: "Keep track of what clients owe and issue customisable invoices, including support for part-payment",
   },
   {
     title: "Permissions",
     image: require("./../../static/img/features/permissions.png"),
-    description: "Full security suite to allow granular control over which staff access which areas - perfect for when freelancers need access to certain elements of your instance",
+    description: "Granular control over which staff can access which areas, for example when freelancers need access to only part of your installation",
   },
   {
     title: "Categories & Groups",
     image: require("./../../static/img/features/customCategories.png"),
-    description: "Create and filter custom categories and groups of assets, including smart email notifications for groups you're keeping an eye on",
+    description: "Create and filter custom categories and groups of assets, with email notifications for the groups you are watching",
   },
   {
     title: "Training",
     image: require("./../../static/img/features/training.jpg"),
-    description: "Training and certification suite to track employee accreditation and courses, including platform for creating interactive online modules and in-person courses as well as combining the two in hybrid training.",
+    description: "Track accreditation and courses, and create online modules, in-person courses or a mix of the two",
   },
   {
     title: "CMS",
     image: require("./../../static/img/features/cms-pages.jpg"),
-    description: "Innovative Content Management System integrated with permissions and visibility controls, as well as sub-pages and a WYSIWYG page designer.",
+    description: "A content management system with permissions and visibility controls, sub-pages and a WYSIWYG page designer",
   },
   {
     title: "Recruitment",
     image: require("./../../static/img/features/crew-recruitment.jpg"),
-    description: "Internal recruitment platform, allowing crew to self-assign to roles on a first-come-first-serve basis, or to answer questions to be considered for a role. Supports multiple people per role as well as CV file uploads and questionnaires.",
+    description: "Let crew sign themselves up for roles first come, first served, or apply by answering questions. Supports several people per role, CV uploads and questionnaires",
   },
   {
     title: "Public Embeds",
     image: require("./../../static/img/features/public-sites.jpg"),
-    description: "Public facing embeds to list your crew vacancies to allow crew to view available positions without needing to log in.",
+    description: "Embed your crew vacancies on your own website, so crew can see open positions without logging in",
   },
 ];
 
@@ -79,7 +79,7 @@ function Feature({image, title, description}: FeatureItem): React.JSX.Element {
         <Image style={{marginBottom: 5}} img={image} />
       </div>
       <div className="text--center padding-horiz--md">
-        <h2>{title}</h2>
+        <h3>{title}</h3>
         <p>{description}</p>
       </div>
     </div>
@@ -90,6 +90,7 @@ export default function HomepageFeatures(): React.JSX.Element {
   return (
     <section className={styles.features}>
       <div className="container">
+        <h2 className="text--center margin-bottom--lg">What it does</h2>
         <div className="row">
           {FeatureList.map((props, idx) => (
             <Feature key={idx} {...props} />

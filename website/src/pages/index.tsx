@@ -6,22 +6,37 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import styles from "./index.module.css";
 import HomepageFeatures from "../components/HomepageFeatures";
 
-import Video from "../components/Video";
-import PricingTable from "../components/PricingTable";
+function HostedNotice(): React.JSX.Element {
+  return (
+    <div className={styles.hostedNotice} role="note">
+      <strong>Looking for hosted AdamRMS?</strong> Create an account at{" "}
+      <Link href="https://adam-rms.com">adam-rms.com</Link>.
+    </div>
+  );
+}
 
 function HomepageHeader(): React.JSX.Element {
   const {siteConfig} = useDocusaurusContext();
   return (
     <header className={clsx("hero hero--primary", styles.heroBanner)}>
       <div className="container">
-        <h1 className="hero__title">{siteConfig.title}</h1>
-        <p className="hero__subtitle">{siteConfig.tagline}</p>
+        <h1 className="hero__title">{siteConfig.title} Open Source</h1>
+        <p className="hero__subtitle">
+          The open source, self-hosted edition of AdamRMS, a rental management
+          system for theatre, AV and broadcast. Maintained by its community.
+        </p>
         <div className={styles.buttons}>
           <Link
             className="button button--secondary button--lg"
-            href="https://dash.adam-rms.com"
+            to="/docs/v1/hosting/intro"
           >
-            Start Trial
+            Self-hosting guide
+          </Link>
+          <Link
+            className="button button--outline button--secondary button--lg"
+            href="https://github.com/adam-rms/adam-rms"
+          >
+            GitHub
           </Link>
         </div>
       </div>
@@ -31,71 +46,69 @@ function HomepageHeader(): React.JSX.Element {
 
 function PartsOfTheSite(): React.JSX.Element {
   return (
-    <header className={clsx("hero hero--primary", styles.heroBanner)}>
+    <section className={clsx("hero hero--primary", styles.heroBanner)}>
       <div className="container">
-        <h1 className="hero__title">Getting Started</h1>
+        <h2 className="hero__title">Documentation</h2>
         <div className="row">
           <div className={clsx("col col--4")}>
             <div className="text--center padding-horiz--md">
-              <h2>User Guide</h2>
-              <p>Getting started as a new user of the system</p>
-              <div className={styles.buttons}>
-                <Link
-                  className="button button--secondary button--lg"
-                  to="/docs/v1/user-guide/intro"
-                >
-                  User Guide
-                </Link>
-              </div>
-            </div>
-          </div>
-          <div className={clsx("col col--4")}>
-            <div className="text--center padding-horiz--md">
-              <h2>Self-Hosting</h2>
-              <p>Getting started with hosting AdamRMS</p>
+              <h3>Self-hosting</h3>
+              <p>Install and configure AdamRMS on your own server</p>
               <div className={styles.buttons}>
                 <Link
                   className="button button--secondary button--lg"
                   to="/docs/v1/hosting/intro"
                 >
-                  Self Hosting Guide
+                  Self-hosting guide
                 </Link>
               </div>
             </div>
           </div>
           <div className={clsx("col col--4")}>
             <div className="text--center padding-horiz--md">
-              <h2>Contributing</h2>
-              <p>Contributing to the development of AdamRMS</p>
+              <h3>User guide</h3>
+              <p>For the people who use your installation day to day</p>
+              <div className={styles.buttons}>
+                <Link
+                  className="button button--secondary button--lg"
+                  to="/docs/v1/user-guide/intro"
+                >
+                  User guide
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className={clsx("col col--4")}>
+            <div className="text--center padding-horiz--md">
+              <h3>Contributing</h3>
+              <p>Report a bug, improve the docs or send a pull request</p>
               <div className={styles.buttons}>
                 <Link
                   className="button button--secondary button--lg"
                   to="/docs/v1/contributor/intro"
                 >
-                  Contribution Guide
+                  Contribution guide
                 </Link>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </header>
+    </section>
   );
 }
 
 export default function Home(): React.JSX.Element {
-  const {siteConfig} = useDocusaurusContext();
   return (
     <Layout
-      title={`${siteConfig.title} | Open Source Advanced Rental Management System for Theatre, AV & Broadcast`}
-      description="AdamRMS is an advanced Rental Management System for Theatre, AV & Broadcast. Free & Open Source"
+      title="Open source, self-hosted rental management for theatre, AV and broadcast"
+      description="The open source, self-hosted edition of AdamRMS, a rental management system for theatre, AV and broadcast, maintained by its community."
     >
+      <HostedNotice />
       <HomepageHeader />
-      <Video />
       <main>
         <HomepageFeatures />
       </main>
-      <PricingTable />
       <PartsOfTheSite />
     </Layout>
   );

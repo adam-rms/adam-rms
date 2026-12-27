@@ -34,8 +34,7 @@
                 </div>
                 <div class="card-body">
                     {% if NOCAPACITY %}
-                    <p>Your current plan does not enable you to add any more users. You have {{ NOCAPACITY.USED }} users, with a limit of {{ NOCAPACITY.CAPACITY }}.</p>
-                    <a href="{{ CONFIG.ROOTURL }}/instances/billing.php" class="btn btn-default">Billing Settings</a>
+                    <p>This business has reached its limit of {{ NOCAPACITY.CAPACITY }} user{{ NOCAPACITY.CAPACITY == 1 ? "" : "s" }} set by your server administrator, so no more can be added. It has {{ NOCAPACITY.USED }}.</p>
                     {% else %}
                     <p>Enter email addresses to search for existing AdamRMS users to add to business</p>
                      <div class="input-group">

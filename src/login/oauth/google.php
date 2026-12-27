@@ -101,10 +101,7 @@ if ($CONFIGCLASS->get("AUTH_SIGNUP_ENABLED") !== 'Enabled') {
 }
 
 //Okay we can't find them, and signup is enabled so lets sign them up to an account.
-$username = preg_replace("/[^a-zA-Z0-9]+/", "", $userProfile->firstName . $userProfile->lastName);
-while ($AUTH->usernameTaken($username)) {
-	$username .= "1";
-}
+$username = $AUTH->generateUsername($userProfile->firstName, $userProfile->lastName, $userProfile->emailVerified);
 $data = array(
 	'users_email' => strtolower($userProfile->emailVerified),
 	'users_emailVerified' => 1,

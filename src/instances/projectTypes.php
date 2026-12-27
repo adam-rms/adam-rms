@@ -14,8 +14,8 @@ $DBLIB->orderBy("projectsTypes_name", "ASC");
 if (strlen($PAGEDATA['search']) > 0) {
     //Search
     $DBLIB->where("(
-		projectsTypes_name LIKE '%" . $bCMS->sanitizeString($PAGEDATA['search']) . "%' 
-    )");
+		projectsTypes_name LIKE ? 
+    )", ['%' . $PAGEDATA['search'] . '%']);
 }
 $PAGEDATA['types'] = $DBLIB->get("projectsTypes",null,["projectsTypes.*", "(SELECT COUNT(*) FROM projects WHERE projects.projectsTypes_id=projectsTypes.projectsTypes_id AND projects.projects_deleted=0) AS count"]);
 

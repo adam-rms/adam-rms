@@ -18,10 +18,12 @@ elseif (!$instance['trustedDomains']['domains'] or count($instance['trustedDomai
 elseif (!in_array($userEmailDomain,$instance['trustedDomains']['domains']))  finish(false, ["code" => "AUTH-ERROR", "message"=> "Not in trusted domains"]);
   
 $DBLIB->where("instancePositions_id", $instance['trustedDomains']['instancePositions_id']);
+$DBLIB->where("instances_id", $instance['instances_id']); //The role must be in the business being joined
+$DBLIB->where("instancePositions_deleted", 0);
 $position = $DBLIB->getone("instancePositions", ["instancePositions_id"]);
 if (!$position) finish(false, ["code" => "ADD-USER-TO-INSTANCE-FAIL-NOPOSITION", "message"=> "Could not find position to add to Business"]);
 
-if (!$bCMS->instanceHasUserCapacity($instance['instances_id'])) finish(false, ["code" => "AUTH-ERROR", "message" => "Could not add user to Business, business is full"]);
+if (!$bCMS->instanceHasUserCapacity($instance['instances_id'])) finish(false, ["code" => "USER-LIMIT-REACHED", "message" => $bCMS->instanceLimitReachedMessage($instance['instances_id'], "user")]);
 
 if (!$DBLIB->insert("userInstances", [
     "users_userid" => $AUTH->data['users_userid'],
