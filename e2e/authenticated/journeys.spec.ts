@@ -78,6 +78,28 @@ test("\"Add all\" on the assets page adds only the assets the search found", asy
   expect(assets.map((id) => bookings(id))).toEqual([[project], [project], []]);
 });
 
+// Issue #940: searching for an asset group and using "add all" booked every asset of the type, not just the group's
+test("\"Add all\" on the assets page adds only the group's assets when the search is for a group", async ({ page, asA, tenants: { a } }) => {
+  const type = await asA.api("/api/assets/newAssetType.php", { instances_id: a.instanceId, formData: formData({
+    manufacturers_id: a.manufacturerId, assetCategories_id: a.categoryId, assetTypes_name: `Journey group type ${Date.now()}`, assetTypes_dayRate: "1.00",
+  }) });
+  const typeId = type.json.response.assetTypes_id as number;
+  const assets: number[] = [];
+  for (const inGroup of [true, true, false]) {
+    assets.push((await asA.api("/api/assets/newAssetFromType.php", { instances_id: a.instanceId, formData: formData({
+      assetTypes_id: typeId, ...(inGroup ? { assets_assetGroups: String(a.assetGroupId) } : {}),
+    }) })).json.response.assets_id);
+  }
+  const project = await newProject(asA, a, a.users.full.id, { start: "2036-07-07 09:00:00", end: "2036-07-08 18:00:00" });
+
+  await page.goto(`/assets.php?project=${project}&group[]=${a.assetGroupId}`);
+  await page.locator(`button[data-target="#assetDetailsModal${typeId}"]`).click();
+  await page.locator(`.addToBasketAssetTypeButton[data-assetTypeId="${typeId}"]`).click();
+  await expect(page.locator(`.removeFromBasketAssetButton[data-assetid="${assets[1]}"]`)).toBeVisible();
+
+  expect(assets.map((id) => bookings(id))).toEqual([[project], [project], []]);
+});
+
 test("recording a payment from the project's Finance tab", async ({ page, asA, tenants: { a } }) => {
   const project = await newProject(asA, a, a.users.full.id, { start: "2036-07-03 09:00:00", end: "2036-07-04 18:00:00" });
   await page.goto(`/project/?id=${project}`);
